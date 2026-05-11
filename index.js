@@ -1,5 +1,6 @@
 import { registerRootComponent } from "expo";
 import App from "./App";
+import { Platform, Text } from "react-native";
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
 // It also ensures that whether you load the app in Expo Go or in a native build,
