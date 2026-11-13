@@ -105,6 +105,43 @@ npm run gradleClean # clean Gradle build artifacts
 > headless-JS states, and fixes Hermes bytecode path handling for the CMake
 > build. It is also re-applied automatically by `patch-package`.
 
+### ICU dependency and configuration
+
+ICU (International Components for Unicode) is a native C/C++ library that provides Unicode and internationalization functionality, such as locale-aware date and number formatting.
+
+In this project, Hermes uses ICU as part of its native build configuration. Therefore, the machine building the Android release APK must have ICU development files installed and discoverable by CMake.
+
+ICU is a build-time dependency, not an npm package. Users do not need to install it separately on their Android devices.
+
+To tell CMake where ICU is installed, export the `ICU_ROOT` environment variable:
+
+```bash
+export ICU_ROOT="/absolute/path/to/icu/installation/usr"
+```
+
+For our current Ubuntu environment:
+
+```bash
+export ICU_ROOT="$HOME/.cache/icu-dev/root/usr"
+```
+
+To make this configuration persistent across terminal sessions, add the following to `~/.bashrc`:
+
+```bash
+# Point Hermes CMake to the local ICU development installation.
+export ICU_ROOT="$HOME/.cache/icu-dev/root/usr"
+```
+
+Apply the change by running:
+
+```bash
+source ~/.bashrc
+```
+
+The path shown above is specific to our current Ubuntu installation. Other developers should replace it with the path to their own ICU installation, depending on their operating system.
+
+The variable must be exported in the environment used to launch Gradle so that CMake can discover ICU during the Hermes native build.
+
 ## Development
 
 - **Lint & format:** `npx eslint <files>` and `npx prettier --check <files>`.
