@@ -175,7 +175,12 @@ function absoluteResult(hour, minute) {
 }
 
 function formatAlarmTime(hour, minute) {
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  const displayHour = hour % 12 || 12;
+  const period = hour < 12 ? "AM" : "PM";
+  const displayMinute =
+    minute === 0 ? "" : `:${String(minute).padStart(2, "0")}`;
+
+  return `${displayHour}${displayMinute} ${period}`;
 }
 
 export function useAlarmCommand() {
