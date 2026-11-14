@@ -37,6 +37,26 @@ export function getRunningTimerCounts(timers = [], workingTimerNames = []) {
   );
 }
 
+export function formatDurationSpeech(seconds) {
+  const remainingSeconds = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(remainingSeconds / 3600);
+  const minutes = Math.floor((remainingSeconds % 3600) / 60);
+  const leftoverSeconds = remainingSeconds % 60;
+  const parts = [];
+
+  if (hours > 0) parts.push(`${hours} hour${hours === 1 ? "" : "s"}`);
+  if (minutes > 0) {
+    parts.push(`${minutes} minute${minutes === 1 ? "" : "s"}`);
+  }
+  if (leftoverSeconds > 0 || parts.length === 0) {
+    parts.push(
+      `${leftoverSeconds} second${leftoverSeconds === 1 ? "" : "s"}`,
+    );
+  }
+
+  return parts.join(" ");
+}
+
 export const formatTime = (seconds) => {
   const hours = Math.floor(seconds / 3600);
   const minutes = seconds >= 60 ? Math.floor(seconds / 60) % 60 : "";

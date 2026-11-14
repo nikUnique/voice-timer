@@ -2,7 +2,12 @@ import { useCallback } from "react";
 import { AppState, NativeModules } from "react-native";
 
 import { useRefsData } from "../../../context/VoiceRecognizerContext";
-import { hasPhrase, normalize, sleep } from "../../../utils/helpers";
+import {
+  formatDurationSpeech,
+  hasPhrase,
+  normalize,
+  sleep,
+} from "../../../utils/helpers";
 
 import { getSharedObject } from "../../../utils/sharedVariables";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
@@ -44,15 +49,7 @@ export function useExecuteCommand({
       if (!ringing && !isActive) return `${name} is not active.`;
       if (ringing) return `${name} is ringing.`;
 
-      const m = Math.floor(remainingSeconds / 60);
-      const s = remainingSeconds % 60;
-
-      const timeStr =
-        m > 0 && s > 0
-          ? `${m} minute${m !== 1 ? "s" : ""} ${s} second${s !== 1 ? "s" : ""}`
-          : m > 0
-            ? `${m} minute${m !== 1 ? "s" : ""}`
-            : `${s} second${s !== 1 ? "s" : ""}`;
+      const timeStr = formatDurationSpeech(remainingSeconds);
 
       const state = paused ? "paused" : "running";
       return `${name} is ${state}. ${timeStr} left.`;
