@@ -44,7 +44,7 @@ Commands are matched to timers by whole-word name, so `stop four` and
 |             | `status report`              | Report all timers                                  |
 |             | `stop finished`              | Reset every ringing timer                          |
 | **Alarm**   | `set alarm for seven thirty pm` | Create an alarm in the next available slot         |
-|             | `set wake up to twenty minutes` | Set a named alarm timer                            |
+|             | `set wake up in twenty minutes` | Set a named alarm timer                            |
 | **Sleep**   | `timer sleep`                | Stop listening (most commands blocked)             |
 |             | `timer wake up`              | Resume listening                                   |
 | **Media**   | `pause all media`            | Pause all media playback                           |
@@ -66,7 +66,7 @@ by their current names. A `set` command can configure an alarm only while it is
 off. It starts the alarm timer, which can then be stopped using the usual timer
 controls. Alarm slots are separate from the five regular active timer slots.
 Clock times support `at` or `for` (with optional `am`/`pm`); durations support
-`in` or `to` with hours and minutes.
+`in` with hours and minutes.
 
 ## Screens
 

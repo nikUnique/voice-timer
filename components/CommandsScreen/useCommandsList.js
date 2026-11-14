@@ -255,7 +255,7 @@ export function useCommandsList() {
           settingNote: voiceNote,
         },
         {
-          command: "Set [alarm name] [at/for time | in/to duration]",
+          command: "Set [alarm name] [at/for time | in duration]",
           example: "Set Wake up for seven thirty pm",
           description:
             "Sets one of three special alarm timers. By default they are named Alarm one, Alarm two, and Alarm three, and can be renamed. A set command changes a named alarm only while it is off; generic 'set alarm' uses a new slot.",
