@@ -7,7 +7,11 @@ import {
   useRecognizerData,
   useRefsData,
 } from "../../../context/VoiceRecognizerContext";
-import { getItemFromStorage, setItemInStorage } from "../../../utils/helpers";
+import {
+  getItemFromStorage,
+  isAlarmTimer,
+  setItemInStorage,
+} from "../../../utils/helpers";
 
 import { useNavigation } from "@react-navigation/native";
 import { useSettings } from "../../SettingsScreen/useSettings";
@@ -164,12 +168,20 @@ export function useTimers() {
       async function load() {
         try {
           const timers = await getItemFromStorage("timers");
+          const normalizedTimers = (timers || [])
+            .filter((timer) => timer?.id)
+            .map((timer) =>
+              isAlarmTimer(timer) && timer.type !== "alarm"
+                ? { ...timer, type: "alarm" }
+                : timer,
+            );
 
-          if (timers) {
-            setTimers(timers?.filter((timer) => timer.id && timer));
+          if (JSON.stringify(normalizedTimers) !== JSON.stringify(timers || [])) {
+            await setItemInStorage("timers", normalizedTimers);
           }
+          setTimers(normalizedTimers);
 
-          if (!timers || timers.length === 0) {
+          if (normalizedTimers.length === 0) {
             navigation.replace("CreateTimerScreen");
           }
         } catch (error) {

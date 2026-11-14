@@ -14,6 +14,7 @@ export default memo(function TimerInterfaceUI({
   isActive,
   startChangeNameHandler,
   name,
+  type,
   time,
   activateTimerRef,
   setIsActive,
@@ -37,6 +38,7 @@ export default memo(function TimerInterfaceUI({
           style={styles.timerLabel}
         >
           <Text style={nameText}>{name}</Text>
+          {type === "alarm" && <Text style={styles.alarmMarker}>ALARM</Text>}
 
           <IconButton
             icon="create"
@@ -123,6 +125,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: SPACE.md,
+  },
+
+  alarmMarker: {
+    color: Colors.primaryTint90,
+    fontSize: FONT.caption,
+    fontWeight: WEIGHT.semibold,
+    opacity: 0.7,
   },
 
   refreshButton: {

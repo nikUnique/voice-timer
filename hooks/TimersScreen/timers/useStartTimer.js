@@ -1,7 +1,15 @@
 import { useCallback, useEffect } from "react";
 
 import { useRefsData } from "../../../context/VoiceRecognizerContext";
-import { MAX_HISTORY } from "../../../utils/config";
+import {
+  getRunningTimerCounts,
+  isAlarmTimer,
+} from "../../../utils/helpers";
+import {
+  MAX_HISTORY,
+  MAX_RUNNING_ALARMS,
+  MAX_RUNNING_TIMERS,
+} from "../../../utils/config";
 import { emitter } from "../../../utils/EventEmitter";
 import { setItemInStorage } from "../../../utils/helpers";
 import {
@@ -27,6 +35,7 @@ export function useStartTimer({
   timerStateRef,
   time,
   name,
+  type,
   index,
   updateLeastTimer,
   updatePersistentNotification,
@@ -40,6 +49,7 @@ export function useStartTimer({
     freshlyCreatedTimerRef,
     lastTimerStartedRef,
     setTimersHistory,
+    timers,
   } = useRefsData();
 
   const { updateControlButtons } = useUpdateControlButtons({
@@ -50,12 +60,29 @@ export function useStartTimer({
   const startTimer = useCallback(
     async function (repeat) {
       try {
-        if ((!isActive || repeat) && timeLeftRef.current > 0) {
-          if (workingTimersRef.current.length >= 5) {
-            console.log(
-              "You have reached maximum of working timers at the same time :)",
-            );
+        const isFreshlyConfigured =
+          freshlyCreatedTimerRef.current?.name === name &&
+          Date.now() - freshlyCreatedTimerRef.current?.createdAt < 3000;
+
+        if (
+          (!isActive || repeat) &&
+          (timeLeftRef.current > 0 || isFreshlyConfigured)
+        ) {
+          const runningCounts = getRunningTimerCounts(
+            timers,
+            workingTimersRef.current,
+          );
+          const isAlarm = isAlarmTimer({ name, type });
+          const atCapacity = isAlarm
+            ? runningCounts.alarms >= MAX_RUNNING_ALARMS
+            : runningCounts.timers >= MAX_RUNNING_TIMERS;
+          if (atCapacity) {
+            console.log("You have reached the maximum number of active timers.");
             return;
+          }
+
+          if (isFreshlyConfigured) {
+            timeLeftRef.current = time;
           }
 
           setIsActive(true);
@@ -189,6 +216,8 @@ export function useStartTimer({
       index,
       timerStartedRef,
       lastTimerStartedRef,
+      timers,
+      type,
     ],
   );
 

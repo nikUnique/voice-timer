@@ -12,6 +12,31 @@ export const sleep = async (time) => {
   });
 };
 
+export function isAlarmTimer(timer) {
+  return (
+    timer?.type === "alarm" ||
+    /^alarm(?: (?:one|two|three|1|2|3))?$/i.test(timer?.name || "")
+  );
+}
+
+export function getRunningTimerCounts(timers = [], workingTimerNames = []) {
+  const alarmNames = new Set(
+    timers.filter(isAlarmTimer).map((timer) => timer.name.toLowerCase()),
+  );
+  const activeNames = new Set(
+    workingTimerNames.map((name) => name.toLowerCase()),
+  );
+
+  return [...activeNames].reduce(
+    (counts, name) => {
+      if (alarmNames.has(name)) counts.alarms += 1;
+      else counts.timers += 1;
+      return counts;
+    },
+    { timers: 0, alarms: 0 },
+  );
+}
+
 export const formatTime = (seconds) => {
   const hours = Math.floor(seconds / 3600);
   const minutes = seconds >= 60 ? Math.floor(seconds / 60) % 60 : "";
