@@ -4,12 +4,13 @@ import {
   useRecognizerData,
   useRefsData,
 } from "../../../context/VoiceRecognizerContext";
-import { isAlarmTimer, setItemInStorage } from "../../../utils/helpers";
-import { updateSharedObject } from "../../../utils/sharedVariables";
 import {
-  DEFAULT_ALARM_NAMES,
-  MAX_ALARM_TIMERS,
-} from "../../../utils/config";
+  formatDurationSpeech,
+  isAlarmTimer,
+  setItemInStorage,
+} from "../../../utils/helpers";
+import { updateSharedObject } from "../../../utils/sharedVariables";
+import { DEFAULT_ALARM_NAMES, MAX_ALARM_TIMERS } from "../../../utils/config";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 
 const NUMBER_WORDS = {
@@ -154,8 +155,7 @@ function parseRelativeTime(expression) {
 
     const amount = wordsToNumber(tokens.slice(index, unitIndex));
     if (amount === null || amount <= 0) return { error: "invalid number" };
-    durationMinutes +=
-      amount * (tokens[unitIndex].startsWith("hour") ? 60 : 1);
+    durationMinutes += amount * (tokens[unitIndex].startsWith("hour") ? 60 : 1);
     index = unitIndex + 1;
   }
 
@@ -224,9 +224,7 @@ export function useAlarmCommand() {
       );
 
     if (target && isCurrentlyOn(target)) {
-      chimeThenSpeak(
-        `${target.name} is on. Stop it before changing its time.`,
-      );
+      chimeThenSpeak(`${target.name} is on. Stop it before changing its time.`);
       return true;
     }
 
@@ -291,7 +289,9 @@ export function useAlarmCommand() {
           `${name} set for ${formatAlarmTime(parsed.hour, parsed.minute)}.`,
         );
       } else {
-        chimeThenSpeak(`${name} set in ${parsed.durationMinutes} minutes.`);
+        chimeThenSpeak(
+          `${name} set in ${formatDurationSpeech(durationSeconds)}.`,
+        );
       }
     } catch (error) {
       console.error("alarm timer creation failed", error);
