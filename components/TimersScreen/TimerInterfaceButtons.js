@@ -14,6 +14,11 @@ import {
 } from "../../utils/sharedVariables";
 import { SPACE } from "../../constants/spacing";
 import { FONT } from "../../constants/typography";
+import {
+  getRunningTimerCounts,
+  isAlarmTimer,
+} from "../../utils/helpers";
+import { MAX_RUNNING_ALARMS, MAX_RUNNING_TIMERS } from "../../utils/config";
 
 export default function TimerInterfaceButtons({ onDelete }) {
   const navigation = useNavigation();
@@ -28,6 +33,17 @@ export default function TimerInterfaceButtons({ onDelete }) {
 
   const { timers, workingTimersRef } = useRefsData();
   const thereAre30Timers = timers.length >= 30;
+  const selectedName =
+    getSharedObject()?.name || timers[timers.length - 1]?.name;
+  const selectedTimer = timers.find((timer) => timer.name === selectedName);
+  const selectedIsAlarm = isAlarmTimer(selectedTimer);
+  const runningCounts = getRunningTimerCounts(
+    timers,
+    workingTimersRef.current,
+  );
+  const selectedLimitReached = selectedIsAlarm
+    ? runningCounts.alarms >= MAX_RUNNING_ALARMS
+    : runningCounts.timers >= MAX_RUNNING_TIMERS;
 
   useEffect(
     function () {
@@ -47,7 +63,7 @@ export default function TimerInterfaceButtons({ onDelete }) {
   }, []);
 
   async function onPress() {
-    if (workingTimersRef.current.length >= 5) {
+    if (runningCounts.timers >= MAX_RUNNING_TIMERS) {
       clearTimeout(startButtonTipTimeoutRef.current);
       clearTimeout(createButtonTipTimeoutRef.current);
       setMaximumTimersTipStart(false);
@@ -112,7 +128,7 @@ export default function TimerInterfaceButtons({ onDelete }) {
             }
             onPress={() => {
               if (
-                workingTimersRef.current.length >= 5 &&
+                selectedLimitReached &&
                 !workingTimersRef.current.includes(getSharedObject()?.name)
               ) {
                 clearTimeout(createButtonTipTimeoutRef.current);
@@ -132,7 +148,7 @@ export default function TimerInterfaceButtons({ onDelete }) {
             color={Colors.primaryTint90}
             style={[
               playButton,
-              workingTimersRef.current.length >= 5 &&
+              selectedLimitReached &&
                 !getSharedObject().isActive &&
                 styles.disabledDeleteBtn,
             ]}
@@ -144,7 +160,8 @@ export default function TimerInterfaceButtons({ onDelete }) {
             style={[
               styles.iconContainer,
               thereAre30Timers && styles.hiddenButton,
-              workingTimersRef.current.length >= 5 && styles.disabledCreateBtn,
+              runningCounts.timers >= MAX_RUNNING_TIMERS &&
+                styles.disabledCreateBtn,
             ]}
           >
             <IconButton
@@ -160,16 +177,17 @@ export default function TimerInterfaceButtons({ onDelete }) {
       {maximumTimersTipCreation && (
         <View style={styles.tipTextContainer}>
           <Text style={styles.tipText}>
-            You already have 5 timers active (running or paused). Please stop
-            one before creating another timer
+            You already have 5 regular timers active (running or paused). Stop
+            one before creating another timer.
           </Text>
         </View>
       )}
       {maximumTimersTipStart && (
         <View style={styles.tipTextContainer}>
           <Text style={styles.tipText}>
-            You already have 5 timers active (running or paused). Please stop
-            one before starting another timer
+            {selectedIsAlarm
+              ? "You already have 3 alarms active (running or paused). Stop one before starting another alarm."
+              : "You already have 5 regular timers active (running or paused). Stop one before starting another timer."}
           </Text>
         </View>
       )}

@@ -167,6 +167,7 @@ export function useTimerList({
       <TimerInterface
         time={item.time}
         name={item.name}
+        type={item.type}
         recognizedCommand={isCommandNew}
         lastCommandRef={lastCommandRef}
         index={index}

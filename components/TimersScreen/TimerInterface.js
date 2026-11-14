@@ -19,6 +19,7 @@ import TimerInterfaceUI from "./TimerInterfaceUI";
 function TimerInterface({
   time = 1200,
   name,
+  type,
   index,
   recognizedCommand,
   lastCommandRef,
@@ -32,6 +33,7 @@ function TimerInterface({
 
   const allState = {
     name,
+    type,
     index,
     time,
     recognizedCommand,
@@ -143,6 +145,7 @@ function TimerInterface({
       isActive={isActive}
       startChangeNameHandler={startChangeNameHandler}
       name={name}
+      type={type}
       time={time}
       activateTimerRef={activateTimerRef}
       setIsActive={setIsActive}

@@ -5,6 +5,7 @@ import {
   useRefsData,
 } from "../../../context/VoiceRecognizerContext";
 
+import { useAlarmCommand } from "./useAlarmCommand";
 import { useAlarmResetCommand } from "./useAlarmResetCommand";
 import { useCallConfirmationFlow } from "./useCallConfirmationFlow";
 import { useMediaCommands } from "./useMediaCommands";
@@ -43,6 +44,7 @@ export function useGeneralVoiceCommands({
   });
 
   const alarmReset = useAlarmResetCommand();
+  const alarm = useAlarmCommand();
 
   const report = useReportCommands();
 
@@ -56,6 +58,7 @@ export function useGeneralVoiceCommands({
       volume,
       timerSleep,
       alarmReset,
+      alarm,
       report,
     };
   });
@@ -72,6 +75,7 @@ export function useGeneralVoiceCommands({
           volume,
           timerSleep,
           alarmReset,
+          alarm,
           report,
         } = latestRef.current;
 
@@ -92,6 +96,7 @@ export function useGeneralVoiceCommands({
         await media.handlePlayMedia();
         media.handleAnswerCall();
         alarmReset.handleResetAlarm();
+        await alarm.handleSetAlarm();
 
         if (isTimerSleepBlocking()) {
           recognizedCommandRef.current = null;

@@ -21,6 +21,8 @@ import { updateSharedObject } from "../../utils/sharedVariables";
 import { FONT } from "../../constants/typography";
 import { WEIGHT } from "../../constants/weight";
 import { SPACE } from "../../constants/spacing";
+import { getRunningTimerCounts } from "../../utils/helpers";
+import { MAX_RUNNING_TIMERS } from "../../utils/config";
 
 function CreateTimer() {
   const { timers, setTimers } = useRecognizerData();
@@ -153,7 +155,8 @@ function CreateTimer() {
 
         const sortedTimers = newTimerArray.slice();
 
-        workingTimersRef.current.length < 5 &&
+        getRunningTimerCounts(timers, workingTimersRef.current).timers <
+          MAX_RUNNING_TIMERS &&
           updateSharedObject({ name: newName });
 
         setItemInStorage("timers", sortedTimers);

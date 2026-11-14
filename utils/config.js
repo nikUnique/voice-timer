@@ -1,4 +1,8 @@
 export const MAX_HISTORY = 300;
+export const MAX_RUNNING_TIMERS = 5;
+export const MAX_ALARM_TIMERS = 3;
+export const MAX_RUNNING_ALARMS = 3;
+export const DEFAULT_ALARM_NAMES = ["Alarm one", "Alarm two", "Alarm three"];
 export const DIM_PERCENTAGE = 0;
 export const DIM_TIMEOUT = 60;
 export const BACKGROUND_DELAY = 10800;
@@ -10,6 +14,7 @@ export const MINUTE_CALL_TIMEOUT = 60000;
 export const BOOT_MIN_MS = 700;
 export const BOOT_SAFETY_MS = 4000;
 export const BOOT_FADE_MS = 0;
+
 // How often the Commands screen re-checks external media playback while it
 // is focused. External apps never pass through our handlers, so this poll is
 // the only way the list learns media started or stopped.

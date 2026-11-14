@@ -35,6 +35,7 @@ const WORKS_WHILE_ASLEEP = new Set([
   "PREV",
   "PLAY",
   "BULK",
+  "ALARM",
   "STOP",
   "WAKE",
 ]);
@@ -251,6 +252,15 @@ export function useCommandsList() {
           description: "Speaks the current time aloud.",
           icon: "time-outline",
           badge: "TIME",
+          settingNote: voiceNote,
+        },
+        {
+          command: "Set [alarm name] [at/for time | in/to duration]",
+          example: "Set Wake up for seven thirty pm",
+          description:
+            "Sets one of three special alarm timers. By default they are named Alarm one, Alarm two, and Alarm three, and can be renamed. A set command changes a named alarm only while it is off; generic 'set alarm' uses a new slot.",
+          icon: "alarm-outline",
+          badge: "ALARM",
           settingNote: voiceNote,
         },
         {

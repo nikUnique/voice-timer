@@ -11,8 +11,8 @@ and no cloud account.
 ## Features
 
 - **Voice-first control** — start, pause, resume, stop, and check your timers by
-  speaking. Creating and deleting timers is the one thing you do on-screen;
-  everything after that is hands-free.
+  speaking. You can also set up to three named alarm timers by voice. Creating
+  and deleting regular timers is done on-screen.
 - **Offline recognition** — Vosk runs on-device; no internet required, so it
   works anywhere.
 - **Spoken feedback** — a short chime confirms your command landed, then the
@@ -43,6 +43,8 @@ Commands are matched to timers by whole-word name, so `stop four` and
 |             | `status [name]`              | Report one timer's state                           |
 |             | `status report`              | Report all timers                                  |
 |             | `stop finished`              | Reset every ringing timer                          |
+| **Alarm**   | `set alarm for seven thirty pm` | Create an alarm in the next available slot         |
+|             | `set wake up to twenty minutes` | Set a named alarm timer                            |
 | **Sleep**   | `timer sleep`                | Stop listening (most commands blocked)             |
 |             | `timer wake up`              | Resume listening                                   |
 | **Media**   | `pause all media`            | Pause all media playback                           |
@@ -57,6 +59,14 @@ Commands are matched to timers by whole-word name, so `stop four` and
 Anything blocked by the current state — media playing, the app asleep, or a
 per-command toggle in Settings — is greyed out with a reason on the **Commands**
 screen, which updates live while you use the app.
+
+Alarm timers appear in the timer list with an **ALARM** marker. The defaults are
+`Alarm one`, `Alarm two`, and `Alarm three`; you can rename them and address them
+by their current names. A `set` command can configure an alarm only while it is
+off. It starts the alarm timer, which can then be stopped using the usual timer
+controls. Alarm slots are separate from the five regular active timer slots.
+Clock times support `at` or `for` (with optional `am`/`pm`); durations support
+`in` or `to` with hours and minutes.
 
 ## Screens
 
