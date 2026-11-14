@@ -81,7 +81,7 @@ function parseAlarmCommand(text) {
   const absoluteIndex = tokens.findIndex((token) =>
     ["at", "for"].includes(token),
   );
-  const relativeIndex = tokens.findIndex((token) => ["in", "to"].includes(token));
+  const relativeIndex = tokens.indexOf("in");
 
   if (absoluteIndex !== -1 && relativeIndex !== -1) {
     return { error: "ambiguous" };
@@ -92,7 +92,7 @@ function parseAlarmCommand(text) {
   if (relativeIndex !== -1) {
     return parseRelativeTime(tokens.slice(relativeIndex + 1));
   }
-  return { error: "missing at/for/in/to" };
+  return { error: "missing at/for/in" };
 }
 
 function parseAbsoluteTime(expression) {

@@ -91,10 +91,10 @@ export default function useVoiceRecognizerContext({
         ...timers
           .filter(isAlarmTimer)
           .flatMap((timer) => [
+            `set ${timer.name}`.toLowerCase(),
             `set ${timer.name} at`.toLowerCase(),
             `set ${timer.name} for`.toLowerCase(),
             `set ${timer.name} in`.toLowerCase(),
-            `set ${timer.name} to`.toLowerCase(),
           ]),
         allContactsNames.map((contact) => `${CALL} ${contact}`),
         allContactsNames.map((contact) => `${SHORT_CALL} ${contact}`),
@@ -107,15 +107,12 @@ export default function useVoiceRecognizerContext({
         "set alarm at",
         "set alarm for",
         "set alarm in",
-        "set alarm to",
         "set an alarm at",
         "set an alarm for",
         "set an alarm in",
-        "set an alarm to",
         "at",
         "for",
         "in",
-        "to",
         "hour",
         "hours",
         "minute",
