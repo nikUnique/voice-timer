@@ -99,6 +99,9 @@ export function useGeneralVoiceCommands({
         await alarm.handleSetAlarm();
 
         if (isTimerSleepBlocking()) {
+          if (isTimerSleepingRef.current) {
+            prevRecognizedCommandRef.current = null;
+          }
           recognizedCommandRef.current = null;
           return;
         }
