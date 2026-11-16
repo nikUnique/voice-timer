@@ -35,9 +35,8 @@ const WORKS_WHILE_ASLEEP = new Set([
   "PREV",
   "PLAY",
   "BULK",
-  "ALARM",
-  "STOP",
   "WAKE",
+  "STOP",
 ]);
 const WORKS_WHILE_MEDIA_PLAYING = new Set(["MEDIA", "NEXT", "PREV"]);
 // Only "PLAY" carries a tailored message: it does nothing while media is
@@ -256,9 +255,9 @@ export function useCommandsList() {
         },
         {
           command: "Set [alarm name] [at/for time | in duration]",
-          example: "Set Wake up for seven thirty pm",
+          example: "Set Alarm for seven thirty pm",
           description:
-            "Sets one of three special alarm timers. By default they are named Alarm one, Alarm two, and Alarm three, and can be renamed. A set command changes a named alarm only while it is off; generic 'set alarm' uses a new slot.",
+            "Sets one of three special alarm timers. Examples: 'set alarm at seven pm', 'set alarm for seven thirty pm', 'set alarm at 19 30', 'set alarm for noon', 'set alarm in twenty minutes', and 'set alarm in one hour and thirty minutes'. Clock times accept 'at' or 'for', an hour with optional minutes, and optional AM/PM; noon and midnight are supported. Countdowns accept hours and/or minutes. Say 'set alarm' for the next available slot, or include a named alarm to change that alarm while it is off.",
           icon: "alarm-outline",
           badge: "ALARM",
           settingNote: voiceNote,
