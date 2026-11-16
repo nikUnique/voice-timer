@@ -89,10 +89,16 @@ export function useExecuteCommand({
         if (isTimerSleepingRef.current) {
           const command =
             recognizedCommand?.recognizedCommand?.trim().toLowerCase() ?? "";
-          const thisTimerIsRinging =
-            getSharedObject().alertingTimerNames.includes(normalize(name));
+          const normalizedAlertingNames =
+            getSharedObject().alertingTimerNames.map(normalize);
+          const thisTimerIsRinging = normalizedAlertingNames.includes(
+            normalize(name),
+          );
           console.log(getSharedObject().alertingTimerNames);
-          if (!command.includes(STOP) || !thisTimerIsRinging) {
+          const normalizedCommand = normalize(command);
+          const hasStopCommand = hasPhrase(normalizedCommand, STOP);
+          const hasTimerName = hasPhrase(normalizedCommand, normalize(name));
+          if (!hasStopCommand || !hasTimerName || !thisTimerIsRinging) {
             console.log(
               "This doesn't include stop or this timer is not ringing ❓",
             );
@@ -209,15 +215,13 @@ export function useExecuteCommand({
           spokenFeedback = `${name} resumed`;
         }
         if (
-          hasPhrase(
-            lowerCommand,
-            `${STOP} ${name} ${secretIdentifierRef.current}`
-              .toLocaleLowerCase()
-              .trim(),
-          ) &&
+          hasPhrase(lowerCommand, STOP) &&
+          hasPhrase(lowerCommand, normalize(name)) &&
           ((isActive && isPaused) ||
             timeLeftRef.current <= 0 ||
-            getSharedObject().alertingTimerNames?.includes(name))
+            getSharedObject().alertingTimerNames?.some(
+              (timerName) => normalize(timerName) === normalize(name),
+            ))
         ) {
           await resetTimerRef.current();
 
