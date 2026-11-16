@@ -17,8 +17,12 @@ import { NativeModules } from "react-native";
 let callTimeout, callId;
 
 export function useCallConfirmationFlow() {
-  const { recognizedCommandRef, prevRecognizedCommandRef, commandsRef } =
-    useRefsData();
+  const {
+    recognizedCommandRef,
+    prevRecognizedCommandRef,
+    commandsRef,
+    isTimerSleepingRef,
+  } = useRefsData();
 
   const { speak } = useSpeak();
 
@@ -59,8 +63,12 @@ export function useCallConfirmationFlow() {
     if (
       !isCallCommand(recognizedCommandRef.current) ||
       !isVoiceFeedbackEnabled ||
-      isCallPermissionOff()
+      isCallPermissionOff() ||
+      isTimerSleepingRef.current
     ) {
+      if (isTimerSleepingRef.current) {
+        prevRecognizedCommandRef.current = null;
+      }
       return false;
     }
 
@@ -105,11 +113,18 @@ export function useCallConfirmationFlow() {
     const command = recognizedCommandRef.current;
     const pending = prevRecognizedCommandRef.current;
 
+    if (isTimerSleepingRef.current && isCallCommand(pending)) {
+      clearTimeout(callTimeout);
+      prevRecognizedCommandRef.current = null;
+      return false;
+    }
+
     if (
       !hasPhrase(command, YES) ||
       !isCallCommand(pending) ||
       !isVoiceFeedbackEnabled ||
-      isCallPermissionOff()
+      isCallPermissionOff() ||
+      isTimerSleepingRef.current
     ) {
       return false;
     }
@@ -175,7 +190,8 @@ export function useCallConfirmationFlow() {
     if (
       !hasPhrase(recognizedCommandRef.current, NO) ||
       !isCallCommand(prevRecognizedCommandRef.current) ||
-      isCallPermissionOff()
+      isCallPermissionOff() ||
+      isTimerSleepingRef.current
     ) {
       return false;
     }
