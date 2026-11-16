@@ -96,7 +96,6 @@ export function useGeneralVoiceCommands({
         await media.handlePlayMedia();
         media.handleAnswerCall();
         alarmReset.handleResetAlarm();
-        await alarm.handleSetAlarm();
 
         if (isTimerSleepBlocking()) {
           if (isTimerSleepingRef.current) {
@@ -105,6 +104,8 @@ export function useGeneralVoiceCommands({
           recognizedCommandRef.current = null;
           return;
         }
+
+        await alarm.handleSetAlarm();
 
         if (await callFlow.handleYes()) return;
         if (await callFlow.handleNo()) return;
