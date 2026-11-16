@@ -260,6 +260,13 @@ export default function LogViewer({ onClose }) {
           keyExtractor={(_, i) => String(i)}
           renderItem={renderLine}
           onScroll={onScroll}
+          onContentSizeChange={() => {
+            if (stickToBottomRef.current) {
+              requestAnimationFrame(() => {
+                scrollRef.current?.scrollToEnd({ animated: false });
+              });
+            }
+          }}
           scrollEventThrottle={16}
           initialNumToRender={30}
           maxToRenderPerBatch={20}
