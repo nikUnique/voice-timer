@@ -18,6 +18,7 @@ export function useGeneralVoiceCommands({
   pauseMedia,
   resumeMedia,
   onTimerSleepChange,
+  lastCommandRef,
 }) {
   const { recognizedTime } = useRecognizerData();
   const {
@@ -44,7 +45,7 @@ export function useGeneralVoiceCommands({
   });
 
   const alarmReset = useAlarmResetCommand();
-  const alarm = useAlarmCommand();
+  const alarm = useAlarmCommand({ lastCommandRef });
 
   const report = useReportCommands();
 
