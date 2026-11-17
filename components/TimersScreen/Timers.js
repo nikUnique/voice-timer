@@ -81,10 +81,6 @@ export default function Timers({ navigation }) {
               recognizedCommand?.includes(command?.toLowerCase()),
           );
 
-          if (isTimerSpecificCommand) {
-            lastCommandRef.current = isTimerSpecificCommand;
-          }
-
           const command = dynamicGrammar
             .filter((item) => typeof item !== "object")
             .find((item) =>
@@ -93,6 +89,10 @@ export default function Timers({ navigation }) {
 
           if (!command) {
             return;
+          }
+
+          if (isTimerSpecificCommand) {
+            lastCommandRef.current = isTimerSpecificCommand;
           }
 
           isValidCommandRef.current = recognizedCommand;
