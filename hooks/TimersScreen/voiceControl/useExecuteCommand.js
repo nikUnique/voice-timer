@@ -110,26 +110,6 @@ export function useExecuteCommand({
         let spokenFeedback = "";
 
         if (
-          recognizedCommand?.recognizedCommand
-            ?.toLowerCase()
-            .includes(
-              `${STATUS} ${name} ${secretIdentifierRef.current}`
-                .toLocaleLowerCase()
-                .trim(),
-            )
-        ) {
-          spokenFeedback = formatSingleTimerSpeech({
-            name,
-            remainingSeconds: timeLeftRef.current,
-            paused: isPaused,
-            ringing: getSharedObject().alertingTimerNames.includes(name),
-            isActive,
-          });
-
-          commandExecuted = true;
-        }
-
-        if (
           (isActive && recognizedCommand?.recognizedCommand.includes(START)) ||
           (isActive && recognizedCommand?.recognizedCommand.includes(REPEAT))
         ) {
@@ -151,6 +131,25 @@ export function useExecuteCommand({
         isBusyRef.current = true;
 
         let lowerCommand = recognizedCommand?.recognizedCommand?.toLowerCase();
+
+        if (
+          hasPhrase(
+            lowerCommand,
+            `${STATUS} ${name} ${secretIdentifierRef.current}`
+              .toLowerCase()
+              .trim(),
+          )
+        ) {
+          spokenFeedback = formatSingleTimerSpeech({
+            name,
+            remainingSeconds: timeLeftRef.current,
+            paused: isPaused,
+            ringing: getSharedObject().alertingTimerNames.includes(name),
+            isActive,
+          });
+          commandExecuted = true;
+          lastCommandRef.current = `${STATUS} ${name}`;
+        }
 
         const nameInCommand = lowerCommand
           .split(" ")
@@ -175,11 +174,12 @@ export function useExecuteCommand({
               .trim(),
           )
         ) {
-          startTimer();
-          commandExecuted = true;
+          await startTimer();
 
           if (timerIsActiveRef.current && timeLeftRef.current > 0) {
+            commandExecuted = true;
             spokenFeedback = `${name} started`;
+            lastCommandRef.current = `${START} ${name}`;
           }
         }
         if (
@@ -192,11 +192,12 @@ export function useExecuteCommand({
               .trim(),
           )
         ) {
-          pauseTimerRef.current();
+          await pauseTimerRef.current();
           activateTimerRef.current(index);
 
           commandExecuted = true;
           spokenFeedback = `${name} paused`;
+          lastCommandRef.current = `${PAUSE} ${name}`;
         }
         if (
           hasPhrase(
@@ -208,11 +209,12 @@ export function useExecuteCommand({
           isPaused &&
           isActive
         ) {
-          resumeTimerRef.current();
+          await resumeTimerRef.current();
           activateTimerRef.current(index);
 
           commandExecuted = true;
           spokenFeedback = `${name} resumed`;
+          lastCommandRef.current = `${RESUME} ${name}`;
         }
         if (
           hasPhrase(lowerCommand, STOP) &&
@@ -224,11 +226,12 @@ export function useExecuteCommand({
             ))
         ) {
           await resetTimerRef.current();
-
-          commandExecuted = true;
-          activateTimerRef.current(index);
-
-          spokenFeedback = `${name} stopped`;
+          if (!timerIsActiveRef.current) {
+            commandExecuted = true;
+            activateTimerRef.current(index);
+            spokenFeedback = `${name} stopped`;
+            lastCommandRef.current = `${STOP} ${name}`;
+          }
         }
 
         const nameBasedOnSecret = secretIdentifierRef.current
@@ -245,10 +248,11 @@ export function useExecuteCommand({
           await resetTimerRef.current();
           await sleep(0.1);
           await startTimer("repeat f");
-          commandExecuted = true;
 
           if (timerIsActiveRef.current) {
+            commandExecuted = true;
             spokenFeedback = `${name} started`;
+            lastCommandRef.current = `${START} ${name}`;
           }
         }
         if (commandExecuted) {

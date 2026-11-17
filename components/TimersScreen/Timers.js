@@ -72,15 +72,6 @@ export default function Timers({ navigation }) {
     function () {
       async function confirmCommand() {
         try {
-          let isTimerSpecificCommand = dynamicGrammar.find(
-            (command) =>
-              typeof command !== "object" &&
-              timers.find((timer) =>
-                command.toLowerCase().includes(timer?.name.toLowerCase()),
-              ) &&
-              recognizedCommand?.includes(command?.toLowerCase()),
-          );
-
           const command = dynamicGrammar
             .filter((item) => typeof item !== "object")
             .find((item) =>
@@ -89,10 +80,6 @@ export default function Timers({ navigation }) {
 
           if (!command) {
             return;
-          }
-
-          if (isTimerSpecificCommand) {
-            lastCommandRef.current = isTimerSpecificCommand;
           }
 
           isValidCommandRef.current = recognizedCommand;

@@ -113,6 +113,7 @@ export default function TimerList({
     pauseMedia,
     resumeMedia,
     onTimerSleepChange,
+    lastCommandRef,
   });
 
   useEffect(

@@ -183,7 +183,7 @@ function formatAlarmTime(hour, minute) {
   return `${displayHour}${displayMinute} ${period}`;
 }
 
-export function useAlarmCommand() {
+export function useAlarmCommand({ lastCommandRef }) {
   const {
     freshlyCreatedTimerRef,
     lastTimerStartedRef,
@@ -225,7 +225,7 @@ export function useAlarmCommand() {
 
     if (target && isCurrentlyOn(target)) {
       chimeThenSpeak(`${target.name} is on. Stop it before changing its time.`);
-      return true;
+      return false;
     }
 
     const existingNames = new Set(
@@ -242,7 +242,7 @@ export function useAlarmCommand() {
       chimeThenSpeak(
         "All three alarm timers are set up. Say set, an alarm name, and a new time to change one while it is off.",
       );
-      return true;
+      return false;
     }
 
     const timingWords = matchingAlarm
@@ -251,13 +251,13 @@ export function useAlarmCommand() {
     const parsed = parseAlarmCommand(timingWords.join(" "));
     if (parsed.error) {
       chimeThenSpeak("I could not understand the alarm time.");
-      return true;
+      return false;
     }
 
     const durationSeconds = Math.ceil((parsed.fireAt - Date.now()) / 1000);
     if (durationSeconds <= 0) {
       chimeThenSpeak("That alarm time has already passed.");
-      return true;
+      return false;
     }
     const name = target.name;
     const createdAt = Date.now();
@@ -293,15 +293,18 @@ export function useAlarmCommand() {
           `${name} set in ${formatDurationSpeech(durationSeconds)}.`,
         );
       }
+      lastCommandRef.current = `set ${name}`;
     } catch (error) {
       console.error("alarm timer creation failed", error);
       chimeThenSpeak("Failed to set alarm.");
+      return false;
     }
     return true;
   }, [
     chimeThenSpeak,
     freshlyCreatedTimerRef,
     lastTimerStartedRef,
+    lastCommandRef,
     recognizedCommandRef,
     setTimers,
     timers,
