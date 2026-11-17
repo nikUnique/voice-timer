@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { memo, useCallback, useState } from "react";
 import { NativeModules, StyleSheet, View } from "react-native";
+import Tts from "react-native-tts";
 
 import { Colors } from "../../constants/colors";
 import { RADIUS } from "../../constants/radius";
@@ -41,14 +42,41 @@ function MediaNotice({ onMediaPlayingChange }) {
         });
       };
 
+      const hideForSpeech = function () {
+        onMediaPlayingChange?.(false);
+        setMediaPlaying(false);
+      };
+
+      const refreshAfterSpeech = function () {
+        // Let useTTS clear currentSpeechRef before checking AudioManager again.
+        setTimeout(refresh, 0);
+      };
+
       refresh();
       const pollId = setInterval(refresh, COMMANDS_RUNTIME_POLL_MS);
+      const speechStart = Tts.addEventListener("tts-start", hideForSpeech);
+      const speechFinish = Tts.addEventListener(
+        "tts-finish",
+        refreshAfterSpeech,
+      );
+      const speechCancel = Tts.addEventListener(
+        "tts-cancel",
+        refreshAfterSpeech,
+      );
+      const speechError = Tts.addEventListener(
+        "tts-error",
+        refreshAfterSpeech,
+      );
 
       return function () {
         isActive = false;
         clearInterval(pollId);
+        speechStart?.remove();
+        speechFinish?.remove();
+        speechCancel?.remove();
+        speechError?.remove();
       };
-    }, [onMediaPlayingChange]),
+    }, [currentSpeechRef, onMediaPlayingChange]),
   );
 
   if (!mediaPlaying) {
