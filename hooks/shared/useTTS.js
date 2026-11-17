@@ -225,7 +225,6 @@ export function useTTS() {
             clearTimeout(p.timer);
             p.resolve({ status: "cancelled" });
           }
-          currentSpeechRef.current = "";
           releaseAudioFocus();
           resumeRecognizer();
         }),
@@ -245,7 +244,6 @@ export function useTTS() {
             clearTimeout(p.timer);
             p.reject(e);
           }
-          currentSpeechRef.current = "";
           errorTalking();
         }),
       );
@@ -258,7 +256,6 @@ export function useTTS() {
     [
       doneTalking,
       errorTalking,
-      currentSpeechRef,
       releaseAudioFocus,
       resumeRecognizer,
       startTalking,
