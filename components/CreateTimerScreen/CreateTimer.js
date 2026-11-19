@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
-import toWords from "number-to-words/src/toWords";
+import { ToWords } from "to-words";
+import { ToNumbers } from "to-numbers";
 import SimpleKeypad from "react-native-simple-keypad";
-import wordsToNumbers from "words-to-numbers";
 
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -24,6 +24,15 @@ import { SPACE } from "../../constants/spacing";
 import { getRunningTimerCounts } from "../../utils/helpers";
 import { MAX_RUNNING_TIMERS } from "../../utils/config";
 
+const toWordsInstance = new ToWords();
+const toNumbersInstance = new ToNumbers();
+function toWords(n) {
+  return toWordsInstance.convert(n);
+}
+function wordsToNumbers(s) {
+  const result = toNumbersInstance.convert(s);
+  return typeof result === "number" ? result : NaN;
+}
 function CreateTimer() {
   const { timers, setTimers } = useRecognizerData();
   const { freshlyCreatedTimerRef, lastTimerStartedRef, workingTimersRef } =
