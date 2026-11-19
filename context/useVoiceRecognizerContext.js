@@ -11,6 +11,9 @@ export default function useVoiceRecognizerContext({
   const getCommands = useCallback(
     async function getCommands(lang) {
       switch (lang) {
+        case "ru":
+          commandsRef.current = await import("../utils/ru_commands");
+          break;
         case "en":
         default:
           commandsRef.current = await import("../utils/en_commands");
@@ -124,9 +127,29 @@ export default function useVoiceRecognizerContext({
         "pm",
         "oh",
         "zero",
-        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
-        "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
-        "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty",
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten",
+        "eleven",
+        "twelve",
+        "thirteen",
+        "fourteen",
+        "fifteen",
+        "sixteen",
+        "seventeen",
+        "eighteen",
+        "nineteen",
+        "twenty",
+        "thirty",
+        "forty",
+        "fifty",
         DISCO,
         TIME,
         PLAY_MEDIA,

@@ -19,7 +19,8 @@ export function useCommandsControl({
   isReady,
   setResult,
 }) {
-  const { voiceEnabled, bluetoothHeadsetMicEnabledRef } = useSettingsData();
+  const { voiceEnabled, bluetoothHeadsetMicEnabledRef, language } =
+    useSettingsData();
   const { dynamicGrammar, setRecognizedCommand, setRecognizedTime } =
     useRecognizerData();
 
@@ -88,13 +89,17 @@ export function useCommandsControl({
   // Loading vosk modal
   const load = useCallback(async () => {
     try {
-      await vosk.loadModel("vosk-model-small-en-us-0.15");
+      const modelName =
+        language === "ru"
+          ? "vosk-model-small-ru-0.22"
+          : "vosk-model-small-en-us-0.15";
+      await vosk.loadModel(modelName);
       setIsReady(true);
       isReadyRef.current = true;
     } catch (error) {
       console.error(`An error occurred in the load vosk function`, error);
     }
-  }, [isReadyRef, setIsReady, vosk]);
+  }, [isReadyRef, setIsReady, vosk, language]);
 
   const unload = useCallback(() => {
     console.log("unload called");
