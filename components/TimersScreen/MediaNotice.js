@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { NativeModules, StyleSheet, View } from "react-native";
 
 import { Colors } from "../../constants/colors";
@@ -23,6 +23,11 @@ function MediaNotice({ onMediaPlayingChange }) {
 
   const { currentSpeechRef } = useRefsData();
 
+  const speechRefHolder = useRef(currentSpeechRef);
+  useEffect(() => {
+    speechRefHolder.current = currentSpeechRef;
+  }, [currentSpeechRef]);
+
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
@@ -34,7 +39,7 @@ function MediaNotice({ onMediaPlayingChange }) {
           if (!isActive) return;
           // Don't treat the app's own TTS as external media playing —
           // `isMusicActive` is true while TTS speaks, but that is not real media.
-          const ttsSpeaking = Boolean(currentSpeechRef.current);
+          const ttsSpeaking = Boolean(speechRefHolder.current?.current);
           const next = Boolean(playing) && !ttsSpeaking;
           onMediaPlayingChange?.(next);
           setMediaPlaying((current) => (current === next ? current : next));
@@ -56,10 +61,13 @@ function MediaNotice({ onMediaPlayingChange }) {
   }
 
   return (
-    <View style={styles.container} pointerEvents="box-none">
+    <View
+      style={styles.container}
+      pointerEvents='box-none'
+    >
       <View style={styles.banner}>
         <Ionicons
-          name="musical-notes"
+          name='musical-notes'
           size={FONT.subheading}
           color={Colors.pausedColor}
         />
