@@ -85,6 +85,27 @@ export default function useVoiceRecognizerContext({
     [contacts],
   );
 
+  const timeGrammar = useMemo(() => {
+    if (language === "ru") {
+      return [
+        "установи", "будильник", "в", "на", "через", "и", "полночь", "полдень",
+        "час", "часа", "часов", "минута", "минуты", "минут",
+        "ноль", "один", "одна", "одно", "два", "две", "три", "четыре",
+        "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать",
+        "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать",
+        "семнадцать", "восемнадцать", "девятнадцать", "двадцать", "тридцать",
+        "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто",
+      ];
+    }
+    return [
+      "set", "an", "alarm", "at", "for", "in", "hour", "hours", "minute",
+      "minutes", "and", "midnight", "noon", "am", "pm", "oh", "zero",
+      "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+      "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+      "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty",
+    ];
+  }, [language]);
+
   const dynamicGrammarFirst = useMemo(
     () =>
       [
@@ -94,62 +115,23 @@ export default function useVoiceRecognizerContext({
         ...timers
           .filter(isAlarmTimer)
           .flatMap((timer) => [
-            `set ${timer.name}`.toLowerCase(),
-            `set ${timer.name} at`.toLowerCase(),
-            `set ${timer.name} for`.toLowerCase(),
-            `set ${timer.name} in`.toLowerCase(),
+            `${language === "ru" ? "установи" : "set"} ${timer.name}`.toLowerCase(),
+            `${language === "ru" ? "установи" : "set"} ${timer.name} ${language === "ru" ? "в" : "at"}`.toLowerCase(),
+            `${language === "ru" ? "установи" : "set"} ${timer.name} ${language === "ru" ? "на" : "for"}`.toLowerCase(),
+            `${language === "ru" ? "установи" : "set"} ${timer.name} ${language === "ru" ? "через" : "in"}`.toLowerCase(),
           ]),
         allContactsNames.map((contact) => `${CALL} ${contact}`),
         allContactsNames.map((contact) => `${SHORT_CALL} ${contact}`),
         allContactsNames.map((contact) => `${MINUTE_CALL} ${contact}`),
         REPEAT,
         STOP_FINISHED,
-        "set",
-        "an",
-        "alarm",
-        "set alarm at",
-        "set alarm for",
-        "set alarm in",
-        "set an alarm at",
-        "set an alarm for",
-        "set an alarm in",
-        "at",
-        "for",
-        "in",
-        "hour",
-        "hours",
-        "minute",
-        "minutes",
-        "and",
-        "midnight",
-        "noon",
-        "am",
-        "pm",
-        "oh",
-        "zero",
-        "one",
-        "two",
-        "three",
-        "four",
-        "five",
-        "six",
-        "seven",
-        "eight",
-        "nine",
-        "ten",
-        "eleven",
-        "twelve",
-        "thirteen",
-        "fourteen",
-        "fifteen",
-        "sixteen",
-        "seventeen",
-        "eighteen",
-        "nineteen",
-        "twenty",
-        "thirty",
-        "forty",
-        "fifty",
+        ...timeGrammar,
+        ...(language === "ru"
+          ? ["установи будильник", "установи", "будильник"]
+          : [
+              "set alarm at", "set alarm for", "set alarm in", "set an alarm at",
+              "set an alarm for", "set an alarm in",
+            ]),
         DISCO,
         TIME,
         PLAY_MEDIA,
@@ -175,6 +157,8 @@ export default function useVoiceRecognizerContext({
     [
       timers,
       allContactsNames,
+      timeGrammar,
+      language,
       REPEAT,
       STOP_FINISHED,
       DISCO,
