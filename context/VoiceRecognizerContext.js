@@ -10,7 +10,7 @@ const ContactsContext = createContext();
 export default function VoiceRecognizerProvider({ children }) {
   const [isAlarmingScreen, setIsAlarmingScreen] = useState(false);
   const [alertingTimerNames, setAlertingTimerNames] = useState([]);
-  const [language] = useState("en");
+  const [language, setLanguage] = useState("en");
   const [isLocked, setIsLocked] = useState(false);
 
   const isListeningRef = useRef(false);
@@ -235,6 +235,8 @@ export default function VoiceRecognizerProvider({ children }) {
       setIsVolumeLocked,
       isSkipCommandsEnabledRef,
       bluetoothHeadsetMicEnabledRef,
+      language,
+      setLanguage,
     }),
     [
       screenTimeout,
@@ -252,6 +254,7 @@ export default function VoiceRecognizerProvider({ children }) {
       keepScreenDim,
       isHeadsetBroken,
       isVolumeLocked,
+      language,
     ],
   );
 

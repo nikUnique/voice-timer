@@ -1,0 +1,25 @@
+export const START = "старт";
+export const RESUME = "продолжить";
+export const PAUSE = "пауза";
+export const STOP = "стоп";
+export const STATUS = "статус";
+
+export const REPEAT = "повтори";
+export const STOP_FINISHED = "останови завершенные";
+export const DISCO = "диско";
+export const TIME = "время";
+export const STATUS_REPORT = "отчет";
+export const PLAY_MEDIA = "музыка";
+export const STOP_MEDIA = "музыка пауза";
+export const TIMER_WAKE_UP = "таймер проснись";
+export const TIMER_GO_SLEEP = "таймер спать";
+export const VOLUME_UP = "громче";
+export const VOLUME_DOWN = "тише";
+export const ANSWER_CALL = "ответить";
+export const CALL = "позвони";
+export const SHORT_CALL = "короткий звонок";
+export const MINUTE_CALL = "минутный звонок";
+export const YES = "да";
+export const NO = "нет";
+export const SKIP_NEXT = "следующий";
+export const SKIP_BACK = "предыдущий";

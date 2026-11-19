@@ -26,6 +26,7 @@ export function useTTS() {
     isVoiceFeedbackEnabled,
     voiceFeedbackSpeedRef,
     voiceFeedbackPitchRef,
+    language,
   } = useSettingsData();
 
   const pendingRef = useRef(new Map());
@@ -179,7 +180,7 @@ export function useTTS() {
       return sorted[0] ?? null;
     }
     Tts.getInitStatus().then(async () => {
-      Tts.setDefaultLanguage("en-US");
+      Tts.setDefaultLanguage(language === "ru" ? "ru-RU" : "en-US");
       const available = await Tts.voices();
       const bestVoice = pickBestVoice(available);
       if (bestVoice) {
