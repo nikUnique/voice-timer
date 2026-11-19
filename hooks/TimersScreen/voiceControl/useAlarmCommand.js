@@ -1,8 +1,10 @@
 import { useCallback } from "react";
+import { ToNumbers } from "to-numbers";
 
 import {
   useRecognizerData,
   useRefsData,
+  useSettingsData,
 } from "../../../context/VoiceRecognizerContext";
 import {
   formatDurationSpeech,
@@ -42,12 +44,20 @@ const NUMBER_WORDS = {
 };
 const TENS = new Set(["twenty", "thirty", "forty", "fifty"]);
 
-function wordsToNumber(tokens) {
+function wordsToNumber(tokens, language) {
   if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
     return Number(tokens[0]);
   }
 
   const words = tokens.map((token) => token.toLowerCase());
+  if (language === "ru") {
+    try {
+      const value = new ToNumbers({ localeCode: "ru-RU" }).convert(words.join(" "));
+      return typeof value === "number" ? value : null;
+    } catch {
+      return null;
+    }
+  }
   if (
     words.length === 2 &&
     ["oh", "zero"].includes(words[0]) &&
@@ -71,50 +81,52 @@ function wordsToNumber(tokens) {
   return null;
 }
 
-function parseAlarmCommand(text) {
+function parseAlarmCommand(text, language) {
+  const isRussian = language === "ru";
   const tokens = (text || "")
     .toLowerCase()
-    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(isRussian ? /[^а-яё0-9 ]/giu : /[^a-z0-9 ]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .split(" ")
     .filter(Boolean);
   const absoluteIndex = tokens.findIndex((token) =>
-    ["at", "for"].includes(token),
+    (isRussian ? ["в", "на"] : ["at", "for"]).includes(token),
   );
-  const relativeIndex = tokens.indexOf("in");
+  const relativeIndex = tokens.indexOf(isRussian ? "через" : "in");
 
   if (absoluteIndex !== -1 && relativeIndex !== -1) {
     return { error: "ambiguous" };
   }
   if (absoluteIndex !== -1) {
-    return parseAbsoluteTime(tokens.slice(absoluteIndex + 1));
+    return parseAbsoluteTime(tokens.slice(absoluteIndex + 1), language);
   }
   if (relativeIndex !== -1) {
-    return parseRelativeTime(tokens.slice(relativeIndex + 1));
+    return parseRelativeTime(tokens.slice(relativeIndex + 1), language);
   }
   return { error: "missing at/for/in" };
 }
 
-function parseAbsoluteTime(expression) {
+function parseAbsoluteTime(expression, language) {
+  const isRussian = language === "ru";
   if (expression.length === 0) return { error: "missing time" };
-  if (expression.length === 1 && expression[0] === "midnight") {
+  if (expression.length === 1 && expression[0] === (isRussian ? "полночь" : "midnight")) {
     return absoluteResult(0, 0);
   }
-  if (expression.length === 1 && expression[0] === "noon") {
+  if (expression.length === 1 && expression[0] === (isRussian ? "полдень" : "noon")) {
     return absoluteResult(12, 0);
   }
 
   let period = null;
   const lastToken = expression[expression.length - 1];
-  if (["am", "pm"].includes(lastToken)) period = expression.pop();
+  if (!isRussian && ["am", "pm"].includes(lastToken)) period = expression.pop();
 
-  let hour = wordsToNumber([expression[0]]);
+  let hour = wordsToNumber([expression[0]], language);
   let consumed = 1;
-  if (
+  if (!isRussian && (
     expression[0] === "twenty" &&
     ["one", "two", "three"].includes(expression[1])
-  ) {
+  )) {
     hour = 20 + NUMBER_WORDS[expression[1]];
     consumed = 2;
   }
@@ -122,7 +134,7 @@ function parseAbsoluteTime(expression) {
 
   const minute =
     expression.length > consumed
-      ? wordsToNumber(expression.slice(consumed))
+      ? wordsToNumber(expression.slice(consumed), language)
       : 0;
   if (minute === null || minute < 0 || minute > 59) {
     return { error: "invalid minute" };
@@ -137,8 +149,9 @@ function parseAbsoluteTime(expression) {
   return absoluteResult(hour, minute);
 }
 
-function parseRelativeTime(expression) {
-  const tokens = expression.filter((token) => token !== "and");
+function parseRelativeTime(expression, language) {
+  const isRussian = language === "ru";
+  const tokens = expression.filter((token) => token !== (isRussian ? "и" : "and"));
   if (tokens.length === 0) return { error: "missing duration" };
 
   let durationMinutes = 0;
@@ -147,15 +160,24 @@ function parseRelativeTime(expression) {
     const unitIndex = tokens.findIndex(
       (token, tokenIndex) =>
         tokenIndex >= index &&
-        ["hour", "hours", "minute", "minutes"].includes(token),
+        (isRussian
+          ? ["час", "часа", "часов", "минута", "минуты", "минут"]
+          : ["hour", "hours", "minute", "minutes"]
+        ).includes(token),
     );
     if (unitIndex === -1 || unitIndex === index) {
       return { error: "invalid duration" };
     }
 
-    const amount = wordsToNumber(tokens.slice(index, unitIndex));
+    const amount = wordsToNumber(tokens.slice(index, unitIndex), language);
     if (amount === null || amount <= 0) return { error: "invalid number" };
-    durationMinutes += amount * (tokens[unitIndex].startsWith("hour") ? 60 : 1);
+    durationMinutes +=
+      amount *
+      ((isRussian
+        ? tokens[unitIndex].startsWith("час")
+        : tokens[unitIndex].startsWith("hour"))
+        ? 60
+        : 1);
     index = unitIndex + 1;
   }
 
@@ -191,16 +213,20 @@ export function useAlarmCommand({ lastCommandRef }) {
     workingTimersRef,
   } = useRefsData();
   const { timers, setTimers } = useRecognizerData();
+  const { language } = useSettingsData();
   const { chimeThenSpeak } = useCommandFeedback();
 
   const handleSetAlarm = useCallback(async () => {
     const cmd = (recognizedCommandRef.current || "").toLowerCase();
+    const isRussian = language === "ru";
+    const setWord = isRussian ? "установи" : "set";
+    const alarmWord = isRussian ? "будильник" : "alarm";
     const commandWords = cmd
-      .replace(/[^a-z0-9 ]/g, " ")
+      .replace(isRussian ? /[^а-яё0-9 ]/giu : /[^a-z0-9 ]/g, " ")
       .replace(/\s+/g, " ")
       .trim()
       .split(" ");
-    if (commandWords[0] !== "set") return false;
+    if (commandWords[0] !== setWord) return false;
 
     const alarmTimers = timers.filter(isAlarmTimer);
     const wordsAfterSet = commandWords.slice(1);
@@ -214,7 +240,7 @@ export function useAlarmCommand({ lastCommandRef }) {
       )
       .sort((a, b) => b.words.length - a.words.length)[0]?.timer;
 
-    const isGenericAlarmCommand = commandWords.includes("alarm");
+    const isGenericAlarmCommand = commandWords.includes(alarmWord);
     if (!matchingAlarm && !isGenericAlarmCommand) return false;
 
     let target = matchingAlarm;
@@ -247,8 +273,8 @@ export function useAlarmCommand({ lastCommandRef }) {
 
     const timingWords = matchingAlarm
       ? commandWords.slice(1 + matchingAlarm.name.split(" ").length)
-      : commandWords.slice(commandWords.indexOf("alarm") + 1);
-    const parsed = parseAlarmCommand(timingWords.join(" "));
+      : commandWords.slice(commandWords.indexOf(alarmWord) + 1);
+    const parsed = parseAlarmCommand(timingWords.join(" "), language);
     if (parsed.error) {
       chimeThenSpeak("I could not understand the alarm time.");
       return false;
@@ -302,6 +328,7 @@ export function useAlarmCommand({ lastCommandRef }) {
     return true;
   }, [
     chimeThenSpeak,
+    language,
     freshlyCreatedTimerRef,
     lastTimerStartedRef,
     lastCommandRef,
