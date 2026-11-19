@@ -4,7 +4,7 @@ import { ToWords } from "to-words";
 import { ToNumbers } from "to-numbers";
 import SimpleKeypad from "react-native-simple-keypad";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Text } from "../../ui/AppText";
@@ -24,22 +24,21 @@ import { SPACE } from "../../constants/spacing";
 import { getRunningTimerCounts } from "../../utils/helpers";
 import { MAX_RUNNING_TIMERS } from "../../utils/config";
 
-const toWordsInstance = new ToWords();
-const toNumbersInstance = new ToNumbers();
-function toWords(n) {
-  return toWordsInstance.convert(n);
-}
-function wordsToNumbers(s) {
-  const result = toNumbersInstance.convert(s);
-  return typeof result === "number" ? result : NaN;
-}
 function CreateTimer() {
   const { timers, setTimers } = useRecognizerData();
   const { freshlyCreatedTimerRef, lastTimerStartedRef, workingTimersRef } =
     useRefsData();
-  const { setVoiceEnabled, voiceEnabled } = useSettingsData();
+  const { setVoiceEnabled, voiceEnabled, language } = useSettingsData();
   const navigation = useNavigation();
   const [inputValue, setInputValue] = useState("------");
+  const toWordsInstance = useMemo(
+    () => new ToWords({ localeCode: language === "ru" ? "ru-RU" : "en-US" }),
+    [language],
+  );
+  const toNumbersInstance = useMemo(
+    () => new ToNumbers({ localeCode: language === "ru" ? "ru-RU" : "en-US" }),
+    [language],
+  );
 
   function handleDelete() {
     if (inputValue[5] !== "-") {
@@ -133,11 +132,12 @@ function CreateTimer() {
 
         const startsWithNumberTimers = timers.filter(
           (timer) =>
-            typeof wordsToNumbers(timer.name.toLowerCase()) === "number",
+            typeof toNumbersInstance.convert(timer.name.toLowerCase()) ===
+            "number",
         );
 
         const allTimerNumbers = startsWithNumberTimers.map((timer) => {
-          return wordsToNumbers(timer.name.trim());
+          return toNumbersInstance.convert(timer.name.trim());
         });
 
         const anotherNextNumber = allTimerNumbers.reduce((acc, _, i, arr) => {
@@ -148,8 +148,8 @@ function CreateTimer() {
           anotherNextNumber !== undefined && anotherNextNumber;
 
         let newName = nextAvailableNumber
-          ? `${toWords(nextAvailableNumber).slice(0, 1).toUpperCase() + toWords(nextAvailableNumber).slice(1)}`
-          : `${toWords(1).slice(0, 1) + toWords(1).slice(1)}`;
+          ? `${toWordsInstance.convert(nextAvailableNumber).slice(0, 1).toUpperCase() + toWordsInstance.convert(nextAvailableNumber).slice(1)}`
+          : `${toWordsInstance.convert(1).slice(0, 1) + toWordsInstance.convert(1).slice(1)}`;
 
         newName = newName.includes("-") ? newName.replace("-", " ") : newName;
 
@@ -198,6 +198,8 @@ function CreateTimer() {
       setTimers,
       setVoiceEnabled,
       timers,
+      toNumbersInstance,
+      toWordsInstance,
       voiceEnabled,
       workingTimersRef,
     ],
