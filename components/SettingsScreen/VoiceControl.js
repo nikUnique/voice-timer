@@ -54,6 +54,8 @@ export default memo(function VoiceControl() {
     voiceFeedbackPitchRef,
     microGranted,
     setMicroGranted,
+     language,
+     setLanguage,
   } = useSettingsData();
 
   const [voiceFeedbackSpeed, setVoiceFeedbackSpeed] = useState(
@@ -275,6 +277,16 @@ export default memo(function VoiceControl() {
             </View>
           </>
         )}
+      <View style={settingSection}>
+        <Text style={heading}>Language</Text>
+        <View style={[switchBox, setting]}>
+          <Text style={settingLabel}>Russian (Русский)</Text>
+          <Switch
+            value={language === "ru"}
+            onValueChange={(value) => setLanguage(value ? "ru" : "en")}
+          />
+        </View>
+      </View>
       </View>
     </>
   );
