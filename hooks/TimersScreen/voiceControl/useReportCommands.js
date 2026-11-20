@@ -1,4 +1,4 @@
-import { useRefsData } from "../../../context/VoiceRecognizerContext";
+import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
 import {
   formatStatusSpeech,
   getTimePhrase,
@@ -9,13 +9,14 @@ import { useCommandFeedback } from "../../shared/useCommandFeedback";
 
 export function useReportCommands() {
   const { recognizedCommandRef, commandsRef } = useRefsData();
+  const { language } = useSettingsData();
 
   const { chimeThenSpeak } = useCommandFeedback();
 
   function handleTimeReport() {
     const { TIME } = commandsRef?.current ?? {};
     if (!hasPhrase(recognizedCommandRef.current, TIME)) return;
-    chimeThenSpeak(getTimePhrase());
+    chimeThenSpeak(getTimePhrase(new Date(), language));
   }
 
   function handleStatusReport() {
@@ -26,6 +27,7 @@ export function useReportCommands() {
         getSharedObject()?.runningTimerNames,
         getSharedObject()?.pausedTimerNames,
         getSharedObject()?.alertingTimerNames,
+        language,
       ),
     );
   }

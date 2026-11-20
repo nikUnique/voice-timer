@@ -102,23 +102,40 @@ export async function openNotificationChannelSettings(channelId) {
   }
 }
 
-export function getTimePhrase(date = new Date()) {
+export function getTimePhrase(date = new Date(), language = "en") {
   const h = date.getHours();
   const m = date.getMinutes();
 
+  const isRu = language === "ru";
+  const periods = isRu
+    ? ["ночью", "утром", "днём", "вечером", "ночью"]
+    : ["at night", "in the morning", "in the afternoon", "in the evening", "at night"];
   const period =
     h < 5
-      ? "at night"
+      ? periods[0]
       : h < 12
-        ? "in the morning"
+        ? periods[1]
         : h < 17
-          ? "in the afternoon"
+          ? periods[2]
           : h < 21
-            ? "in the evening"
-            : "at night";
+            ? periods[3]
+            : periods[4];
 
   const h12 = h % 12 || 12;
   const pad = (n) => String(n).padStart(2, "0");
+
+  if (isRu) {
+    if (m === 0) return `${h12} часов ${period}.`;
+    if (m === 15) return `Четверть ${h12} ${period}.`;
+    if (m === 30) return `Половина ${h12} ${period}.`;
+    if (m === 45) {
+      const next = (h12 % 12) + 1;
+      return `Без четверти ${next} ${period}.`;
+    }
+    if (m < 10) return `Чуть больше ${h12} — ${h12}:${pad(m)} ${period}.`;
+    if (m > 50) return `Почти ${(h12 % 12) + 1} ${period}.`;
+    return `Сейчас ${h12}:${pad(m)} ${period}.`;
+  }
 
   // Quarter / half expressions
   if (m === 0) return `${h12} o'clock ${period}.`;
@@ -186,38 +203,53 @@ export function formatStatusSpeech(
   runningTimerNames,
   pausedTimerNames,
   alertingTimerNames,
+  language = "en",
 ) {
+  const isRu = language === "ru";
+  const runningLabel = isRu ? "запущен" : "running";
+  const pausedLabel = isRu ? "на паузе" : "paused";
+  const alertingLabel = isRu ? "звонит" : "alerting";
+  const timerWord = (n) => (isRu ? (n === 1 ? "таймер" : "таймеров") : n === 1 ? "timer" : "timers");
+  const noTimers = isRu ? "Нет активных таймеров." : "No timers active.";
+
   const groups = [
-    { label: "running", names: runningTimerNames },
-    { label: "paused", names: pausedTimerNames },
-    { label: "alerting", names: alertingTimerNames },
+    { label: runningLabel, names: runningTimerNames },
+    { label: pausedLabel, names: pausedTimerNames },
+    { label: alertingLabel, names: alertingTimerNames },
   ].filter(({ names }) => names.length);
 
-  if (!groups.length) return "No timers active.";
+  if (!groups.length) return noTimers;
 
   const header =
     groups
       .map(
         ({ label, names }) =>
-          `${names.length} ${names.length === 1 ? "timer" : "timers"} ${label}`,
+          `${names.length} ${timerWord(names.length)} ${label}`,
       )
       .join(", ") + ".";
 
   const details = groups
-    .map(({ label, names }) => `${label} timers: ${names.join(", ")}.`)
+    .map(({ label, names }) =>
+      isRu
+        ? `${label}: ${names.join(", ")}.`
+        : `${label} timers: ${names.join(", ")}.`,
+    )
     .join(" ");
 
   return `${header} ${details}`;
 }
 
-export const formatRingingResetSpeech = function (timerNames) {
-  if (timerNames.length === 0) return "Nothing to stop.";
-  if (timerNames.length === 1) return `timer ${timerNames[0]} stopped.`;
+export const formatRingingResetSpeech = function (timerNames, language = "en") {
+  const isRu = language === "ru";
+  if (timerNames.length === 0) return isRu ? "Нечего останавливать." : "Nothing to stop.";
+  if (timerNames.length === 1) return isRu ? `таймер ${timerNames[0]} остановлен.` : `timer ${timerNames[0]} stopped.`;
 
   const last = timerNames[timerNames.length - 1];
   const rest = timerNames.slice(0, -1);
   const count = timerNames.length;
-  return `${count} timers stopped. ${rest.join(", ")} and ${last}.`;
+  return isRu
+    ? `${count} таймеров остановлено. ${rest.join(", ")} и ${last}.`
+    : `${count} timers stopped. ${rest.join(", ")} and ${last}.`;
 };
 
 export const backgroundTask = async () => {
