@@ -15,4 +15,7 @@ export const alarmSetFor = (name, time) => `${name} установлен на ${
 export const alarmSetIn = (name, dur) => `${name} установлен через ${dur}.`;
 export const failedToSetAlarm = () => "Не удалось установить будильник.";
 export const neverMind = () => "Ладно, не дождался ответа.";
+export const nextShort = () => "Следующий";
+export const previousShort = () => "Предыдущий";
+export const neverMindShort = () => "Ладно, не дождался ответа.";
 export const callConfirm = (wants, name, action) => `Вы уверены, что хотите ${wants} ${name}? Скажите "да, ${action} ${name}" для подтверждения.`;

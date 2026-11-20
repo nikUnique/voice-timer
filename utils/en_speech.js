@@ -15,4 +15,7 @@ export const alarmSetFor = (name, time) => `${name} set for ${time}.`;
 export const alarmSetIn = (name, dur) => `${name} set in ${dur}.`;
 export const failedToSetAlarm = () => "Failed to set alarm.";
 export const neverMind = () => "Never mind, didn't hear you in time.";
+export const nextShort = () => "Next";
+export const previousShort = () => "Previous";
+export const neverMindShort = () => "Never mind, didn't hear you in time.";
 export const callConfirm = (wants, name, action) => `Are you sure you want to ${wants} ${name}? Say "yes, ${action} ${name}" to confirm.`;
