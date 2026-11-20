@@ -2,7 +2,7 @@ import notifee from "@notifee/react-native";
 import { useCallback } from "react";
 import { AppState, NativeModules } from "react-native";
 
-import { useRefsData } from "../../../context/VoiceRecognizerContext";
+import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
 import {
   getSharedObject,
   updateSharedObject,
@@ -25,6 +25,7 @@ export function useUpdateNotification({
     alertingTimerNamesRef,
     ongoingNotificationLabelRef,
   } = useRefsData();
+  const { language } = useSettingsData();
 
   const { onCreateTriggerNotification, onUpdateNotification } =
     useNotification();
@@ -110,7 +111,7 @@ export function useUpdateNotification({
 
         let basicLabel = `${seconds >= 3600 ? Math.floor(seconds / 3600) + "h" : ""} ${seconds >= 60 ? Math.floor(seconds / 60) % 60 : ""}m`;
 
-        timersLabel = `${workingTimersRef.current?.length - alertingTimerNamesRef.current?.length} timers`;
+        timersLabel = `${workingTimersRef.current?.length - alertingTimerNamesRef.current?.length} ${language === "ru" ? "таймеров" : "timers"}`;
 
         updateSharedObject({ timersLabel });
 
