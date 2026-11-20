@@ -1,13 +1,15 @@
 import { useCallback } from "react";
 import { AppState, NativeModules } from "react-native";
 
-import { useRefsData } from "../../../context/VoiceRecognizerContext";
+import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
 import {
   formatDurationSpeech,
   hasPhrase,
   normalize,
   sleep,
 } from "../../../utils/helpers";
+import * as enSpeech from "../../../utils/en_speech";
+import * as ruSpeech from "../../../utils/ru_speech";
 
 import { getSharedObject } from "../../../utils/sharedVariables";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
@@ -30,12 +32,10 @@ export function useExecuteCommand({
   activateTimerRef,
   index,
 }) {
-  const {
-    secretIdentifierRef,
-    commandsRef,
-    isMediaPlayingRef,
-    isTimerSleepingRef,
-  } = useRefsData();
+  const { secretIdentifierRef, commandsRef, isMediaPlayingRef, isTimerSleepingRef } =
+    useRefsData();
+  const { language } = useSettingsData();
+  const speech = language === "ru" ? ruSpeech : enSpeech;
 
   const { RESUME, PAUSE, REPEAT, STOP, START, STOP_MEDIA, STATUS } =
     commandsRef?.current ? commandsRef.current : {};
@@ -70,7 +70,7 @@ export function useExecuteCommand({
         if (isMediaPlayingRef.current) {
           if (recognizedCommand?.recognizedCommand.includes(STOP_MEDIA))
             NativeModules.AudioFocusModule.requestAudioFocus((granted) => {
-              if (granted) speak("Media paused");
+              if (granted) speak(speech.mediaPausedShort());
             });
         }
         if (
@@ -115,7 +115,7 @@ export function useExecuteCommand({
         ) {
           console.log("The timer has already started 🏖️");
 
-          speak(`The timer ${name} is already active`);
+          speak(speech.timerAlreadyActive(name));
 
           return;
         }
