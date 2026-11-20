@@ -11,6 +11,8 @@ import {
   useSettingsData,
 } from "../../../context/VoiceRecognizerContext";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
+import * as enSpeech from "../../../utils/en_speech";
+import * as ruSpeech from "../../../utils/ru_speech";
 import { useSpeak } from "../../shared/useSpeak";
 import { NativeModules } from "react-native";
 
@@ -26,7 +28,8 @@ export function useCallConfirmationFlow() {
 
   const { speak } = useSpeak();
 
-  const { isVoiceFeedbackEnabled, permitAnswerCallsRef } = useSettingsData();
+  const { isVoiceFeedbackEnabled, permitAnswerCallsRef, language } = useSettingsData();
+  const speech = language === "ru" ? ruSpeech : enSpeech;
 
   const { chimeThenSpeak } = useCommandFeedback();
 
@@ -96,12 +99,12 @@ export function useCallConfirmationFlow() {
         ? "make a short call to"
         : "call";
     await chimeThenSpeak(
-      `Are you sure you want to ${wants} ${contactToCall.name}? Say "yes, ${action} ${contactToCall.name}" to confirm.`,
+      speech.callConfirm(wants, contactToCall.name, action),
     );
 
     callTimeout = setTimeout(async function () {
       prevRecognizedCommandRef.current = null;
-      await speak("Never mind, didn't hear you in time.");
+      await speak(speech.neverMindShort());
     }, CALL_TIMEOUT);
 
     prevRecognizedCommandRef.current = recognizedCommandRef.current;
