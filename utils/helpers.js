@@ -143,16 +143,26 @@ export function getTimePhrase(date = new Date(), language = "en") {
   const pad = (n) => String(n).padStart(2, "0");
 
   if (isRu) {
-    if (m === 0) return `${h12} часов ${period}.`;
-    if (m === 15) return `Четверть ${h12} ${period}.`;
-    if (m === 30) return `Половина ${h12} ${period}.`;
-    if (m === 45) {
-      const next = (h12 % 12) + 1;
-      return `Без четверти ${next} ${period}.`;
-    }
-    if (m < 10) return `Чуть больше ${h12} — ${h12}:${pad(m)} ${period}.`;
-    if (m > 50) return `Почти ${(h12 % 12) + 1} ${period}.`;
-    return `Сейчас ${h12}:${pad(m)} ${period}.`;
+    const hourWord = (hour) => {
+      const lastTwoDigits = hour % 100;
+      const lastDigit = hour % 10;
+      if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return "часов";
+      if (lastDigit === 1) return "час";
+      if (lastDigit >= 2 && lastDigit <= 4) return "часа";
+      return "часов";
+    };
+    const minuteWord = (minute) => {
+      const lastTwoDigits = minute % 100;
+      const lastDigit = minute % 10;
+      if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return "минут";
+      if (lastDigit === 1) return "минута";
+      if (lastDigit >= 2 && lastDigit <= 4) return "минуты";
+      return "минут";
+    };
+
+    return m === 0
+      ? `Сейчас ${h} ${hourWord(h)}.`
+      : `Сейчас ${h} ${hourWord(h)} ${m} ${minuteWord(m)}.`;
   }
 
   // Quarter / half expressions
