@@ -1,6 +1,7 @@
 import {
   useRecognizerData,
   useRefsData,
+  useSettingsData,
 } from "../../../context/VoiceRecognizerContext";
 import { resetTimerEmitter } from "../../../utils/EventEmitter";
 import { formatRingingResetSpeech, hasPhrase } from "../../../utils/helpers";
@@ -10,6 +11,7 @@ export function useAlarmResetCommand() {
   const { alertingTimerNamesRef } = useRecognizerData();
   const { secretIdentifierRef, recognizedCommandRef, commandsRef } =
     useRefsData();
+  const { language } = useSettingsData();
 
   const { chimeThenSpeak } = useCommandFeedback();
 
@@ -23,7 +25,7 @@ export function useAlarmResetCommand() {
 
     if (!hasPhrase(recognizedCommandRef.current, target)) return;
 
-    chimeThenSpeak(formatRingingResetSpeech(alertingTimerNamesRef.current));
+    chimeThenSpeak(formatRingingResetSpeech(alertingTimerNamesRef.current, language));
 
     alertingTimerNamesRef.current?.forEach((alertingTimer) =>
       resetTimerEmitter.emit(`${STOP} ${alertingTimer}`),
