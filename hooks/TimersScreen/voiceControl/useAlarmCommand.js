@@ -14,6 +14,8 @@ import {
 import { updateSharedObject } from "../../../utils/sharedVariables";
 import { DEFAULT_ALARM_NAMES, MAX_ALARM_TIMERS } from "../../../utils/config";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
+import * as enSpeech from "../../../utils/en_speech";
+import * as ruSpeech from "../../../utils/ru_speech";
 
 const NUMBER_WORDS = {
   oh: 0,
@@ -214,6 +216,7 @@ export function useAlarmCommand({ lastCommandRef }) {
   } = useRefsData();
   const { timers, setTimers } = useRecognizerData();
   const { language } = useSettingsData();
+  const speech = language === "ru" ? ruSpeech : enSpeech;
   const { chimeThenSpeak } = useCommandFeedback();
 
   const handleSetAlarm = useCallback(async () => {
@@ -250,7 +253,7 @@ export function useAlarmCommand({ lastCommandRef }) {
       );
 
     if (target && isCurrentlyOn(target)) {
-      chimeThenSpeak(`${target.name} is on. Stop it before changing its time.`);
+      chimeThenSpeak(speech.alarmOnStopBeforeChange(target.name));
       return false;
     }
 
@@ -265,9 +268,7 @@ export function useAlarmCommand({ lastCommandRef }) {
     }
 
     if (!target) {
-      chimeThenSpeak(
-        "All three alarm timers are set up. Say set, an alarm name, and a new time to change one while it is off.",
-      );
+      chimeThenSpeak(speech.allAlarmsSet());
       return false;
     }
 
@@ -276,13 +277,13 @@ export function useAlarmCommand({ lastCommandRef }) {
       : commandWords.slice(commandWords.indexOf(alarmWord) + 1);
     const parsed = parseAlarmCommand(timingWords.join(" "), language);
     if (parsed.error) {
-      chimeThenSpeak("I could not understand the alarm time.");
+      chimeThenSpeak(speech.couldNotUnderstandAlarmTime());
       return false;
     }
 
     const durationSeconds = Math.ceil((parsed.fireAt - Date.now()) / 1000);
     if (durationSeconds <= 0) {
-      chimeThenSpeak("That alarm time has already passed.");
+      chimeThenSpeak(speech.alarmTimePassed());
       return false;
     }
     const name = target.name;
@@ -311,18 +312,14 @@ export function useAlarmCommand({ lastCommandRef }) {
       await setItemInStorage("timers", updatedTimers);
       updateSharedObject({ name });
       if (parsed.type === "absolute") {
-        chimeThenSpeak(
-          `${name} set for ${formatAlarmTime(parsed.hour, parsed.minute)}.`,
-        );
+        chimeThenSpeak(speech.alarmSetFor(name, formatAlarmTime(parsed.hour, parsed.minute)));
       } else {
-        chimeThenSpeak(
-          `${name} set in ${formatDurationSpeech(durationSeconds)}.`,
-        );
+        chimeThenSpeak(speech.alarmSetIn(name, formatDurationSpeech(durationSeconds)));
       }
       lastCommandRef.current = `set ${name}`;
     } catch (error) {
       console.error("alarm timer creation failed", error);
-      chimeThenSpeak("Failed to set alarm.");
+      chimeThenSpeak(speech.failedToSetAlarm());
       return false;
     }
     return true;
