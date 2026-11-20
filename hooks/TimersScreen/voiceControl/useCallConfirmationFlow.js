@@ -93,11 +93,17 @@ export function useCallConfirmationFlow() {
     const isShortCall =
       !isMinuteCall && hasPhrase(recognizedCommandRef.current, SHORT_CALL);
     const action = isMinuteCall ? MINUTE_CALL : isShortCall ? SHORT_CALL : CALL;
-    const wants = isMinuteCall
-      ? "make a minute call to"
-      : isShortCall
-        ? "make a short call to"
-        : "call";
+    const wants = language === "ru"
+      ? isMinuteCall
+        ? "совершить минутный звонок контакту"
+        : isShortCall
+          ? "совершить короткий звонок контакту"
+          : "позвонить контакту"
+      : isMinuteCall
+        ? "make a minute call to"
+        : isShortCall
+          ? "make a short call to"
+          : "call";
     await chimeThenSpeak(
       speech.callConfirm(wants, contactToCall.name, action),
     );
@@ -138,7 +144,7 @@ export function useCallConfirmationFlow() {
 
     if (!contactToCall) {
       prevRecognizedCommandRef.current = null;
-      await speak("Track was lost of who to call.");
+      await speak(speech.contactLost());
       return true;
     }
 
@@ -155,17 +161,23 @@ export function useCallConfirmationFlow() {
 
     if (!confirmsAction || !confirmsName) {
       prevRecognizedCommandRef.current = null;
-      await speak("Okay, cancelled.");
+      await speak(speech.callCancelled());
       return true;
     }
 
-    const action = wasMinuteCall
-      ? "Making a minute call to"
-      : wasShortCall
-        ? "Making a short call to"
-        : "Calling";
+    const action = language === "ru"
+      ? wasMinuteCall
+        ? "Звоню на минуту контакту"
+        : wasShortCall
+          ? "Звоню ненадолго контакту"
+          : "Звоню контакту"
+      : wasMinuteCall
+        ? "Making a minute call to"
+        : wasShortCall
+          ? "Making a short call to"
+          : "Calling";
 
-    await chimeThenSpeak(`${action} ${contactToCall.name}.`);
+    await chimeThenSpeak(speech.callStarted(action, contactToCall.name));
     callNumber(contactToCall.phoneNumber);
 
     clearTimeout(callId);
@@ -201,7 +213,7 @@ export function useCallConfirmationFlow() {
 
     clearTimeout(callTimeout);
     prevRecognizedCommandRef.current = null;
-    await speak("Okay, cancelled.");
+    await speak(speech.callCancelled());
     return true;
   }
 

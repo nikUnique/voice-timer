@@ -37,12 +37,30 @@ export function getRunningTimerCounts(timers = [], workingTimerNames = []) {
   );
 }
 
-export function formatDurationSpeech(seconds) {
+export function formatDurationSpeech(seconds, language = "en") {
   const remainingSeconds = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(remainingSeconds / 3600);
   const minutes = Math.floor((remainingSeconds % 3600) / 60);
   const leftoverSeconds = remainingSeconds % 60;
   const parts = [];
+
+  if (language === "ru") {
+    const russianUnit = (value, forms) => {
+      const lastTwoDigits = value % 100;
+      const lastDigit = value % 10;
+      if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return forms[2];
+      if (lastDigit === 1) return forms[0];
+      if (lastDigit >= 2 && lastDigit <= 4) return forms[1];
+      return forms[2];
+    };
+
+    if (hours > 0) parts.push(`${hours} ${russianUnit(hours, ["час", "часа", "часов"])}`);
+    if (minutes > 0) parts.push(`${minutes} ${russianUnit(minutes, ["минута", "минуты", "минут"])}`);
+    if (leftoverSeconds > 0 || parts.length === 0) {
+      parts.push(`${leftoverSeconds} ${russianUnit(leftoverSeconds, ["секунда", "секунды", "секунд"])}`);
+    }
+    return parts.join(" ");
+  }
 
   if (hours > 0) parts.push(`${hours} hour${hours === 1 ? "" : "s"}`);
   if (minutes > 0) {

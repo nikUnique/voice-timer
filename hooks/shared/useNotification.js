@@ -7,7 +7,7 @@ import notifee, {
 import { useCallback } from "react";
 import { AppState, NativeModules } from "react-native";
 
-import { useRefsData } from "../../context/VoiceRecognizerContext";
+import { useRefsData, useSettingsData } from "../../context/VoiceRecognizerContext";
 import { emitter } from "../../utils/EventEmitter";
 import { getSharedObject } from "../../utils/sharedVariables.js";
 
@@ -20,6 +20,7 @@ export function useNotification() {
     leastTimeTimerRef,
     alertingTimerNamesRef,
   } = useRefsData();
+  const { language } = useSettingsData();
 
   const onCreateTriggerNotification = useCallback(
     async function onCreateTriggerNotification(title, body, timerName) {
@@ -80,8 +81,8 @@ export function useNotification() {
                 {
                   title:
                     alertingTimerNamesRef.current.length > 1
-                      ? "Stop all timers"
-                      : "Stop",
+                      ? language === "ru" ? "Остановить все таймеры" : "Stop all timers"
+                      : language === "ru" ? "Остановить" : "Stop",
                   pressAction: {
                     id: "resetAllFinishedTimers",
                   },
@@ -102,7 +103,7 @@ export function useNotification() {
         );
       }
     },
-    [alertingTimerNamesRef],
+    [alertingTimerNamesRef, language],
   );
 
   const onUpdateNotification = useCallback(
@@ -125,7 +126,7 @@ export function useNotification() {
 
         let actions = workingTimersRef.current.length > 1 && [
           {
-            title: "Reset all timers",
+            title: language === "ru" ? "Сбросить все таймеры" : "Reset all timers",
             pressAction: {
               id: "resetAllTimers",
             },
@@ -143,13 +144,13 @@ export function useNotification() {
         ) {
           actions = [
             {
-              title: "Resume",
+              title: language === "ru" ? "Продолжить" : "Resume",
               pressAction: {
                 id: "resumeTimer",
               },
             },
             {
-              title: "Reset",
+              title: language === "ru" ? "Сбросить" : "Reset",
               pressAction: {
                 id: "resetTimer",
               },
@@ -166,7 +167,7 @@ export function useNotification() {
         ) {
           actions = [
             {
-              title: "Pause",
+              title: language === "ru" ? "Пауза" : "Pause",
               pressAction: {
                 id: "pauseTimer",
               },
@@ -220,6 +221,7 @@ export function useNotification() {
     },
     [
       alertingTimerNamesRef,
+      language,
       leastTimeTimerRef,
       notificationIdRef,
       workingTimersRef,

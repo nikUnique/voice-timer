@@ -19,3 +19,6 @@ export const nextShort = () => "Следующий";
 export const previousShort = () => "Предыдущий";
 export const neverMindShort = () => "Ладно, не дождался ответа.";
 export const callConfirm = (wants, name, action) => `Вы уверены, что хотите ${wants} ${name}? Скажите "да, ${action} ${name}" для подтверждения.`;
+export const contactLost = () => "Не удалось найти контакт, которому нужно позвонить.";
+export const callCancelled = () => "Хорошо, звонок отменён.";
+export const callStarted = (action, name) => `${action} ${name}.`;
