@@ -314,7 +314,12 @@ export function useAlarmCommand({ lastCommandRef }) {
       if (parsed.type === "absolute") {
         chimeThenSpeak(speech.alarmSetFor(name, formatAlarmTime(parsed.hour, parsed.minute)));
       } else {
-        chimeThenSpeak(speech.alarmSetIn(name, formatDurationSpeech(durationSeconds)));
+        chimeThenSpeak(
+          speech.alarmSetIn(
+            name,
+            formatDurationSpeech(durationSeconds, language),
+          ),
+        );
       }
       lastCommandRef.current = `set ${name}`;
     } catch (error) {
@@ -326,6 +331,7 @@ export function useAlarmCommand({ lastCommandRef }) {
   }, [
     chimeThenSpeak,
     language,
+    speech,
     freshlyCreatedTimerRef,
     lastTimerStartedRef,
     lastCommandRef,
