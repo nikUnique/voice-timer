@@ -1,14 +1,14 @@
 export const START = "старт";
 export const RESUME = "продолжить";
 export const PAUSE = "пауза";
-export const STOP = "стоп";
+export const STOP = "остановить";
 export const STATUS = "статус";
 
 export const REPEAT = "повтори";
 export const STOP_FINISHED = "останови завершенные";
 export const DISCO = "диско";
 export const TIME = "время";
-export const STATUS_REPORT = "отчет";
+export const STATUS_REPORT = "отчёт";
 export const PLAY_MEDIA = "музыка";
 export const STOP_MEDIA = "музыка пауза";
 export const TIMER_WAKE_UP = "таймер проснись";
