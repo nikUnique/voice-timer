@@ -1,11 +1,16 @@
 import { VolumeManager } from "react-native-volume-manager";
-import { useRefsData } from "../../../context/VoiceRecognizerContext";
+import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 import { useControlledVolume } from "../../shared/useControlledVolume";
 import { hasPhrase } from "../../../utils/helpers";
+import * as enSpeech from "../../../utils/en_speech";
+import * as ruSpeech from "../../../utils/ru_speech";
 
 export function useVolumeCommands() {
   const { recognizedCommandRef, commandsRef } = useRefsData();
+  const { language } = useSettingsData();
+
+  const speech = language === "ru" ? ruSpeech : enSpeech;
 
   const { chimeThenSpeak } = useCommandFeedback();
 
@@ -19,7 +24,7 @@ export function useVolumeCommands() {
     if (percent > 1) return;
 
     adjustVolumeFromApp(percent);
-    chimeThenSpeak(`Volume ${percent * 100}`);
+    chimeThenSpeak(speech.volume(percent));
   }
 
   async function handleVolumeDown() {
@@ -31,7 +36,7 @@ export function useVolumeCommands() {
     if (percent < 0) return;
 
     adjustVolumeFromApp(percent);
-    chimeThenSpeak(`Volume ${percent * 100}`);
+    chimeThenSpeak(speech.volume(percent));
   }
 
   return { handleVolumeUp, handleVolumeDown };

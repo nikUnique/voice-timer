@@ -8,8 +8,11 @@ import {
   useRecognizerData,
   useRefsData,
   useSoundData,
+  useSettingsData,
 } from "../../../context/VoiceRecognizerContext";
 import { hasPhrase, setItemInStorage, sleep } from "../../../utils/helpers";
+import * as enSpeech from "../../../utils/en_speech";
+import * as ruSpeech from "../../../utils/ru_speech";
 import { updateSharedObject } from "../../../utils/sharedVariables";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 
@@ -35,6 +38,8 @@ export function useTimerList({
   } = useRefsData();
 
   const { soundRef } = useSoundData();
+  const { language } = useSettingsData();
+  const speech = language === "ru" ? ruSpeech : enSpeech;
 
   const { chimeThenSpeak } = useCommandFeedback();
 
@@ -186,7 +191,7 @@ export function useTimerList({
     async function () {
       isMediaPausedRef.current = true;
       isMediaPausedManuallyRef.current = true;
-      await chimeThenSpeak("Media paused");
+      await chimeThenSpeak(speech.mediaPaused());
     },
     [chimeThenSpeak, isMediaPausedManuallyRef, isMediaPausedRef],
   );
@@ -195,7 +200,7 @@ export function useTimerList({
     async function () {
       isMediaPausedRef.current = false;
       isMediaPausedManuallyRef.current = false;
-      await chimeThenSpeak("Media resumed");
+      await chimeThenSpeak(speech.mediaResumed());
     },
     [chimeThenSpeak, isMediaPausedManuallyRef, isMediaPausedRef],
   );
