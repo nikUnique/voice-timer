@@ -137,10 +137,12 @@ export function useNotification() {
           workingTimersRef.current.length -
           alertingTimerNamesRef.current.length;
 
+        const isTimerPaused = leastTimeTimerRef.current?.isPaused === true;
+
         if (
           (workingTimersRef.current.length === 1 || sum === 1) &&
           leastTimeTimerRef.current?.timeLeft > 0 &&
-          title?.toLowerCase()?.includes("pause")
+          isTimerPaused
         ) {
           actions = [
             {
@@ -163,7 +165,7 @@ export function useNotification() {
             workingTimersRef.current.length -
               alertingTimerNamesRef.current.length ===
               1) &&
-          !title?.toLowerCase()?.includes("pause")
+          !isTimerPaused
         ) {
           actions = [
             {
@@ -197,7 +199,7 @@ export function useNotification() {
             category: AndroidCategory.ALARM,
             importance: AndroidImportance.DEFAULT,
             autoCancel: false,
-            smallIcon: title?.toLowerCase()?.includes("pause")
+            smallIcon: isTimerPaused
               ? "ic_launcher_notification_pause"
               : "ic_launcher_notification",
 
