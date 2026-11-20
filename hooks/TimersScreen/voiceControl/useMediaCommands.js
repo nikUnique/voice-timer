@@ -1,11 +1,10 @@
 import { NativeModules } from "react-native";
-import {
-  useRefsData,
-  useSettingsData,
-} from "../../../context/VoiceRecognizerContext";
+import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
 import { hasPhrase } from "../../../utils/helpers";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 import { useSound } from "../../shared/useSound";
+import * as enSpeech from "../../../utils/en_speech";
+import * as ruSpeech from "../../../utils/ru_speech";
 
 export function useMediaCommands({ pauseMedia, resumeMedia }) {
   const { recognizedCommandRef, isMediaPlayingRef, commandsRef } =
@@ -16,7 +15,10 @@ export function useMediaCommands({ pauseMedia, resumeMedia }) {
     isSkipCommandsEnabledRef,
     permitAnswerCallsRef,
     successSound,
+    language,
   } = useSettingsData();
+
+  const speech = language === "ru" ? ruSpeech : enSpeech;
 
   const { chimeThenSpeak } = useCommandFeedback();
 
@@ -49,12 +51,12 @@ export function useMediaCommands({ pauseMedia, resumeMedia }) {
 
     if (hasPhrase(recognizedCommandRef.current, SKIP_NEXT)) {
       NativeModules.NativeUtilsModule.skipNext();
-      chimeThenSpeak("Next");
+      chimeThenSpeak(speech.nextShort());
     }
 
     if (hasPhrase(recognizedCommandRef.current, SKIP_BACK)) {
       NativeModules.NativeUtilsModule.skipPrevious();
-      chimeThenSpeak("Previous");
+      chimeThenSpeak(speech.previousShort());
     }
   }
 
