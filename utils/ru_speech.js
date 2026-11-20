@@ -1,0 +1,18 @@
+export const mediaPaused = () => "Медиа на паузе";
+export const mediaResumed = () => "Медиа продолжено";
+export const volume = (percent) => `Громкость ${percent * 100}`;
+export const next = () => "Следующий";
+export const previous = () => "Предыдущий";
+export const timerAppWentToSleep = () => "Приложение таймера уснуло";
+export const timerReady = () => "Таймер готов";
+export const mediaPausedShort = () => "Медиа на паузе";
+export const timerAlreadyActive = (name) => `Таймер ${name} уже активен`;
+export const alarmOnStopBeforeChange = (name) => `${name} включён. Остановите его перед изменением времени.`;
+export const allAlarmsSet = () => "Все три будильника настроены. Скажите установи, имя будильника и новое время, чтобы изменить выключенный.";
+export const couldNotUnderstandAlarmTime = () => "Не удалось понять время будильника.";
+export const alarmTimePassed = () => "Это время будильника уже прошло.";
+export const alarmSetFor = (name, time) => `${name} установлен на ${time}.`;
+export const alarmSetIn = (name, dur) => `${name} установлен через ${dur}.`;
+export const failedToSetAlarm = () => "Не удалось установить будильник.";
+export const neverMind = () => "Ладно, не дождался ответа.";
+export const callConfirm = (wants, name, action) => `Вы уверены, что хотите ${wants} ${name}? Скажите "да, ${action} ${name}" для подтверждения.`;

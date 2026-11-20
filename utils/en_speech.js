@@ -1,0 +1,18 @@
+export const mediaPaused = () => "Media paused";
+export const mediaResumed = () => "Media resumed";
+export const volume = (percent) => `Volume ${percent * 100}`;
+export const next = () => "Next";
+export const previous = () => "Previous";
+export const timerAppWentToSleep = () => "Timer app went to sleep";
+export const timerReady = () => "Timer ready";
+export const mediaPausedShort = () => "Media paused";
+export const timerAlreadyActive = (name) => `The timer ${name} is already active`;
+export const alarmOnStopBeforeChange = (name) => `${name} is on. Stop it before changing its time.`;
+export const allAlarmsSet = () => "All three alarm timers are set up. Say set, an alarm name, and a new time to change one while it is off.";
+export const couldNotUnderstandAlarmTime = () => "I could not understand the alarm time.";
+export const alarmTimePassed = () => "That alarm time has already passed.";
+export const alarmSetFor = (name, time) => `${name} set for ${time}.`;
+export const alarmSetIn = (name, dur) => `${name} set in ${dur}.`;
+export const failedToSetAlarm = () => "Failed to set alarm.";
+export const neverMind = () => "Never mind, didn't hear you in time.";
+export const callConfirm = (wants, name, action) => `Are you sure you want to ${wants} ${name}? Say "yes, ${action} ${name}" to confirm.`;

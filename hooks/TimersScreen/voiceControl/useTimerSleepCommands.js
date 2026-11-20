@@ -1,11 +1,15 @@
-import { useRefsData } from "../../../context/VoiceRecognizerContext";
+import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
 import { hasPhrase } from "../../../utils/helpers";
 import { emitter } from "../../../utils/EventEmitter";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
+import * as enSpeech from "../../../utils/en_speech";
+import * as ruSpeech from "../../../utils/ru_speech";
 
 export function useTimerSleepCommands({ onSleepStateChange } = {}) {
   const { recognizedCommandRef, isTimerSleepingRef, commandsRef } =
     useRefsData();
+  const { language } = useSettingsData();
+  const speech = language === "ru" ? ruSpeech : enSpeech;
 
   const { chimeThenSpeak } = useCommandFeedback();
 
@@ -16,7 +20,7 @@ export function useTimerSleepCommands({ onSleepStateChange } = {}) {
       isTimerSleepingRef.current
     )
       return;
-    chimeThenSpeak("Timer app went to sleep");
+    chimeThenSpeak(speech.timerAppWentToSleep());
     isTimerSleepingRef.current = true;
     onSleepStateChange?.(true);
     emitter.emit("timerSleepChange", true);
@@ -29,7 +33,7 @@ export function useTimerSleepCommands({ onSleepStateChange } = {}) {
       !isTimerSleepingRef.current
     )
       return;
-    chimeThenSpeak("Timer ready");
+    chimeThenSpeak(speech.timerReady());
     isTimerSleepingRef.current = false;
     onSleepStateChange?.(false);
     emitter.emit("timerSleepChange", false);
