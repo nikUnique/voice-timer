@@ -4,7 +4,7 @@ import { useCallback, useEffect } from "react";
 import { NativeModules } from "react-native";
 
 import { useRefsData } from "../../../context/VoiceRecognizerContext";
-import { STOP } from "../../../utils/en_commands";
+import { STOP as DEFAULT_STOP } from "../../../utils/en_commands";
 import { emitter, resetTimerEmitter } from "../../../utils/EventEmitter";
 import { cleanStop } from "../../../utils/helpers";
 import {
@@ -13,28 +13,32 @@ import {
 } from "../../../utils/sharedVariables";
 
 export function useBackgroundActions() {
-  const { workingTimersRef, leastTimeTimerRef, currentActivityRef } =
+  const { workingTimersRef, leastTimeTimerRef, currentActivityRef, commandsRef } =
     useRefsData();
 
   const resetTimer = useCallback(function resetTimer(name) {
-    resetTimerEmitter.emit(`${STOP} ${name}`);
-  }, []);
+    resetTimerEmitter.emit(`${commandsRef.current?.STOP ?? DEFAULT_STOP} ${name}`);
+  }, [commandsRef]);
 
   const resetAllTimers = useCallback(
     function resetAllTimers() {
       workingTimersRef.current.map((timerName) => {
-        resetTimerEmitter.emit(`${STOP} ${timerName}`);
+        resetTimerEmitter.emit(
+          `${commandsRef.current?.STOP ?? DEFAULT_STOP} ${timerName}`,
+        );
       });
     },
-    [workingTimersRef],
+    [workingTimersRef, commandsRef],
   );
 
   const resetAllFinishedTimers = useCallback(function resetAllTimers() {
     updateSharedObject({ resetAllFinishedFromApp: true });
     getSharedObject()?.alertingTimerNames?.map((timerName) => {
-      resetTimerEmitter.emit(`${STOP} ${timerName}`);
+      resetTimerEmitter.emit(
+        `${commandsRef.current?.STOP ?? DEFAULT_STOP} ${timerName}`,
+      );
     });
-  }, []);
+  }, [commandsRef]);
 
   const pauseTimer = useCallback(
     async function pauseTimer() {
