@@ -149,11 +149,11 @@ export function useTTS() {
       }
     },
     [
-      currentSpeechRef,
-      isListeningRef,
       isVoiceFeedbackEnabled,
+      currentSpeechRef,
       resultEventRef,
       setIsListening,
+      isListeningRef,
       voiceFeedbackSpeedRef,
       voiceFeedbackPitchRef,
       resumeRecognizer,
@@ -167,27 +167,32 @@ export function useTTS() {
     [speak],
   );
 
-  useEffect(function () {
-    function pickBestVoice(voices) {
-      const enUs = voices.filter(
-        (v) => v.language === "en-US" && !v.notInstalled,
-      );
-      const sorted = enUs.sort((a, b) => {
-        if (a.networkConnectionRequired !== b.networkConnectionRequired)
-          return a.networkConnectionRequired ? 1 : -1;
-        return b.quality - a.quality;
-      });
-      return sorted[0] ?? null;
-    }
-    Tts.getInitStatus().then(async () => {
-      Tts.setDefaultLanguage(language === "ru" ? "ru-RU" : "en-US");
-      const available = await Tts.voices();
-      const bestVoice = pickBestVoice(available);
-      if (bestVoice) {
-        await Tts.setDefaultVoice(bestVoice.id);
+  useEffect(
+    function () {
+      function pickBestVoice(voices, lang) {
+        const targetLang = lang === "ru" ? "ru-RU" : "en-US";
+        const voicesForLang = voices.filter(
+          (v) => v.language === targetLang && !v.notInstalled,
+        );
+        const sorted = voicesForLang.sort((a, b) => {
+          if (a.networkConnectionRequired !== b.networkConnectionRequired)
+            return a.networkConnectionRequired ? 1 : -1;
+          return b.quality - a.quality;
+        });
+        return sorted[0] ?? null;
       }
-    });
-  }, []);
+      Tts.getInitStatus().then(async () => {
+        const targetLang = language === "ru" ? "ru-RU" : "en-US";
+        Tts.setDefaultLanguage(targetLang);
+        const available = await Tts.voices();
+        const bestVoice = pickBestVoice(available, language);
+        if (bestVoice) {
+          await Tts.setDefaultVoice(bestVoice.id);
+        }
+      });
+    },
+    [language],
+  );
 
   useEffect(
     function () {
