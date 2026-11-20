@@ -19,3 +19,6 @@ export const nextShort = () => "Next";
 export const previousShort = () => "Previous";
 export const neverMindShort = () => "Never mind, didn't hear you in time.";
 export const callConfirm = (wants, name, action) => `Are you sure you want to ${wants} ${name}? Say "yes, ${action} ${name}" to confirm.`;
+export const contactLost = () => "Track was lost of who to call.";
+export const callCancelled = () => "Okay, cancelled.";
+export const callStarted = (action, name) => `${action} ${name}.`;
