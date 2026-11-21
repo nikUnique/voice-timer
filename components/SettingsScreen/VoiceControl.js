@@ -30,7 +30,6 @@ function getSpeedLabel(value) {
 }
 export default memo(function VoiceControl() {
   const [showVoiceFeedbackSpeed, setShowVoiceFeedbackSpeed] = useState(false);
-  const [showLanguage, setShowLanguage] = useState(false);
 
   const {
     settingSection,
@@ -39,7 +38,6 @@ export default memo(function VoiceControl() {
     settingLabel,
     switchBox,
     settingBtn,
-    dividerLine,
     settingDescription,
     slider,
   } = useSettingsStyles();
@@ -55,8 +53,6 @@ export default memo(function VoiceControl() {
     voiceFeedbackPitchRef,
     microGranted,
     setMicroGranted,
-    language,
-    setLanguage,
   } = useSettingsData();
 
   const [voiceFeedbackSpeed, setVoiceFeedbackSpeed] = useState(
@@ -133,9 +129,8 @@ export default memo(function VoiceControl() {
           />
         </View>
 
-        <View style={dividerLine}></View>
 
-        <View style={[switchBox, setting]}>
+        <View style={[switchBox, setting, !isVoiceFeedbackEnabled && { borderBottomWidth: 0, marginBottom: 0 }]}>
           <ExpandableSetting
             label='Enable Voice Feedback'
             labelStyle={settingLabel}
@@ -158,7 +153,6 @@ export default memo(function VoiceControl() {
         {isVoiceFeedbackEnabled && (
           <>
             <View style={setting}>
-              <View style={dividerLine}></View>
               <Pressable
                 onPress={() => {
                   setShowVoiceFeedbackSpeed(!showVoiceFeedbackSpeed);
@@ -205,10 +199,8 @@ export default memo(function VoiceControl() {
                   ))}
               </View>
             </View>
-            <View style={dividerLine}></View>
-
-            <View style={setting}>
-              <Text style={[settingLabel, setting]}>
+            <View style={[setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
+              <Text style={[settingLabel, { paddingBottom: SPACE.xxxl }]}>
                 Voice Feedback Pitch: {Math.round(voiceFeedbackPitch * 100)}%
               </Text>
               <View style={styles.row}>
@@ -278,52 +270,6 @@ export default memo(function VoiceControl() {
             </View>
           </>
         )}
-        <View style={dividerLine} />
-        <View style={settingSection}>
-          <Text style={heading}>Language</Text>
-
-          <View style={setting}>
-            <Pressable onPress={() => setShowLanguage(!showLanguage)}>
-              <Text
-                style={[
-                  settingLabel,
-                  settingBtn,
-                  showLanguage && styles.unfoldedBtn,
-                ]}
-              >
-                Language: {language === "ru" ? "Русский" : "English"}
-              </Text>
-            </Pressable>
-
-            <View>
-              {showLanguage &&
-                [
-                  { value: "en", label: "English" },
-                  { value: "ru", label: "Русский" },
-                ].map((option, i, arr) => (
-                  <Pressable
-                    key={option.value}
-                    onPress={() => {
-                      setLanguage(option.value);
-                      setShowLanguage(false);
-                      updateSettingsInStorage("language", option.value);
-                      setVoiceEnabled(false);
-                      setTimeout(() => setVoiceEnabled(true), 100);
-                    }}
-                  >
-                    <View
-                      style={[
-                        optionView,
-                        i === arr.length - 1 && styles.lastOption,
-                      ]}
-                    >
-                      <Text style={optionText}>{option.label}</Text>
-                    </View>
-                  </Pressable>
-                ))}
-            </View>
-          </View>
-        </View>
       </View>
     </>
   );

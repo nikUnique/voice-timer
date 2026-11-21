@@ -17,17 +17,11 @@ export default function useSettingsStyles() {
 
   const setting = useMemo(
     () => ({
+      paddingBottom: SPACE.xxxl,
       marginBottom: SPACE.xxxl,
-    }),
-    [],
-  );
-
-  const dividerLine = useMemo(
-    () => ({
       borderBottomWidth: 1,
       borderBottomColor: Colors.primaryTint70,
       borderStyle: "dotted",
-      marginBottom: SPACE.xxxl,
     }),
     [],
   );
@@ -99,6 +93,5 @@ export default function useSettingsStyles() {
     settingBtn,
     switchBox,
     slider,
-    dividerLine,
   };
 }

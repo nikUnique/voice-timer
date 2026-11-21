@@ -5,11 +5,12 @@ import { Text } from "../../ui/AppText";
 
 import { Colors } from "../../constants/colors";
 import { FONT } from "../../constants/typography";
+import { SPACE } from "../../constants/spacing";
 import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
 import { openNotificationChannelSettings } from "../../utils/helpers";
 
 export default memo(function Notifications() {
-  const { settingSection, setting, heading, settingBtn } = useSettingsStyles();
+  const { settingSection, heading, settingBtn } = useSettingsStyles();
 
   const notificationText = {
     color: Colors.primaryTint90,
@@ -17,7 +18,7 @@ export default memo(function Notifications() {
   };
 
   return (
-    <View style={[settingSection, styles.lastSettingPart, setting]}>
+    <View style={[settingSection, styles.lastSettingPart]}>
       <Text style={heading}>Notification Settings</Text>
 
       <Pressable
@@ -25,7 +26,7 @@ export default memo(function Notifications() {
           openNotificationChannelSettings("RN_BACKGROUND_ACTIONS_CHANNEL");
         }}
       >
-        <View style={[settingBtn, setting]}>
+        <View style={[settingBtn, { marginBottom: SPACE.xxxl }]}>
           <Text style={notificationText}>
             Hide Background Service Notification
           </Text>

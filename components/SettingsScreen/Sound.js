@@ -55,8 +55,8 @@ export default memo(function Sound() {
     <View style={settingSection}>
       <Text style={heading}>Sound</Text>
 
-      <View style={setting}>
-        <Text style={[settingLabel, setting]}>
+      <View style={[setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
+        <Text style={[settingLabel, { paddingBottom: SPACE.xxxl }]}>
           Alarm Volume: {Math.round(volume * 100)}%
         </Text>
         <Text style={settingDescription}>
