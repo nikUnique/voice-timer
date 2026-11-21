@@ -55,8 +55,8 @@ export default memo(function VoiceControl() {
     voiceFeedbackPitchRef,
     microGranted,
     setMicroGranted,
-     language,
-     setLanguage,
+    language,
+    setLanguage,
   } = useSettingsData();
 
   const [voiceFeedbackSpeed, setVoiceFeedbackSpeed] = useState(
@@ -278,13 +278,10 @@ export default memo(function VoiceControl() {
             </View>
           </>
         )}
-      <View style={settingSection}>
         <Text style={heading}>Language</Text>
         <View style={[switchBox, setting]}>
           <Text style={settingLabel}>Language</Text>
-          <Pressable
-            onPress={() => setShowLanguage(!showLanguage)}
-          >
+          <Pressable onPress={() => setShowLanguage(!showLanguage)}>
             <Text
               style={[
                 settingLabel,
@@ -296,27 +293,35 @@ export default memo(function VoiceControl() {
             </Text>
           </Pressable>
         </View>
-        {showLanguage && (
-          <View style={setting}>
-            <Pressable
-              onPress={() => {
-                setLanguage("en");
-                setShowLanguage(false);
-              }}
-            >
-              <Text style={[settingLabel, settingBtn]}>English</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                setLanguage("ru");
-                setShowLanguage(false);
-              }}
-            >
-              <Text style={[settingLabel, settingBtn]}>Русский</Text>
-            </Pressable>
-          </View>
-        )}
-      </View>
+
+        <View style={setting}>
+          <View style={dividerLine}></View>
+          {showLanguage && (
+            <View>
+              {[
+                { label: "English", value: "en" },
+                { label: "Русский", value: "ru" },
+              ].map((option, i, arr) => (
+                <Pressable
+                  key={option.value}
+                  onPress={() => {
+                    setLanguage(option.value);
+                    setShowLanguage(false);
+                  }}
+                >
+                  <View
+                    style={[
+                      optionView,
+                      i === arr.length - 1 && styles.lastOption,
+                    ]}
+                  >
+                    <Text style={optionText}>{option.label}</Text>
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </View>
       </View>
     </>
   );
