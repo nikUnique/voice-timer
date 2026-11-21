@@ -8,6 +8,7 @@ import VoiceControl from "./VoiceControl";
 import { useReady } from "../../hooks/shared/useReady";
 import LoadingIndicator from "../../ui/LoadingIndicator";
 import { SPACE } from "../../constants/spacing";
+import Language from "./Language";
 
 export default function Settings() {
   const ready = useReady();
@@ -17,6 +18,7 @@ export default function Settings() {
         <ScrollView style={styles.scrollView}>
           <Sound />
           <TimerBehavior />
+          <Language />
           <VoiceControl />
           <AppBehavior />
           <Notifications />

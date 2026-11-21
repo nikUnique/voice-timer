@@ -278,11 +278,11 @@ export default memo(function VoiceControl() {
             </View>
           </>
         )}
+        <View style={dividerLine} />
         <View style={settingSection}>
           <Text style={heading}>Language</Text>
 
           <View style={setting}>
-            <View style={dividerLine} />
             <Pressable onPress={() => setShowLanguage(!showLanguage)}>
               <Text
                 style={[

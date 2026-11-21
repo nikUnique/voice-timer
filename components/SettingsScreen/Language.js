@@ -1,0 +1,118 @@
+import { memo, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+
+import { Text } from "../../ui/AppText";
+
+import { Colors } from "../../constants/colors";
+import { RADIUS } from "../../constants/radius";
+import { SPACE } from "../../constants/spacing";
+import { FONT } from "../../constants/typography";
+import { useSettingsData } from "../../context/VoiceRecognizerContext";
+import useSettingsFunctions from "../../hooks/SettingsScreen/useSettingsFunctions";
+import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
+
+export default memo(function Language() {
+  const [showLanguage, setShowLanguage] = useState(false);
+
+  const { settingSection, setting, heading, settingLabel, settingBtn } =
+    useSettingsStyles();
+
+  const { updateSettingsInStorage } = useSettingsFunctions();
+
+  const {
+    setVoiceEnabled,
+
+    language,
+    setLanguage,
+  } = useSettingsData();
+
+  const optionView = {
+    fontSize: FONT.subheading,
+    padding: SPACE.sm,
+    margin: SPACE.sm,
+    marginLeft: 0,
+    backgroundColor: Colors.whiteAlpha20,
+    borderRadius: RADIUS.chip,
+    borderBottomColor: Colors.primaryTint90,
+    borderBottomWidth: 1,
+  };
+
+  const optionText = {
+    color: Colors.primaryTint90,
+    fontSize: FONT.body,
+  };
+
+  return (
+    <>
+      <View style={settingSection}>
+        <Text style={heading}>Language</Text>
+
+        <View style={setting}>
+          <Pressable onPress={() => setShowLanguage(!showLanguage)}>
+            <Text
+              style={[
+                settingLabel,
+                settingBtn,
+                showLanguage && styles.unfoldedBtn,
+              ]}
+            >
+              Language: {language === "ru" ? "Русский" : "English"}
+            </Text>
+          </Pressable>
+
+          <View>
+            {showLanguage &&
+              [
+                { value: "en", label: "English" },
+                { value: "ru", label: "Русский" },
+              ].map((option, i, arr) => (
+                <Pressable
+                  key={option.value}
+                  onPress={() => {
+                    setLanguage(option.value);
+                    setShowLanguage(false);
+                    updateSettingsInStorage("language", option.value);
+                    setVoiceEnabled(false);
+                    setTimeout(() => setVoiceEnabled(true), 100);
+                  }}
+                >
+                  <View
+                    style={[
+                      optionView,
+                      i === arr.length - 1 && styles.lastOption,
+                    ]}
+                  >
+                    <Text style={optionText}>{option.label}</Text>
+                  </View>
+                </Pressable>
+              ))}
+          </View>
+        </View>
+      </View>
+    </>
+  );
+});
+
+const styles = StyleSheet.create({
+  unfoldedBtn: {
+    marginBottom: SPACE.xl,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: SPACE.md,
+  },
+  stepBtn: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 36,
+    height: 36,
+    backgroundColor: Colors.primaryTint90,
+    borderRadius: "50%",
+  },
+
+  lastOption: {
+    borderBottomWidth: 0,
+  },
+});
