@@ -164,7 +164,7 @@ function parseRelativeTime(expression, language) {
       (token, tokenIndex) =>
         tokenIndex >= index &&
         (isRussian
-          ? ["час", "часа", "часов", "минута", "минуты", "минут"]
+          ? ["час", "часа", "часов", "минута", "минуты", "минут", "минуту"]
           : ["hour", "hours", "minute", "minutes"]
         ).includes(token),
     );
