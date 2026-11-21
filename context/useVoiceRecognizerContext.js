@@ -102,6 +102,7 @@ export default function useVoiceRecognizerContext({
         "минута",
         "минуты",
         "минут",
+        "минуту",
         "ноль",
         "один",
         "одна",
