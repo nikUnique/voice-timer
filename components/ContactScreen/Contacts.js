@@ -97,7 +97,7 @@ export default function Contacts() {
       setError("Contact name should be at least 3 characters");
       return;
     }
-    if (!/^[A-Za-z]+( [A-Za-z]+)?$/.test(normalizedName)) {
+    if (!/^[\p{L}]+( [\p{L}]+)?$/u.test(normalizedName)) {
       setError("Name can only contain letters");
       return;
     }
