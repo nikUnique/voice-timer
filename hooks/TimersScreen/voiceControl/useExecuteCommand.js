@@ -1,7 +1,10 @@
 import { useCallback } from "react";
 import { AppState, NativeModules } from "react-native";
 
-import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
+import {
+  useRefsData,
+  useSettingsData,
+} from "../../../context/VoiceRecognizerContext";
 import {
   formatDurationSpeech,
   hasPhrase,
@@ -32,8 +35,12 @@ export function useExecuteCommand({
   activateTimerRef,
   index,
 }) {
-  const { secretIdentifierRef, commandsRef, isMediaPlayingRef, isTimerSleepingRef } =
-    useRefsData();
+  const {
+    secretIdentifierRef,
+    commandsRef,
+    isMediaPlayingRef,
+    isTimerSleepingRef,
+  } = useRefsData();
   const { language } = useSettingsData();
   const speech = language === "ru" ? ruSpeech : enSpeech;
 
@@ -56,7 +63,7 @@ export function useExecuteCommand({
       if (!ringing && !isActive) return `${name} is not active.`;
       if (ringing) return `${name} is ringing.`;
 
-          const timeStr = formatDurationSpeech(remainingSeconds, language);
+      const timeStr = formatDurationSpeech(remainingSeconds, language);
 
       const state = paused ? "paused" : "running";
       return `${name} is ${state}. ${timeStr} left.`;
@@ -185,7 +192,8 @@ export function useExecuteCommand({
 
           if (timerIsActiveRef.current && timeLeftRef.current > 0) {
             commandExecuted = true;
-            spokenFeedback = language === "ru" ? `${name} запущен` : `${name} started`;
+            spokenFeedback =
+              language === "ru" ? `${name} запущен` : `${name} started`;
             lastCommandRef.current = `${START} ${name}`;
           }
         }
@@ -203,7 +211,8 @@ export function useExecuteCommand({
           activateTimerRef.current(index);
 
           commandExecuted = true;
-          spokenFeedback = language === "ru" ? `${name} на паузе` : `${name} paused`;
+          spokenFeedback =
+            language === "ru" ? `${name} на паузе` : `${name} paused`;
           lastCommandRef.current = `${PAUSE} ${name}`;
         }
         if (
@@ -220,9 +229,20 @@ export function useExecuteCommand({
           activateTimerRef.current(index);
 
           commandExecuted = true;
-          spokenFeedback = language === "ru" ? `${name} продолжен` : `${name} resumed`;
+          spokenFeedback =
+            language === "ru" ? `${name} продолжен` : `${name} resumed`;
           lastCommandRef.current = `${RESUME} ${name}`;
         }
+        console.log("останови ");
+
+        console.log(
+          hasPhrase(lowerCommand, normalize(name)),
+          lowerCommand,
+          normalize(name),
+        );
+
+        console.log(hasPhrase(lowerCommand, STOP));
+
         if (
           hasPhrase(lowerCommand, STOP) &&
           hasPhrase(lowerCommand, normalize(name)) &&
@@ -236,7 +256,8 @@ export function useExecuteCommand({
           if (!timerIsActiveRef.current) {
             commandExecuted = true;
             activateTimerRef.current(index);
-            spokenFeedback = language === "ru" ? `${name} остановлен` : `${name} stopped`;
+            spokenFeedback =
+              language === "ru" ? `${name} остановлен` : `${name} stopped`;
             lastCommandRef.current = `${STOP} ${name}`;
           }
         }
@@ -258,7 +279,8 @@ export function useExecuteCommand({
 
           if (timerIsActiveRef.current) {
             commandExecuted = true;
-            spokenFeedback = language === "ru" ? `${name} запущен` : `${name} started`;
+            spokenFeedback =
+              language === "ru" ? `${name} запущен` : `${name} started`;
             lastCommandRef.current = `${START} ${name}`;
           }
         }
