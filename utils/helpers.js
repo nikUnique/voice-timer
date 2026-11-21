@@ -54,10 +54,16 @@ export function formatDurationSpeech(seconds, language = "en") {
       return forms[2];
     };
 
-    if (hours > 0) parts.push(`${hours} ${russianUnit(hours, ["час", "часа", "часов"])}`);
-    if (minutes > 0) parts.push(`${minutes} ${russianUnit(minutes, ["минута", "минуты", "минут"])}`);
+    if (hours > 0)
+      parts.push(`${hours} ${russianUnit(hours, ["час", "часа", "часов"])}`);
+    if (minutes > 0)
+      parts.push(
+        `${minutes} ${russianUnit(minutes, ["минута", "минуты", "минут"])}`,
+      );
     if (leftoverSeconds > 0 || parts.length === 0) {
-      parts.push(`${leftoverSeconds} ${russianUnit(leftoverSeconds, ["секунда", "секунды", "секунд"])}`);
+      parts.push(
+        `${leftoverSeconds} ${russianUnit(leftoverSeconds, ["секунда", "секунды", "секунд"])}`,
+      );
     }
     return parts.join(" ");
   }
@@ -67,9 +73,7 @@ export function formatDurationSpeech(seconds, language = "en") {
     parts.push(`${minutes} minute${minutes === 1 ? "" : "s"}`);
   }
   if (leftoverSeconds > 0 || parts.length === 0) {
-    parts.push(
-      `${leftoverSeconds} second${leftoverSeconds === 1 ? "" : "s"}`,
-    );
+    parts.push(`${leftoverSeconds} second${leftoverSeconds === 1 ? "" : "s"}`);
   }
 
   return parts.join(" ");
@@ -127,7 +131,13 @@ export function getTimePhrase(date = new Date(), language = "en") {
   const isRu = language === "ru";
   const periods = isRu
     ? ["ночью", "утром", "днём", "вечером", "ночью"]
-    : ["at night", "in the morning", "in the afternoon", "in the evening", "at night"];
+    : [
+        "at night",
+        "in the morning",
+        "in the afternoon",
+        "in the evening",
+        "at night",
+      ];
   const period =
     h < 5
       ? periods[0]
@@ -190,18 +200,29 @@ export function cleanStop() {
   console.log("BackgroundService stopped, audio focus released 🌜");
 }
 
-export const normalize = (str) =>
-  str
-    .toLowerCase()
-    .replace(/[^\w\s]/g, "")
-    .trim(); // strip punctuation
+export const normalize = (str) => {
+  const value = String(str ?? "");
+  const isRussian = /\p{Script=Cyrillic}/u.test(value);
+
+  const result = value
+    .normalize("NFC")
+    .toLocaleLowerCase(isRussian ? "ru-RU" : "en-US")
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return isRussian ? result.replace(/ё/g, "е") : result;
+};
 
 export function hasPhrase(text, phrase) {
-  if (!text || !phrase) return false;
-  return ` ${text.toLowerCase().trim()} `.includes(
-    ` ${phrase.toLowerCase().trim()} `,
-  );
+  const normalizedText = normalize(text);
+  const normalizedPhrase = normalize(phrase);
+
+  if (!normalizedText || !normalizedPhrase) return false;
+
+  return ` ${normalizedText} `.includes(` ${normalizedPhrase} `);
 }
+
 export const ensureBluetoothPermission = async () => {
   if (Platform.OS !== "android" || Platform.Version < 31) {
     return true; // not needed pre-Android 12
@@ -237,7 +258,8 @@ export function formatStatusSpeech(
   const runningLabel = isRu ? "запущен" : "running";
   const pausedLabel = isRu ? "на паузе" : "paused";
   const alertingLabel = isRu ? "звонит" : "alerting";
-  const timerWord = (n) => (isRu ? (n === 1 ? "таймер" : "таймеров") : n === 1 ? "timer" : "timers");
+  const timerWord = (n) =>
+    isRu ? (n === 1 ? "таймер" : "таймеров") : n === 1 ? "timer" : "timers";
   const noTimers = isRu ? "Нет активных таймеров." : "No timers active.";
 
   const groups = [
@@ -269,8 +291,12 @@ export function formatStatusSpeech(
 
 export const formatRingingResetSpeech = function (timerNames, language = "en") {
   const isRu = language === "ru";
-  if (timerNames.length === 0) return isRu ? "Нечего останавливать." : "Nothing to stop.";
-  if (timerNames.length === 1) return isRu ? `таймер ${timerNames[0]} остановлен.` : `timer ${timerNames[0]} stopped.`;
+  if (timerNames.length === 0)
+    return isRu ? "Нечего останавливать." : "Nothing to stop.";
+  if (timerNames.length === 1)
+    return isRu
+      ? `таймер ${timerNames[0]} остановлен.`
+      : `timer ${timerNames[0]} stopped.`;
 
   const last = timerNames[timerNames.length - 1];
   const rest = timerNames.slice(0, -1);
