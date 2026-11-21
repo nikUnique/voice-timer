@@ -25,6 +25,7 @@ export function useSettings() {
     setIsVolumeLocked,
     isSkipCommandsEnabledRef,
     bluetoothHeadsetMicEnabledRef,
+    setLanguage,
   } = useSettingsData();
 
   const { timers } = useRefsData();
@@ -85,11 +86,17 @@ export function useSettings() {
           bluetoothHeadsetMicEnabledRef.current =
             retrievedSettings.bluetoothHeadsetMicEnabled ?? false;
           setIsHeadsetBroken(retrievedSettings.isHeadsetBroken);
-          setIsVolumeLocked(
-            retrievedSettings.isVolumeLocked ??
-              retrievedSettings.isHeadsetBroken ??
-              false,
-          );
+           setIsVolumeLocked(
+             retrievedSettings.isVolumeLocked ??
+               retrievedSettings.isHeadsetBroken ??
+               false,
+           );
+           if (
+             retrievedSettings.language === "ru" ||
+             retrievedSettings.language === "en"
+           ) {
+             setLanguage(retrievedSettings.language);
+           }
         } catch (error) {
           console.error(
             `An error occurred in the load settings function`,
@@ -114,10 +121,11 @@ export function useSettings() {
       setKeepScreenDim,
       setKeepScreenOnCommand,
       setKeepScreenOnMinutes,
-      setVoiceEnabled,
-      timers.length,
-      voiceFeedbackSpeedRef,
-      voiceFeedbackPitchRef,
-    ],
-  );
+       setVoiceEnabled,
+       setLanguage,
+       timers.length,
+       voiceFeedbackSpeedRef,
+       voiceFeedbackPitchRef,
+     ],
+   );
 }

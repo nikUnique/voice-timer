@@ -12,16 +12,6 @@ export default function VoiceRecognizerProvider({ children }) {
   const [isAlarmingScreen, setIsAlarmingScreen] = useState(false);
   const [alertingTimerNames, setAlertingTimerNames] = useState([]);
   const [language, setLanguage] = useState("en");
-  useEffect(() => {
-    (async () => {
-      const saved = await AsyncStorage.getItem("language");
-      if (saved === "ru" || saved === "en") setLanguage(saved);
-    })();
-  }, []);
-
-  useEffect(() => {
-    AsyncStorage.setItem("language", language);
-  }, [language]);
   const [isLocked, setIsLocked] = useState(false);
 
   const isListeningRef = useRef(false);

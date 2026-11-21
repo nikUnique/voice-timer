@@ -278,12 +278,12 @@ export default memo(function VoiceControl() {
             </View>
           </>
         )}
-      <View style={settingSection}>
-        <Text style={heading}>Language</Text>
-        <View style={[switchBox, setting]}>
-          <Text style={settingLabel}>Language</Text>
-          <Pressable onPress={() => setShowLanguage(!showLanguage)}>
-            {
+        <View style={settingSection}>
+          <Text style={heading}>Language</Text>
+
+          <View style={setting}>
+            <View style={dividerLine} />
+            <Pressable onPress={() => setShowLanguage(!showLanguage)}>
               <Text
                 style={[
                   settingLabel,
@@ -291,42 +291,41 @@ export default memo(function VoiceControl() {
                   showLanguage && styles.unfoldedBtn,
                 ]}
               >
-                {language === "ru" ? "Русский" : "English"}
+                Language: {language === "ru" ? "Русский" : "English"}
               </Text>
-            }
-          </Pressable>
-        </View>
+            </Pressable>
 
-        <View style={setting}>
-          <View style={dividerLine}></View>
-          {showLanguage && (
             <View>
-              {[
-                { label: "English", value: "en" },
-                { label: "Русский", value: "ru" },
-              ].map((option, i, arr) => (
-                <Pressable
-                  key={option.value}
-                  onPress={() => {
-                    setLanguage(option.value);
-                    setShowLanguage(false);
-                  }}
-                >
-                  <View
-                    style={[
-                      optionView,
-                      i === arr.length - 1 && styles.lastOption,
-                    ]}
+              {showLanguage &&
+                [
+                  { value: "en", label: "English" },
+                  { value: "ru", label: "Русский" },
+                ].map((option, i, arr) => (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => {
+                      setLanguage(option.value);
+                      setShowLanguage(false);
+                      updateSettingsInStorage("language", option.value);
+                      setVoiceEnabled(false);
+                      setTimeout(() => setVoiceEnabled(true), 100);
+                    }}
                   >
-                    <Text style={optionText}>{option.label}</Text>
-                  </View>
-                </Pressable>
-              ))}
+                    <View
+                      style={[
+                        optionView,
+                        i === arr.length - 1 && styles.lastOption,
+                      ]}
+                    >
+                      <Text style={optionText}>{option.label}</Text>
+                    </View>
+                  </Pressable>
+                ))}
             </View>
-          )}
+          </View>
         </View>
       </View>
-      </View>
+    </>
   );
 });
 
