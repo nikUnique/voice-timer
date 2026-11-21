@@ -12,6 +12,7 @@ import useSettingsFunctions from "../../hooks/SettingsScreen/useSettingsFunction
 import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
 import { RADIUS } from "../../constants/radius";
 import { SPACE } from "../../constants/spacing";
+import { ExpandableSetting } from "../../ui/ExpandableSetting";
 
 export default memo(function Sound() {
   const {
@@ -56,15 +57,12 @@ export default memo(function Sound() {
       <Text style={heading}>Sound</Text>
 
       <View style={[setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
-        <Text style={[settingLabel, { paddingBottom: SPACE.xxxl }]}>
-          Alarm Volume: {Math.round(volume * 100)}%
-        </Text>
-        <Text style={settingDescription}>
-          This percentage is of your phone&apos;s alarm volume, not of the
-          system maximum. If your phone&apos;s alarm volume is at 50%, then 100%
-          here means those full 50%. The alarm will never be louder than your
-          phone&apos;s alarm volume setting.
-        </Text>
+        <ExpandableSetting
+          label={`Alarm Volume: ${Math.round(volume * 100)}%`}
+          labelStyle={settingLabel}
+          descriptionStyle={settingDescription}
+          description={`This percentage is of your phone's alarm volume, not of the system maximum. If your phone's alarm volume is at 50%, then 100% here means those full 50%. The alarm will never be louder than your phone's alarm volume setting.`}
+        />
 
         <View style={styles.row}>
           <Pressable
