@@ -278,19 +278,22 @@ export default memo(function VoiceControl() {
             </View>
           </>
         )}
+      <View style={settingSection}>
         <Text style={heading}>Language</Text>
         <View style={[switchBox, setting]}>
           <Text style={settingLabel}>Language</Text>
           <Pressable onPress={() => setShowLanguage(!showLanguage)}>
-            <Text
-              style={[
-                settingLabel,
-                settingBtn,
-                showLanguage && styles.unfoldedBtn,
-              ]}
-            >
-              {language === "ru" ? "Русский" : "English"}
-            </Text>
+            {
+              <Text
+                style={[
+                  settingLabel,
+                  settingBtn,
+                  showLanguage && styles.unfoldedBtn,
+                ]}
+              >
+                {language === "ru" ? "Русский" : "English"}
+              </Text>
+            }
           </Pressable>
         </View>
 
@@ -323,7 +326,7 @@ export default memo(function VoiceControl() {
           )}
         </View>
       </View>
-    </>
+      </View>
   );
 });
 
