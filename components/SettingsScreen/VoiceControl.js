@@ -30,6 +30,7 @@ function getSpeedLabel(value) {
 }
 export default memo(function VoiceControl() {
   const [showVoiceFeedbackSpeed, setShowVoiceFeedbackSpeed] = useState(false);
+  const [showLanguage, setShowLanguage] = useState(false);
 
   const {
     settingSection,
@@ -280,12 +281,41 @@ export default memo(function VoiceControl() {
       <View style={settingSection}>
         <Text style={heading}>Language</Text>
         <View style={[switchBox, setting]}>
-          <Text style={settingLabel}>Russian (Русский)</Text>
-          <Switch
-            value={language === "ru"}
-            onValueChange={(value) => setLanguage(value ? "ru" : "en")}
-          />
+          <Text style={settingLabel}>Language</Text>
+          <Pressable
+            onPress={() => setShowLanguage(!showLanguage)}
+          >
+            <Text
+              style={[
+                settingLabel,
+                settingBtn,
+                showLanguage && styles.unfoldedBtn,
+              ]}
+            >
+              {language === "ru" ? "Русский" : "English"}
+            </Text>
+          </Pressable>
         </View>
+        {showLanguage && (
+          <View style={setting}>
+            <Pressable
+              onPress={() => {
+                setLanguage("en");
+                setShowLanguage(false);
+              }}
+            >
+              <Text style={[settingLabel, settingBtn]}>English</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                setLanguage("ru");
+                setShowLanguage(false);
+              }}
+            >
+              <Text style={[settingLabel, settingBtn]}>Русский</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
       </View>
     </>
