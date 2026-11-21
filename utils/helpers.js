@@ -1,3 +1,4 @@
+import { toWords } from "to-words";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import BackgroundService from "react-native-background-actions";
 
@@ -55,14 +56,16 @@ export function formatDurationSpeech(seconds, language = "en") {
     };
 
     if (hours > 0)
-      parts.push(`${hours} ${russianUnit(hours, ["час", "часа", "часов"])}`);
+      parts.push(
+        `${toWords(hours, { localeCode: "ru-RU", gender: "masculine", casing: "lower" })} ${russianUnit(hours, ["час", "часа", "часов"])}`,
+      );
     if (minutes > 0)
       parts.push(
-        `${minutes} ${russianUnit(minutes, ["минута", "минуты", "минут"])}`,
+        `${toWords(minutes, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${russianUnit(minutes, ["минута", "минуты", "минут"])}`,
       );
     if (leftoverSeconds > 0 || parts.length === 0) {
       parts.push(
-        `${leftoverSeconds} ${russianUnit(leftoverSeconds, ["секунда", "секунды", "секунд"])}`,
+        `${toWords(leftoverSeconds, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${russianUnit(leftoverSeconds, ["секунда", "секунды", "секунд"])}`,
       );
     }
     return parts.join(" ");
@@ -169,10 +172,10 @@ export function getTimePhrase(date = new Date(), language = "en") {
       if (lastDigit >= 2 && lastDigit <= 4) return "минуты";
       return "минут";
     };
-
     return m === 0
-      ? `Сейчас ${h} ${hourWord(h)}.`
-      : `Сейчас ${h} ${hourWord(h)} ${m} ${minuteWord(m)}.`;
+      ? `Сейчас ${toWords(h, { localeCode: "ru-RU", gender: "masculine", casing: "lower" })} ${hourWord(h)}.`
+      : `Сейчас ${toWords(h, { localeCode: "ru-RU", gender: "masculine", casing: "lower" })} ${hourWord(h)} ${toWords(m, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${minuteWord(m)}.`;
+
   }
 
   // Quarter / half expressions
