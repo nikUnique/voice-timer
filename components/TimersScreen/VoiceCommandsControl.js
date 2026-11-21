@@ -80,6 +80,7 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
   useEffect(
     function () {
       async function initVosk() {
+        await unload();
         await load();
       }
       initVosk();
