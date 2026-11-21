@@ -39,7 +39,7 @@ export function getRunningTimerCounts(timers = [], workingTimerNames = []) {
   );
 }
 
-export function formatDurationSpeech(seconds, language = "en") {
+export function formatDurationSpeech(seconds, language = "en", accusative = false) {
   const remainingSeconds = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(remainingSeconds / 3600);
   const minutes = Math.floor((remainingSeconds % 3600) / 60);
@@ -69,7 +69,14 @@ export function formatDurationSpeech(seconds, language = "en") {
         `${toWords(leftoverSeconds, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${russianUnit(leftoverSeconds, ["секунда", "секунды", "секунд"])}`,
       );
     }
-    return parts.join(" ");
+let result = parts.join(" ");
+    if (accusative) {
+      result = result
+        .replace(/одна/g, "одну")
+        .replace(/минута/g, "минуту")
+        .replace(/секунда/g, "секунду");
+    }
+    return result;
   }
 
   if (hours > 0) parts.push(`${hours} hour${hours === 1 ? "" : "s"}`);

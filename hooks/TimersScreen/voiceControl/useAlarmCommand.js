@@ -319,7 +319,7 @@ export function useAlarmCommand({ lastCommandRef }) {
         chimeThenSpeak(
           speech.alarmSetIn(
             name,
-            formatDurationSpeech(durationSeconds, language),
+            formatDurationSpeech(durationSeconds, language, true),
           ),
         );
       }
