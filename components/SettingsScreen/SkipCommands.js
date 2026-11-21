@@ -7,7 +7,7 @@ import useSettingsFunctions from "../../hooks/SettingsScreen/useSettingsFunction
 import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
 import { ExpandableSetting } from "../../ui/ExpandableSetting";
 
-export default memo(function SkipCommands() {
+export default memo(function SkipCommands({ last = false }) {
   const { setting, settingLabel, switchBox, settingDescription } =
     useSettingsStyles();
   const { isSkipCommandsEnabledRef } = useSettingsData();
@@ -18,7 +18,7 @@ export default memo(function SkipCommands() {
   );
 
   return (
-    <View style={[switchBox, setting]}>
+    <View style={[switchBox, setting, last && { borderBottomWidth: 0, marginBottom: 0 }]}>
       <ExpandableSetting
         label='Enable skip commands'
         labelStyle={settingLabel}

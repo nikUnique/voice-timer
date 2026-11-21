@@ -34,7 +34,6 @@ export default memo(function AppBehavior() {
     switchBox,
     slider,
     settingDescription,
-    dividerLine,
   } = useSettingsStyles();
 
   const {
@@ -132,11 +131,9 @@ export default memo(function AppBehavior() {
         />
       </View>
 
-      <View style={dividerLine}></View>
-
       {keepScreenOnCommand && (
         <View style={setting}>
-          <Text style={[settingLabel, setting]}>
+          <Text style={[settingLabel, { paddingBottom: SPACE.xxxl }]}>
             Keep Screen On For: {minutes} minute
             {minutes !== 1 ? "s" : ""}
           </Text>
@@ -192,8 +189,6 @@ export default memo(function AppBehavior() {
         </View>
       )}
 
-      <View style={dividerLine}></View>
-
       <View style={[switchBox, setting]}>
         <ExpandableSetting
           label='Keep Screen Dim'
@@ -214,8 +209,6 @@ export default memo(function AppBehavior() {
           }}
         />
       </View>
-      <View style={dividerLine}></View>
-
       <View style={[switchBox, setting]}>
         <ExpandableSetting
           label='Make and answer calls with voice'
@@ -275,12 +268,10 @@ export default memo(function AppBehavior() {
           }}
         />
       </View>
-      <View style={dividerLine}></View>
-
       <BrokenMic />
       <BluetoothHeadsetMic />
       <VolumeLock />
-      <SkipCommands />
+      <SkipCommands last />
     </View>
   );
 });

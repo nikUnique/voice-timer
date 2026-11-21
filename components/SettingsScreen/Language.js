@@ -47,7 +47,7 @@ export default memo(function Language() {
       <View style={settingSection}>
         <Text style={heading}>Language</Text>
 
-        <View style={setting}>
+        <View style={[setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
           <Pressable onPress={() => setShowLanguage(!showLanguage)}>
             <Text
               style={[

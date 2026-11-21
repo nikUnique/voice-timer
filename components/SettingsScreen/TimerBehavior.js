@@ -37,7 +37,6 @@ export default memo(function TimerBehavior() {
     settingLabel,
     settingBtn,
     switchBox,
-    dividerLine,
   } = useSettingsStyles();
   const { updateSettingsInStorage, autoStopTimeoutLabel } =
     useSettingsFunctions();
@@ -120,9 +119,7 @@ export default memo(function TimerBehavior() {
         </View>
       </View>
 
-      <View style={dividerLine}></View>
-
-      <View style={[switchBox, setting]}>
+      <View style={[switchBox, setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
         <Text style={settingLabel}>Timer Vibrate</Text>
 
         <Switch
