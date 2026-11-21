@@ -12,7 +12,7 @@ import {
   setItemInStorage,
 } from "../../../utils/helpers";
 import { updateSharedObject } from "../../../utils/sharedVariables";
-import { DEFAULT_ALARM_NAMES, MAX_ALARM_TIMERS } from "../../../utils/config";
+import { DEFAULT_ALARM_NAMES, DEFAULT_ALARM_NAMES_RU, MAX_ALARM_TIMERS } from "../../../utils/config";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 import * as enSpeech from "../../../utils/en_speech";
 import * as ruSpeech from "../../../utils/ru_speech";
@@ -54,7 +54,8 @@ function wordsToNumber(tokens, language) {
   const words = tokens.map((token) => token.toLowerCase());
   if (language === "ru") {
     try {
-      const value = new ToNumbers({ localeCode: "ru-RU" }).convert(words.join(" "));
+      const normalized = words.map((w) => (w === "одну" ? "одна" : w));
+      const value = new ToNumbers({ localeCode: "ru-RU" }).convert(normalized.join(" "));
       return typeof value === "number" ? value : null;
     } catch {
       return null;
@@ -260,8 +261,9 @@ export function useAlarmCommand({ lastCommandRef }) {
     const existingNames = new Set(
       timers.map((timer) => timer.name.toLowerCase()),
     );
+    const alarmNames = isRussian ? DEFAULT_ALARM_NAMES_RU : DEFAULT_ALARM_NAMES;
     if (!target && alarmTimers.length < MAX_ALARM_TIMERS) {
-      const name = DEFAULT_ALARM_NAMES.find(
+      const name = alarmNames.find(
         (candidate) => !existingNames.has(candidate.toLowerCase()),
       );
       if (name) target = { name, type: "alarm" };
