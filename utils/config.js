@@ -3,6 +3,7 @@ export const MAX_RUNNING_TIMERS = 5;
 export const MAX_ALARM_TIMERS = 3;
 export const MAX_RUNNING_ALARMS = 3;
 export const DEFAULT_ALARM_NAMES = ["Alarm one", "Alarm two", "Alarm three"];
+export const DEFAULT_ALARM_NAMES_RU = ["Будильник один", "Будильник два", "Будильник три"];
 export const DIM_PERCENTAGE = 0;
 export const DIM_TIMEOUT = 60;
 export const BACKGROUND_DELAY = 10800;

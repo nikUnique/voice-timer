@@ -16,7 +16,8 @@ export const sleep = async (time) => {
 export function isAlarmTimer(timer) {
   return (
     timer?.type === "alarm" ||
-    /^alarm(?: (?:one|two|three|1|2|3))?$/i.test(timer?.name || "")
+    /^alarm(?: (?:one|two|three|1|2|3))?$/i.test(timer?.name || "") ||
+    /^будильник(?: (?:один|два|три|1|2|3))?$/i.test(timer?.name || "")
   );
 }
 
