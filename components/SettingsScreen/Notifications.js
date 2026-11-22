@@ -11,10 +11,11 @@ import { ExpandableSetting } from "../../ui/ExpandableSetting";
 import { openNotificationChannelSettings } from "../../utils/helpers";
 
 export default memo(function Notifications() {
-  const { settingSection, heading, settingBtn } = useSettingsStyles();
+  const { settingSection, settingDescription, heading, settingBtn } =
+    useSettingsStyles();
 
   const notificationText = {
-    color: Colors.primaryTint70,
+    color: Colors.primaryTint90,
     fontSize: FONT.subheading,
   };
 
@@ -33,7 +34,8 @@ export default memo(function Notifications() {
           </Text>
         </View>
         <ExpandableSetting
-          descriptionStyle={notificationText}
+          descriptionStyle={settingDescription}
+
           description={`Why remove the notification? Because it is not useful at all, but it appears when the app is in the background and without the user's permission it cannot be removed. So, in the beginning after installing the app there will be 2 notifications by default.`}
         />
       </Pressable>
