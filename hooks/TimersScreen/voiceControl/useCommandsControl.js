@@ -107,8 +107,12 @@ export function useCommandsControl({
     setIsReady(false);
     isReadyRef.current = false;
     setIsRecognizing(false);
-    vosk?.stop();
-    vosk?.unload();
+    try {
+      vosk?.stop();
+      vosk?.unload();
+    } catch (e) {
+      console.error("vosk unload failed", e);
+    }
   }, [isReadyRef, setIsReady, setIsRecognizing, vosk]);
 
   // Listening logic

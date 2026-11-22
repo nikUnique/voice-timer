@@ -73,7 +73,7 @@ export default memo(function Language() {
                     setShowLanguage(false);
                     updateSettingsInStorage("language", option.value);
                     setVoiceEnabled(false);
-                    setTimeout(() => setVoiceEnabled(true), 100);
+                    setTimeout(() => setVoiceEnabled(true), 1000);
                   }}
                 >
                   <View
