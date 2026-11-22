@@ -62,6 +62,7 @@ export default memo(function Sound() {
           labelStyle={settingLabel}
           descriptionStyle={settingDescription}
           description={`This percentage is of your phone's alarm volume, not of the system maximum. If your phone's alarm volume is at 50%, then 100% here means those full 50%. The alarm will never be louder than your phone's alarm volume setting.`}
+          style={{ marginBottom: SPACE.lg }}
         />
 
         <View style={styles.row}>

@@ -35,22 +35,22 @@ export function ExpandableSetting({
     setExpanded((prev) => !prev);
   }, []);
 
-  return (
-    <View style={[styles.container, style]}>
-      <Text style={labelStyle}>{label}</Text>
-      <Text
-        style={descriptionStyle}
-        numberOfLines={expanded ? undefined : collapsedLines}
-      >
-        {description}
-      </Text>
-      <Pressable onPress={toggleExpanded}>
-        <Text style={styles.toggleText}>
-          {expanded ? "Show less" : "Show more"}
+    return (
+      <View style={[styles.container, style]}>
+        {label ? <Text style={labelStyle}>{label}</Text> : null}
+        <Text
+          style={descriptionStyle}
+          numberOfLines={expanded ? undefined : collapsedLines}
+        >
+          {description}
         </Text>
-      </Pressable>
-    </View>
-  );
+        <Pressable onPress={toggleExpanded}>
+          <Text style={styles.toggleText}>
+            {expanded ? "Show less" : "Show more"}
+          </Text>
+        </Pressable>
+      </View>
+    );
 }
 
 const styles = StyleSheet.create({
