@@ -57,7 +57,7 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
     resultEventRef,
   } = useRefsData();
 
-  const { voiceEnabled } = useSettingsData();
+  const { voiceEnabled, language } = useSettingsData();
 
   const { fadeInAndOut, load, unload, recordGrammar, stop, addResultListener } =
     useCommandsControl({
@@ -79,13 +79,17 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
 
   useEffect(
     function () {
-      async function initVosk() {
-        await unload();
+      async function reloadOnLanguageChange() {
+        try {
+          await unload();
+        } catch (e) {
+          console.error("unload failed", e);
+        }
         await load();
       }
-      initVosk();
+      reloadOnLanguageChange();
     },
-    [load, unload],
+    [language, load, unload],
   );
 
   useEffect(function () {
