@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isAlarmTimer } from "../utils/helpers";
+import { toDativeVariants } from "../utils/ru_declension";
 
 export default function useVoiceRecognizerContext({
   commandsRef,
@@ -78,11 +79,6 @@ export default function useVoiceRecognizerContext({
   const allActions = useMemo(
     () => [START, RESUME, STOP, PAUSE, STATUS],
     [RESUME, PAUSE, STOP, START, STATUS],
-  );
-
-  const allContactsNames = useMemo(
-    () => contacts.map((contact) => contact.name.toLowerCase()),
-    [contacts],
   );
 
   const timeGrammar = useMemo(() => {
@@ -194,9 +190,14 @@ export default function useVoiceRecognizerContext({
             `${language === "ru" ? "установи" : "set"} ${timer.name} ${language === "ru" ? "на" : "for"}`.toLowerCase(),
             `${language === "ru" ? "установи" : "set"} ${timer.name} ${language === "ru" ? "через" : "in"}`.toLowerCase(),
           ]),
-        allContactsNames.map((contact) => `${CALL} ${contact}`),
-        allContactsNames.map((contact) => `${SHORT_CALL} ${contact}`),
-        allContactsNames.map((contact) => `${MINUTE_CALL} ${contact}`),
+        ...contacts.flatMap((contact) => {
+          const variants = [contact.name, ...toDativeVariants(contact.name)];
+          return variants.flatMap((variant) => [
+            `${CALL} ${variant}`.toLowerCase(),
+            `${SHORT_CALL} ${variant}`.toLowerCase(),
+            `${MINUTE_CALL} ${variant}`.toLowerCase(),
+          ]);
+        }),
         REPEAT,
         STOP_FINISHED,
         ...timeGrammar,
@@ -234,7 +235,7 @@ export default function useVoiceRecognizerContext({
         .map((item) => `${item} ${secretIdentifierRef.current}`.trim()),
     [
       timers,
-      allContactsNames,
+      contacts,
       timeGrammar,
       language,
       REPEAT,

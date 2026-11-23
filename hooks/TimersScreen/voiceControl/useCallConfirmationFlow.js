@@ -1,5 +1,6 @@
 import { callNumber, endCall } from "../../../utils/nativeHelpers";
 import { hasPhrase, normalize } from "../../../utils/helpers";
+import { toDativeVariants } from "../../../utils/ru_declension";
 import {
   CALL_TIMEOUT,
   MINUTE_CALL_TIMEOUT,
@@ -28,7 +29,8 @@ export function useCallConfirmationFlow() {
 
   const { speak } = useSpeak();
 
-  const { isVoiceFeedbackEnabled, permitAnswerCallsRef, language } = useSettingsData();
+  const { isVoiceFeedbackEnabled, permitAnswerCallsRef, language } =
+    useSettingsData();
   const speech = language === "ru" ? ruSpeech : enSpeech;
 
   const { chimeThenSpeak } = useCommandFeedback();
@@ -54,9 +56,10 @@ export function useCallConfirmationFlow() {
   }
 
   function findContact(command) {
-    return contacts.find((contact) =>
-      hasPhrase(command, normalize(contact.name)),
-    );
+    return contacts.find((contact) => {
+      const variants = [contact.name, ...toDativeVariants(contact.name)];
+      return variants.some((variant) => hasPhrase(command, normalize(variant)));
+    });
   }
 
   async function startConfirmation() {
@@ -93,20 +96,19 @@ export function useCallConfirmationFlow() {
     const isShortCall =
       !isMinuteCall && hasPhrase(recognizedCommandRef.current, SHORT_CALL);
     const action = isMinuteCall ? MINUTE_CALL : isShortCall ? SHORT_CALL : CALL;
-    const wants = language === "ru"
-      ? isMinuteCall
-        ? "совершить минутный звонок контакту"
-        : isShortCall
-          ? "совершить короткий звонок контакту"
-          : "позвонить контакту"
-      : isMinuteCall
-        ? "make a minute call to"
-        : isShortCall
-          ? "make a short call to"
-          : "call";
-    await chimeThenSpeak(
-      speech.callConfirm(wants, contactToCall.name, action),
-    );
+    const wants =
+      language === "ru"
+        ? isMinuteCall
+          ? "совершить минутный звонок контакту"
+          : isShortCall
+            ? "совершить короткий звонок контакту"
+            : "позвонить контакту"
+        : isMinuteCall
+          ? "make a minute call to"
+          : isShortCall
+            ? "make a short call to"
+            : "call";
+    await chimeThenSpeak(speech.callConfirm(wants, contactToCall.name, action));
 
     callTimeout = setTimeout(async function () {
       prevRecognizedCommandRef.current = null;
@@ -157,7 +159,10 @@ export function useCallConfirmationFlow() {
         : CALL;
 
     const confirmsAction = hasPhrase(command, actionWord);
-    const confirmsName = hasPhrase(command, normalize(contactToCall.name));
+    const confirmsName = [
+      contactToCall.name,
+      ...toDativeVariants(contactToCall.name),
+    ].some((variant) => hasPhrase(command, normalize(variant)));
 
     if (!confirmsAction || !confirmsName) {
       prevRecognizedCommandRef.current = null;
@@ -165,17 +170,18 @@ export function useCallConfirmationFlow() {
       return true;
     }
 
-    const action = language === "ru"
-      ? wasMinuteCall
-        ? "Звоню на минуту контакту"
-        : wasShortCall
-          ? "Звоню ненадолго контакту"
-          : "Звоню контакту"
-      : wasMinuteCall
-        ? "Making a minute call to"
-        : wasShortCall
-          ? "Making a short call to"
-          : "Calling";
+    const action =
+      language === "ru"
+        ? wasMinuteCall
+          ? "Звоню на минуту контакту"
+          : wasShortCall
+            ? "Звоню ненадолго контакту"
+            : "Звоню контакту"
+        : wasMinuteCall
+          ? "Making a minute call to"
+          : wasShortCall
+            ? "Making a short call to"
+            : "Calling";
 
     await chimeThenSpeak(speech.callStarted(action, contactToCall.name));
     callNumber(contactToCall.phoneNumber);
