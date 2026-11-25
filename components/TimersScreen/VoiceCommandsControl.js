@@ -28,6 +28,7 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
   const [isReady, setIsReady] = useState(false);
   const isReadyRef = useRef(false);
   const [isRecognizing, setIsRecognizing] = useState(false);
+  const lastGrammarRef = useRef();
   const [result, setResult] = useState();
   const [improvedResult] = useState("");
 
@@ -57,9 +58,9 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
     resultEventRef,
   } = useRefsData();
 
-  const { voiceEnabled, language } = useSettingsData();
+  const { voiceEnabled, language, languageSwitchHandlerRef } = useSettingsData();
 
-  const { fadeInAndOut, load, unload, recordGrammar, stop, addResultListener } =
+  const { fadeInAndOut, unload, initializeModel, recordGrammar, stop, addResultListener } =
     useCommandsControl({
       fadeAnimationRefCur,
       vosk,
@@ -77,20 +78,22 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
     [fadeAnimationRefCur, fadeInAndOut, recognizedCommand, recognizedTime],
   );
 
-  useEffect(
-    function () {
-      async function reloadOnLanguageChange() {
-        try {
-          await unload();
-        } catch (e) {
-          console.error("unload failed", e);
-        }
-        await load();
-      }
-      reloadOnLanguageChange();
-    },
-    [language, load, unload],
-  );
+  // Register this component as the single owner of model initialization so that
+  // language switches requested from anywhere (settings screen, startup) go
+  // through the same serialized path.
+  useEffect(() => {
+    languageSwitchHandlerRef.current = initializeModel;
+    return () => {
+      languageSwitchHandlerRef.current = null;
+    };
+  }, [initializeModel, languageSwitchHandlerRef]);
+
+  // Initial model load for the active language on mount.
+  useEffect(() => {
+    initializeModel(language);
+    // Mount-only: subsequent switches are driven by requestLanguageSwitch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(function () {
     return () => {
@@ -109,31 +112,42 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
   useEffect(
     function () {
       async function loadThis() {
-        if (
-          voiceEnabled &&
-          isReady &&
-          AppState.currentState === "active" &&
-          !isRecognizing &&
-          !(await NativeModules.AudioFocusModule.isMicInUseByOtherApp())
-        ) {
-          await recordGrammar();
-        }
-
         if (!voiceEnabled) {
           stop();
+          lastGrammarRef.current = undefined;
+          return;
         }
+
+        if (!isReady || AppState.currentState !== "active") {
+          return;
+        }
+
+        const grammarChanged = lastGrammarRef.current !== dynamicGrammar;
+
+        if (isRecognizing && !grammarChanged) {
+          return;
+        }
+
+        if (await NativeModules.AudioFocusModule.isMicInUseByOtherApp()) {
+          return;
+        }
+
+        if (isRecognizing && grammarChanged) {
+          stop();
+        }
+
+        await recordGrammar();
+        lastGrammarRef.current = dynamicGrammar;
       }
       loadThis();
     },
     [
       isReady,
       recordGrammar,
-      setIsListening,
       voiceEnabled,
       stop,
-      isListeningRef,
-      isListening,
       isRecognizing,
+      dynamicGrammar,
     ],
   );
 
