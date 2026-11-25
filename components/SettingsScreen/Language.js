@@ -23,7 +23,8 @@ export default memo(function Language() {
     setVoiceEnabled,
 
     language,
-    setLanguage,
+    isLanguageInitializing,
+    requestLanguageSwitch,
   } = useSettingsData();
 
   const optionView = {
@@ -48,7 +49,7 @@ export default memo(function Language() {
         <Text style={heading}>Language</Text>
 
         <View style={[setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
-          <Pressable onPress={() => setShowLanguage(!showLanguage)}>
+          <Pressable onPress={() => setShowLanguage(!showLanguage)} disabled={isLanguageInitializing}>
             <Text
               style={[
                 settingLabel,
@@ -68,8 +69,10 @@ export default memo(function Language() {
               ].map((option, i, arr) => (
                 <Pressable
                   key={option.value}
+                  disabled={isLanguageInitializing}
                   onPress={() => {
-                    setLanguage(option.value);
+                    if (isLanguageInitializing) return;
+                    requestLanguageSwitch(option.value);
                     setShowLanguage(false);
                     updateSettingsInStorage("language", option.value);
                     setVoiceEnabled(false);

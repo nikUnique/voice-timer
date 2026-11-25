@@ -1,5 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import useVoiceRecognizerContext from "./useVoiceRecognizerContext";
 
 const VoiceRecognizerContext = createContext();
@@ -13,6 +12,7 @@ export default function VoiceRecognizerProvider({ children }) {
   const [alertingTimerNames, setAlertingTimerNames] = useState([]);
   const [language, setLanguage] = useState("en");
   const [isLocked, setIsLocked] = useState(false);
+  const [isLanguageInitializing, setIsLanguageInitializing] = useState(false);
 
   const isListeningRef = useRef(false);
   const isValidCommandRef = useRef(false);
@@ -53,6 +53,7 @@ export default function VoiceRecognizerProvider({ children }) {
 
   // Full-screen notification
   const currentActivityRef = useRef("");
+  const languageSwitchHandlerRef = useRef(null);
   const appStateRef = useRef("active");
   const wasActiveBeforeLockRef = useRef(false);
   const previousLockedRef = useRef(false);
@@ -199,6 +200,18 @@ export default function VoiceRecognizerProvider({ children }) {
     [editableTimers, timers],
   );
 
+  const requestLanguageSwitch = useCallback(
+    (targetLanguage) => {
+      const handler = languageSwitchHandlerRef.current;
+      if (handler) {
+        handler(targetLanguage);
+      } else {
+        setLanguage(targetLanguage);
+      }
+    },
+    [setLanguage],
+  );
+
   const settingsData = useMemo(
     () => ({
       screenTimeout,
@@ -238,6 +251,10 @@ export default function VoiceRecognizerProvider({ children }) {
       bluetoothHeadsetMicEnabledRef,
       language,
       setLanguage,
+      isLanguageInitializing,
+      setIsLanguageInitializing,
+      languageSwitchHandlerRef,
+      requestLanguageSwitch,
     }),
     [
       screenTimeout,
@@ -256,6 +273,8 @@ export default function VoiceRecognizerProvider({ children }) {
       isHeadsetBroken,
       isVolumeLocked,
       language,
+      isLanguageInitializing,
+      requestLanguageSwitch,
     ],
   );
 

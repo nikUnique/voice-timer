@@ -26,6 +26,7 @@ export function useSettings() {
     isSkipCommandsEnabledRef,
     bluetoothHeadsetMicEnabledRef,
     setLanguage,
+    requestLanguageSwitch,
   } = useSettingsData();
 
   const { timers } = useRefsData();
@@ -95,7 +96,7 @@ export function useSettings() {
              retrievedSettings.language === "ru" ||
              retrievedSettings.language === "en"
            ) {
-             setLanguage(retrievedSettings.language);
+             requestLanguageSwitch(retrievedSettings.language);
            }
         } catch (error) {
           console.error(
@@ -123,6 +124,7 @@ export function useSettings() {
       setKeepScreenOnMinutes,
        setVoiceEnabled,
        setLanguage,
+       requestLanguageSwitch,
        timers.length,
        voiceFeedbackSpeedRef,
        voiceFeedbackPitchRef,

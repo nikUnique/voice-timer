@@ -6,6 +6,7 @@ import {
   useSettingsData,
 } from "../../../context/VoiceRecognizerContext";
 import { ensureBluetoothPermission, normalize } from "../../../utils/helpers";
+import { voskModelMutex } from "../../../utils/voskModelMutex";
 
 const FADE_DURATION = 500;
 const HOLD_DURATION = 5000;
@@ -19,8 +20,13 @@ export function useCommandsControl({
   isReady,
   setResult,
 }) {
-  const { voiceEnabled, bluetoothHeadsetMicEnabledRef, language } =
-    useSettingsData();
+  const {
+    voiceEnabled,
+    bluetoothHeadsetMicEnabledRef,
+    language,
+    setLanguage,
+    setIsLanguageInitializing,
+  } = useSettingsData();
   const { dynamicGrammar, setRecognizedCommand, setRecognizedTime } =
     useRecognizerData();
 
@@ -87,33 +93,100 @@ export function useCommandsControl({
   }, []);
 
   // Loading vosk modal
-  const load = useCallback(async () => {
-    try {
-      const modelName =
-        language === "ru"
-          ? "vosk-model-small-ru-0.22"
-          : "vosk-model-small-en-us-0.15";
-      await vosk.loadModel(modelName);
-      setIsReady(true);
-      isReadyRef.current = true;
-    } catch (error) {
-      console.error(`An error occurred in the load vosk function`, error);
-    }
-  }, [isReadyRef, setIsReady, vosk, language]);
+  const initializingRef = useRef(false);
 
-  const unload = useCallback(() => {
+  // Centralized, serialized model initialization. Covers the full transition:
+  // stop recognizer -> release recognizer/model -> load new model -> mark ready ->
+  // update active language. The mutex serializes concurrent callers.
+  const initializeModel = useCallback(
+    async (targetLanguage = language) => {
+      // Skip if the requested model is already the active, ready one.
+      if (targetLanguage === language && isReadyRef.current) {
+        return;
+      }
+
+      setIsLanguageInitializing(true);
+      initializingRef.current = true;
+      try {
+        await voskModelMutex.runExclusive(async () => {
+          // 1. Stop the existing recognizer.
+          try {
+            vosk?.stop();
+          } catch (e) {
+            console.error("vosk stop failed", e);
+          }
+          setIsRecognizing(false);
+          isListeningRef.current = false;
+          setIsListening(false);
+
+          // 2. Release the existing recognizer and model.
+          setIsReady(false);
+          isReadyRef.current = false;
+          try {
+            vosk?.unload();
+          } catch (e) {
+            console.error("vosk unload failed", e);
+          }
+
+          // 3. Initialize the requested Vosk model.
+          const modelName =
+            targetLanguage === "ru"
+              ? "vosk-model-small-ru-0.22"
+              : "vosk-model-small-en-us-0.15";
+          await vosk.loadModel(modelName);
+
+          // 4. Create/enable the new recognizer (marked ready).
+          setIsReady(true);
+          isReadyRef.current = true;
+
+          // 5. Update the active language only after successful load.
+          setLanguage(targetLanguage);
+        });
+      } catch (error) {
+        console.error(`An error occurred in the load vosk function`, error);
+      } finally {
+        initializingRef.current = false;
+        setIsLanguageInitializing(false);
+      }
+    },
+    [
+      isReadyRef,
+      isListeningRef,
+      setIsListening,
+      setIsRecognizing,
+      setIsReady,
+      vosk,
+      language,
+      setLanguage,
+      setIsLanguageInitializing,
+    ],
+  );
+
+  // Backwards-compatible load (delegates to the centralized initializer).
+  const load = useCallback(
+    async (targetLanguage = language) => {
+      await initializeModel(targetLanguage);
+    },
+    [initializeModel, language],
+  );
+
+  const unload = useCallback(async () => {
     console.log("unload called");
 
-    setIsReady(false);
-    isReadyRef.current = false;
-    setIsRecognizing(false);
-    try {
-      vosk?.stop();
-      vosk?.unload();
-    } catch (e) {
-      console.error("vosk unload failed", e);
-    }
-  }, [isReadyRef, setIsReady, setIsRecognizing, vosk]);
+    await voskModelMutex.runExclusive(async () => {
+      setIsReady(false);
+      isReadyRef.current = false;
+      setIsRecognizing(false);
+      isListeningRef.current = false;
+      setIsListening(false);
+      try {
+        vosk?.stop();
+        vosk?.unload();
+      } catch (e) {
+        console.error("vosk unload failed", e);
+      }
+    });
+  }, [isReadyRef, setIsReady, setIsRecognizing, isListeningRef, setIsListening, vosk]);
 
   // Listening logic
   const recordGrammar = useCallback(async () => {
@@ -266,5 +339,5 @@ export function useCommandsControl({
     ],
   );
 
-  return { fadeInAndOut, load, unload, recordGrammar, stop, addResultListener };
+  return { fadeInAndOut, load, unload, initializeModel, recordGrammar, stop, addResultListener };
 }
