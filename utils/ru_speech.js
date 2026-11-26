@@ -30,4 +30,4 @@ export const callConfirm = (wants, name, action) => {
 export const contactLost = () =>
   "Не удалось найти контакт, которому нужно позвонить.";
 export const callCancelled = () => "Хорошо, звонок отменён.";
-export const callStarted = (action, name) => `${action} ${name}.`;
+export const callStarted = (action, name) => `${action} ${toDativeVariants(name)[0] || name}.`;

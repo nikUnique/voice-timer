@@ -1,6 +1,6 @@
 import { callNumber, endCall } from "../../../utils/nativeHelpers";
 import { hasPhrase, normalize } from "../../../utils/helpers";
-import { toDativeVariants } from "../../../utils/ru_declension";
+import { toDativeVariants, toAccusativeVariants } from "../../../utils/ru_declension";
 import {
   CALL_TIMEOUT,
   MINUTE_CALL_TIMEOUT,
@@ -57,7 +57,11 @@ export function useCallConfirmationFlow() {
 
   function findContact(command) {
     return contacts.find((contact) => {
-      const variants = [contact.name, ...toDativeVariants(contact.name)];
+      const variants = [
+        contact.name,
+        ...toDativeVariants(contact.name),
+        ...toAccusativeVariants(contact.name),
+      ];
       return variants.some((variant) => hasPhrase(command, normalize(variant)));
     });
   }
@@ -99,10 +103,10 @@ export function useCallConfirmationFlow() {
     const wants =
       language === "ru"
         ? isMinuteCall
-          ? "совершить минутный звонок контакту"
+          ? "совершить минутный звонок"
           : isShortCall
-            ? "совершить короткий звонок контакту"
-            : "позвонить контакту"
+            ? "совершить короткий звонок"
+            : "позвонить"
         : isMinuteCall
           ? "make a minute call to"
           : isShortCall
@@ -162,6 +166,7 @@ export function useCallConfirmationFlow() {
     const confirmsName = [
       contactToCall.name,
       ...toDativeVariants(contactToCall.name),
+      ...toAccusativeVariants(contactToCall.name),
     ].some((variant) => hasPhrase(command, normalize(variant)));
 
     if (!confirmsAction || !confirmsName) {
@@ -173,10 +178,10 @@ export function useCallConfirmationFlow() {
     const action =
       language === "ru"
         ? wasMinuteCall
-          ? "Звоню на минуту контакту"
+          ? "Звоню на минуту"
           : wasShortCall
-            ? "Звоню ненадолго контакту"
-            : "Звоню контакту"
+            ? "Звоню ненадолго"
+            : "Звоню"
         : wasMinuteCall
           ? "Making a minute call to"
           : wasShortCall

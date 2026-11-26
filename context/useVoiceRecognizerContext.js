@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isAlarmTimer } from "../utils/helpers";
-import { toDativeVariants } from "../utils/ru_declension";
+import {
+  toDativeVariants,
+  toGenitiveVariants,
+  toAccusativeVariants,
+} from "../utils/ru_declension";
 
 export default function useVoiceRecognizerContext({
   commandsRef,
@@ -179,9 +183,43 @@ export default function useVoiceRecognizerContext({
   const dynamicGrammarFirst = useMemo(
     () =>
       [
-        ...timers.map((timer) =>
-          allActions.map((action) => `${action} ${timer.name}`.toLowerCase()),
-        ),
+        ...timers.flatMap((timer) => {
+          const caseVariantsForNominativeAccusative =
+            language === "ru"
+              ? [
+                  timer.name,
+                  ...toAccusativeVariants(timer.name),
+                ]
+              : [timer.name];
+          const caseVariantsForGenitive =
+            language === "ru"
+              ? [timer.name, ...toGenitiveVariants(timer.name)]
+              : [timer.name];
+          const nominativeAccusative = [
+            ...new Set(
+              caseVariantsForNominativeAccusative
+                .map((value) => String(value).trim().toLowerCase())
+                .filter(Boolean),
+            ),
+          ];
+          const genitive = [
+            ...new Set(
+              caseVariantsForGenitive
+                .map((value) => String(value).trim().toLowerCase())
+                .filter(Boolean),
+            ),
+          ];
+          return [
+            ...[START, RESUME, STOP, STATUS].flatMap((action) =>
+              nominativeAccusative.map(
+                (variant) => `${action} ${variant}`.toLowerCase(),
+              ),
+            ),
+            ...[PAUSE].flatMap((action) =>
+              genitive.map((variant) => `${action} ${variant}`.toLowerCase()),
+            ),
+          ];
+        }),
         ...timers
           .filter(isAlarmTimer)
           .flatMap((timer) => [
@@ -191,8 +229,15 @@ export default function useVoiceRecognizerContext({
             `${language === "ru" ? "установи" : "set"} ${timer.name} ${language === "ru" ? "через" : "in"}`.toLowerCase(),
           ]),
         ...contacts.flatMap((contact) => {
-          const variants = [contact.name, ...toDativeVariants(contact.name)];
-          return variants.flatMap((variant) => [
+          const variants = [
+            contact.name,
+            ...toDativeVariants(contact.name),
+            ...toAccusativeVariants(contact.name),
+          ];
+          const uniqueVariants = [
+            ...new Set(variants.map((v) => String(v).trim()).filter(Boolean)),
+          ];
+          return uniqueVariants.flatMap((variant) => [
             `${CALL} ${variant}`.toLowerCase(),
             `${SHORT_CALL} ${variant}`.toLowerCase(),
             `${MINUTE_CALL} ${variant}`.toLowerCase(),
@@ -254,7 +299,11 @@ export default function useVoiceRecognizerContext({
       SKIP_BACK,
       YES,
       NO,
-      allActions,
+      START,
+      RESUME,
+      STOP,
+      PAUSE,
+      STATUS,
       CALL,
       SHORT_CALL,
       MINUTE_CALL,
