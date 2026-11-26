@@ -32,11 +32,11 @@ function CommandCard({ item }) {
         />
       </View>
       <View style={styles.body}>
-        <View style={[styles.badge, reason && styles.disabledBadge]}>
+        {/* <View style={[styles.badge, reason && styles.disabledBadge]}>
           <Text style={[styles.badgeText, reason && styles.disabledBadgeText]}>
             {item.badge}
           </Text>
-        </View>
+        </View> */}
         <Text style={styles.commandText}>{item.command}</Text>
         {item.example && (
           <Text style={styles.exampleText}>

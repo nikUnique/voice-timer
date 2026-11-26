@@ -43,7 +43,6 @@ const WORKS_WHILE_MEDIA_PLAYING = new Set(["MEDIA", "NEXT", "PREV"]);
 // Only "PLAY" carries a tailored message: it does nothing while media is
 // already playing.
 
-
 export function useCommandsList() {
   const { t } = useTranslation();
   const {
@@ -64,9 +63,7 @@ export function useCommandsList() {
 
   // Setting-based reasons are only attached when the setting is actually off,
   // so an enabled command never claims to be switched off.
-  const skipNote = isSkipEnabled
-    ? undefined
-    : t("commands.skipDisabledNote");
+  const skipNote = isSkipEnabled ? undefined : t("commands.skipDisabledNote");
   const voiceNote = isVoiceFeedbackEnabled
     ? undefined
     : t("commands.voiceDisabledNote");
@@ -203,61 +200,61 @@ export function useCommandsList() {
     () =>
       [
         {
-          command: `${capitalize(START)} [timer name]`,
-          example: `${capitalize(START)} Focus timer`,
+          command: `${capitalize(START)} ${t("commands.placeholders.timerName")}`,
+          example: `${capitalize(START)} ${t("commands.exampleTimerName")}`,
           description: t("commands.descriptions.start"),
           icon: "play-outline",
-          badge: "START",
+          badge: t("commands.badges.start"),
         },
         {
-          command: `${capitalize(PAUSE)} [timer name]`,
-          example: `${capitalize(PAUSE)} Focus timer`,
+          command: `${capitalize(PAUSE)} ${t("commands.placeholders.timerName")}`,
+          example: `${capitalize(PAUSE)} ${t("commands.exampleTimerName")}`,
           description: t("commands.descriptions.pause"),
           icon: "pause-outline",
-          badge: "PAUSE",
+          badge: t("commands.badges.pause"),
         },
         {
-          command: `${capitalize(RESUME)} [timer name]`,
-          example: `${capitalize(RESUME)} Focus timer`,
+          command: `${capitalize(RESUME)} ${t("commands.placeholders.timerName")}`,
+          example: `${capitalize(RESUME)} ${t("commands.exampleTimerName")}`,
           description: t("commands.descriptions.resume"),
           icon: "play-skip-forward-outline",
-          badge: "RESUME",
+          badge: t("commands.badges.resume"),
         },
         {
-          command: `${capitalize(STOP)} [timer name]`,
-          example: `${capitalize(STOP)} Focus timer`,
+          command: `${capitalize(STOP)} ${t("commands.placeholders.timerName")}`,
+          example: `${capitalize(STOP)} ${t("commands.exampleTimerName")}`,
           description: t("commands.descriptions.stop"),
           icon: "refresh-outline",
-          badge: "STOP",
+          badge: t("commands.badges.stop"),
         },
         {
           command: `${capitalize(REPEAT)}`,
           example: `${capitalize(REPEAT)}`,
           description: t("commands.descriptions.repeat"),
           icon: "repeat-outline",
-          badge: "REPEAT",
+          badge: t("commands.badges.repeat"),
         },
         {
           command: `${capitalize(STOP_FINISHED)}`,
           example: `${capitalize(STOP_FINISHED)}`,
           description: t("commands.descriptions.stopFinished"),
           icon: "checkmark-done-outline",
-          badge: "BULK",
+          badge: t("commands.badges.bulk"),
         },
         {
           command: `${capitalize(TIME)}`,
           example: `${capitalize(TIME)}`,
           description: t("commands.descriptions.time"),
           icon: "time-outline",
-          badge: "TIME",
+          badge: t("commands.badges.time"),
           settingNote: voiceNote,
         },
         {
-          command: "Set [alarm name] [at/for time | in duration]",
-          example: "Set Alarm for seven thirty pm",
+          command: `${t("commands.set")} ${t("commands.placeholders.alarmName")} ${t("commands.placeholders.timeOrDuration")}`,
+          example: t("commands.examples.alarm"),
           description: t("commands.descriptions.alarm"),
           icon: "alarm-outline",
-          badge: "ALARM",
+          badge: t("commands.badges.alarm"),
           settingNote: voiceNote,
         },
         {
@@ -265,29 +262,29 @@ export function useCommandsList() {
           example: `${capitalize(PLAY_MEDIA)}`,
           description: t("commands.descriptions.playMedia"),
           icon: "play-circle-outline",
-          badge: "PLAY",
+          badge: t("commands.badges.play"),
         },
         {
           command: `${capitalize(STOP_MEDIA)}`,
           example: `${capitalize(STOP_MEDIA)}`,
           description: t("commands.descriptions.stopMedia"),
           icon: "stop-circle-outline",
-          badge: "MEDIA",
+          badge: t("commands.badges.media"),
         },
         {
           command: `${capitalize(STATUS_REPORT)}`,
           example: `${capitalize(STATUS_REPORT)}`,
           description: t("commands.descriptions.statusReport"),
           icon: "list-outline",
-          badge: "STATUS",
+          badge: t("commands.badges.status"),
           settingNote: voiceNote,
         },
         {
-          command: `${capitalize(STATUS)} [timer name]`,
-          example: `${capitalize(STATUS)} Focus timer`,
+          command: `${capitalize(STATUS)} ${t("commands.placeholders.timerName")}`,
+          example: `${capitalize(STATUS)} ${t("commands.exampleTimerName")}`,
           description: t("commands.descriptions.statusSingle"),
           icon: "timer-outline",
-          badge: "STATUS",
+          badge: t("commands.badges.status"),
           settingNote: voiceNote,
         },
         {
@@ -295,35 +292,35 @@ export function useCommandsList() {
           example: `${capitalize(TIMER_WAKE_UP)}`,
           description: t("commands.descriptions.wake"),
           icon: "mic-outline",
-          badge: "WAKE",
+          badge: t("commands.badges.wake"),
         },
         {
           command: `${capitalize(TIMER_GO_SLEEP)}`,
           example: `${capitalize(TIMER_GO_SLEEP)}`,
           description: t("commands.descriptions.sleep"),
           icon: "mic-off-outline",
-          badge: "SLEEP",
+          badge: t("commands.badges.sleep"),
         },
         {
           command: `${capitalize(VOLUME_UP)}`,
           example: `${capitalize(VOLUME_UP)}`,
           description: t("commands.descriptions.volumeUp"),
           icon: "volume-high-outline",
-          badge: "VOL+",
+          badge: t("commands.badges.volPlus"),
         },
         {
           command: `${capitalize(VOLUME_DOWN)}`,
           example: `${capitalize(VOLUME_DOWN)}`,
           description: t("commands.descriptions.volumeDown"),
           icon: "volume-low-outline",
-          badge: "VOL-",
+          badge: t("commands.badges.volMinus"),
         },
         {
           command: `${capitalize(SKIP_NEXT)}`,
           example: `${capitalize(SKIP_NEXT)}`,
           description: t("commands.descriptions.skipNext"),
           icon: "play-skip-forward-outline",
-          badge: "NEXT",
+          badge: t("commands.badges.next"),
           settingNote: skipNote,
         },
         {
@@ -331,31 +328,37 @@ export function useCommandsList() {
           example: `${capitalize(SKIP_BACK)}`,
           description: t("commands.descriptions.skipBack"),
           icon: "play-skip-back-outline",
-          badge: "PREV",
+          badge: t("commands.badges.prev"),
           settingNote: skipNote,
         },
         {
-          command: `${capitalize(CALL)} [contact name]`,
-          example: `${capitalize(CALL)} John`,
-          description: t("commands.descriptions.call", { seconds: CALL_TIMEOUT / 1000 }),
+          command: `${capitalize(CALL)} ${t("commands.placeholders.contactName")}`,
+          example: `${capitalize(CALL)} ${t("commands.exampleContactName")}`,
+          description: t("commands.descriptions.call", {
+            seconds: CALL_TIMEOUT / 1000,
+          }),
           icon: "call-outline",
-          badge: "CALL",
+          badge: t("commands.badges.call"),
           settingNote: callNote,
         },
         {
-          command: `${capitalize(SHORT_CALL)} [contact name]`,
-          example: `${capitalize(SHORT_CALL)} John`,
-          description: t("commands.descriptions.shortCall", { seconds: PHONE_TIMEOUT / 1000 }),
+          command: `${capitalize(SHORT_CALL)} ${t("commands.placeholders.contactName")}`,
+          example: `${capitalize(SHORT_CALL)} ${t("commands.exampleContactName")}`,
+          description: t("commands.descriptions.shortCall", {
+            seconds: PHONE_TIMEOUT / 1000,
+          }),
           icon: "notifications-outline",
-          badge: "SHORT",
+          badge: t("commands.badges.short"),
           settingNote: callNote,
         },
         {
-          command: `${capitalize(MINUTE_CALL)} [contact name]`,
-          example: `${capitalize(MINUTE_CALL)} John`,
-          description: t("commands.descriptions.minuteCall", { seconds: MINUTE_CALL_TIMEOUT / 1000 }),
+          command: `${capitalize(MINUTE_CALL)} ${t("commands.placeholders.contactName")}`,
+          example: `${capitalize(MINUTE_CALL)} ${t("commands.exampleContactName")}`,
+          description: t("commands.descriptions.minuteCall", {
+            seconds: MINUTE_CALL_TIMEOUT / 1000,
+          }),
           icon: "time-outline",
-          badge: "MIN",
+          badge: t("commands.badges.min"),
           settingNote: callNote,
         },
       ].map((entry) => ({
