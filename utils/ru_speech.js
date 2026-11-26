@@ -1,3 +1,5 @@
+import { toDativeVariants } from "./ru_declension";
+
 export const mediaPaused = () => "Медиа на паузе";
 export const mediaResumed = () => "Медиа продолжено";
 export const volume = (percent) => `Громкость ${percent * 100}`;
@@ -7,9 +9,12 @@ export const timerAppWentToSleep = () => "Приложение таймера у
 export const timerReady = () => "Таймер готов";
 export const mediaPausedShort = () => "Медиа на паузе";
 export const timerAlreadyActive = (name) => `Таймер ${name} уже активен`;
-export const alarmOnStopBeforeChange = (name) => `${name} включён. Остановите его перед изменением времени.`;
-export const allAlarmsSet = () => "Все три будильника настроены. Скажите установи, имя будильника и новое время, чтобы изменить выключенный.";
-export const couldNotUnderstandAlarmTime = () => "Не удалось понять время будильника.";
+export const alarmOnStopBeforeChange = (name) =>
+  `${name} включён. Остановите его перед изменением времени.`;
+export const allAlarmsSet = () =>
+  "Все три будильника настроены. Скажите установи, имя будильника и новое время, чтобы изменить выключенный.";
+export const couldNotUnderstandAlarmTime = () =>
+  "Не удалось понять время будильника.";
 export const alarmTimePassed = () => "Это время будильника уже прошло.";
 export const alarmSetFor = (name, time) => `${name} установлен на ${time}.`;
 export const alarmSetIn = (name, dur) => `${name} установлен через ${dur}.`;
@@ -18,7 +23,11 @@ export const neverMind = () => "Ладно, не дождался ответа."
 export const nextShort = () => "Следующий";
 export const previousShort = () => "Предыдущий";
 export const neverMindShort = () => "Ладно, не дождался ответа.";
-export const callConfirm = (wants, name, action) => `Вы уверены, что хотите ${wants} ${name}? Скажите "да, ${action} ${name}" для подтверждения.`;
-export const contactLost = () => "Не удалось найти контакт, которому нужно позвонить.";
+export const callConfirm = (wants, name, action) => {
+  const dative = toDativeVariants(name)[0] || name;
+  return `Вы уверены, что хотите ${wants} ${dative}? Скажите "да, ${action} ${dative}" для подтверждения.`;
+};
+export const contactLost = () =>
+  "Не удалось найти контакт, которому нужно позвонить.";
 export const callCancelled = () => "Хорошо, звонок отменён.";
 export const callStarted = (action, name) => `${action} ${name}.`;
