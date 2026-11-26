@@ -193,7 +193,7 @@ export function useTimerList({
       isMediaPausedManuallyRef.current = true;
       await chimeThenSpeak(speech.mediaPaused());
     },
-    [chimeThenSpeak, isMediaPausedManuallyRef, isMediaPausedRef],
+     [chimeThenSpeak, isMediaPausedManuallyRef, isMediaPausedRef, speech],
   );
 
   const resumeMedia = useCallback(
@@ -202,7 +202,7 @@ export function useTimerList({
       isMediaPausedManuallyRef.current = false;
       await chimeThenSpeak(speech.mediaResumed());
     },
-    [chimeThenSpeak, isMediaPausedManuallyRef, isMediaPausedRef],
+     [chimeThenSpeak, isMediaPausedManuallyRef, isMediaPausedRef, speech],
   );
 
   return {
