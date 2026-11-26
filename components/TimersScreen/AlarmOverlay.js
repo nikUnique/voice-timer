@@ -17,6 +17,7 @@ import {
 } from "../../context/VoiceRecognizerContext";
 import IconButton from "../../ui/IconButton";
 import { resetTimerEmitter } from "../../utils/EventEmitter";
+import { STOP as DEFAULT_STOP } from "../../utils/en_commands";
 import { getSharedObject } from "../../utils/sharedVariables";
 import { SPACE } from "../../constants/spacing";
 import { FONT } from "../../constants/typography";
@@ -50,7 +51,7 @@ const AlarmOverlay = ({ navigation }) => {
   const onDismiss = useCallback(
      function () {
        getSharedObject().alertingTimerNames.map((alertingTimer) =>
-         resetTimerEmitter.emit(`reset:${alertingTimer}`),
+         resetTimerEmitter.emit(`${DEFAULT_STOP} ${alertingTimer}`),
        );
        navigation.goBack();
      },

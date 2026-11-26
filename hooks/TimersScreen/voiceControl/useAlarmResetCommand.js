@@ -4,6 +4,7 @@ import {
   useSettingsData,
 } from "../../../context/VoiceRecognizerContext";
 import { resetTimerEmitter } from "../../../utils/EventEmitter";
+import { STOP as DEFAULT_STOP } from "../../../utils/en_commands";
 import { formatRingingResetSpeech, hasPhrase } from "../../../utils/helpers";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 
@@ -28,7 +29,7 @@ export function useAlarmResetCommand() {
     chimeThenSpeak(formatRingingResetSpeech(alertingTimerNamesRef.current, language));
 
      alertingTimerNamesRef.current?.forEach((alertingTimer) =>
-       resetTimerEmitter.emit(`reset:${alertingTimer}`),
+       resetTimerEmitter.emit(`${DEFAULT_STOP} ${alertingTimer}`),
      );
   }
 

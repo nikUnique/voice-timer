@@ -16,6 +16,7 @@ import {
   setItemInStorage,
 } from "../../../utils/helpers";
 import { useNotification } from "../../shared/useNotification";
+import { STOP as DEFAULT_STOP } from "../../../utils/en_commands";
 import { useUpdateControlButtons } from "./useUpdateControlButtons";
 import { useUpdateTimers } from "./useUpdateTimers";
 
@@ -50,7 +51,6 @@ export function useResetTimer({
     wasActiveBeforeLockRef,
     ongoingNotificationLabelRef,
     setTimersHistory,
-    commandsRef,
   } = useRefsData();
 
   const { updateControlButtons } = useUpdateControlButtons({
@@ -336,8 +336,8 @@ export function useResetTimer({
   useEffect(
     function () {
       resetTimerRef.current = resetTimer;
-      resetTimerEmitter.all.delete(`reset:${name}`);
-      resetTimerEmitter.on(`reset:${name}`, resetTimer);
+      resetTimerEmitter.all.delete(`${DEFAULT_STOP} ${name}`);
+      resetTimerEmitter.on(`${DEFAULT_STOP} ${name}`, resetTimer);
     },
     [
       resetTimer,
@@ -345,7 +345,6 @@ export function useResetTimer({
       resetTimerRef,
       isFullScreenNotificationRef,
       alertingTimerNamesRef,
-      commandsRef,
     ],
   );
 
