@@ -335,11 +335,9 @@ export function useResetTimer({
 
   useEffect(
     function () {
-      const { STOP } = commandsRef?.current ? commandsRef.current : {};
-
       resetTimerRef.current = resetTimer;
-      resetTimerEmitter.all.delete(`${STOP} ${name}`);
-      resetTimerEmitter.on(`${STOP} ${name}`, resetTimer);
+      resetTimerEmitter.all.delete(`reset:${name}`);
+      resetTimerEmitter.on(`reset:${name}`, resetTimer);
     },
     [
       resetTimer,
