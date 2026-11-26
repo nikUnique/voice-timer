@@ -186,7 +186,14 @@ export function useCommandsControl({
         console.error("vosk unload failed", e);
       }
     });
-  }, [isReadyRef, setIsReady, setIsRecognizing, isListeningRef, setIsListening, vosk]);
+  }, [
+    isReadyRef,
+    setIsReady,
+    setIsRecognizing,
+    isListeningRef,
+    setIsListening,
+    vosk,
+  ]);
 
   // Listening logic
   const recordGrammar = useCallback(async () => {
@@ -339,5 +346,13 @@ export function useCommandsControl({
     ],
   );
 
-  return { fadeInAndOut, load, unload, initializeModel, recordGrammar, stop, addResultListener };
+  return {
+    fadeInAndOut,
+    load,
+    unload,
+    initializeModel,
+    recordGrammar,
+    stop,
+    addResultListener,
+  };
 }

@@ -58,18 +58,25 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
     resultEventRef,
   } = useRefsData();
 
-  const { voiceEnabled, language, languageSwitchHandlerRef } = useSettingsData();
+  const { voiceEnabled, language, languageSwitchHandlerRef } =
+    useSettingsData();
 
-  const { fadeInAndOut, unload, initializeModel, recordGrammar, stop, addResultListener } =
-    useCommandsControl({
-      fadeAnimationRefCur,
-      vosk,
-      setIsReady,
-      isReadyRef,
-      setIsRecognizing,
-      isReady,
-      setResult,
-    });
+  const {
+    fadeInAndOut,
+    unload,
+    initializeModel,
+    recordGrammar,
+    stop,
+    addResultListener,
+  } = useCommandsControl({
+    fadeAnimationRefCur,
+    vosk,
+    setIsReady,
+    isReadyRef,
+    setIsRecognizing,
+    isReady,
+    setResult,
+  });
 
   useEffect(
     function () {
@@ -128,27 +135,20 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
           return;
         }
 
+        if (isRecognizing) return;
+
         if (await NativeModules.AudioFocusModule.isMicInUseByOtherApp()) {
           return;
         }
 
-        if (isRecognizing && grammarChanged) {
-          stop();
-        }
+        stop();
 
         await recordGrammar();
         lastGrammarRef.current = dynamicGrammar;
       }
       loadThis();
     },
-    [
-      isReady,
-      recordGrammar,
-      voiceEnabled,
-      stop,
-      isRecognizing,
-      dynamicGrammar,
-    ],
+    [isReady, recordGrammar, voiceEnabled, stop, isRecognizing, dynamicGrammar],
   );
 
   useEffect(() => {
