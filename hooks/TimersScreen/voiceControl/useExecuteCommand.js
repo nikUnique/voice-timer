@@ -16,6 +16,7 @@ import * as enSpeech from "../../../utils/en_speech";
 import * as ruSpeech from "../../../utils/ru_speech";
 
 import { getSharedObject } from "../../../utils/sharedVariables";
+import { toGenitiveVariants, toAccusativeVariants } from "../../../utils/ru_declension";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 import { useSpeak } from "../../shared/useSpeak";
 
@@ -105,21 +106,34 @@ export function useExecuteCommand({
           return;
         }
 
+         const nameVariants =
+           language === "ru"
+             ? [name, ...toGenitiveVariants(name), ...toAccusativeVariants(name)]
+             : [name];
+         const normalizedVariants = nameVariants.map((variant) =>
+           normalize(variant),
+         );
+
         // While asleep, only a ringing timer may be stopped; a paused one is
         // left alone. Non-STOP commands are already blocked; STOP now proceeds
         // only when THIS timer is actually alerting.
         if (isTimerSleepingRef.current) {
           const command =
             recognizedCommand?.recognizedCommand?.trim().toLowerCase() ?? "";
-          const normalizedAlertingNames =
-            getSharedObject().alertingTimerNames.map(normalize);
-          const thisTimerIsRinging = normalizedAlertingNames.includes(
-            normalize(name),
+          const normalizedVariants = nameVariants.map((variant) =>
+            normalize(variant),
           );
-          console.log(getSharedObject().alertingTimerNames);
-          const normalizedCommand = normalize(command);
-          const hasStopCommand = hasPhrase(normalizedCommand, STOP);
-          const hasTimerName = hasPhrase(normalizedCommand, normalize(name));
+         const normalizedAlertingNames =
+           getSharedObject().alertingTimerNames.map(normalize);
+         const thisTimerIsRinging = normalizedAlertingNames.some(
+           (alertingName) => normalizedVariants.includes(alertingName),
+         );
+         console.log(getSharedObject().alertingTimerNames);
+         const normalizedCommand = normalize(command);
+         const hasStopCommand = hasPhrase(normalizedCommand, STOP);
+         const hasTimerName = normalizedVariants.some((variant) =>
+           hasPhrase(normalizedCommand, variant),
+         );
           if (!hasStopCommand || !hasTimerName || !thisTimerIsRinging) {
             console.log(
               "This doesn't include stop or this timer is not ringing ❓",
@@ -155,11 +169,13 @@ export function useExecuteCommand({
         let lowerCommand = recognizedCommand?.recognizedCommand?.toLowerCase();
 
         if (
-          hasPhrase(
-            lowerCommand,
-            `${STATUS} ${name} ${secretIdentifierRef.current}`
-              .toLowerCase()
-              .trim(),
+          nameVariants.some((variant) =>
+            hasPhrase(
+              lowerCommand,
+              `${STATUS} ${variant} ${secretIdentifierRef.current}`
+                .toLowerCase()
+                .trim(),
+            ),
           )
         ) {
           spokenFeedback = formatSingleTimerSpeech({
@@ -173,9 +189,15 @@ export function useExecuteCommand({
           lastCommandRef.current = `${STATUS} ${name}`;
         }
 
-        const nameInCommand = lowerCommand
-          .split(" ")
-          .filter((word) => name.toLowerCase().includes(word));
+         const lowerNameVariants = nameVariants.map((variant) =>
+           variant.toLowerCase(),
+         );
+
+         const nameInCommand = lowerCommand
+           .split(" ")
+           .filter((word) =>
+             lowerNameVariants.some((variant) => variant.includes(word)),
+           );
 
         if (!nameInCommand.length && lowerCommand !== REPEAT) {
           console.log("There is no such a command 😶", {
@@ -189,11 +211,13 @@ export function useExecuteCommand({
         }
 
         if (
-          hasPhrase(
-            lowerCommand,
-            `${START} ${name} ${secretIdentifierRef.current}`
-              .toLocaleLowerCase()
-              .trim(),
+          nameVariants.some((variant) =>
+            hasPhrase(
+              lowerCommand,
+              `${START} ${variant} ${secretIdentifierRef.current}`
+                .toLocaleLowerCase()
+                .trim(),
+            ),
           )
         ) {
           await startTimer();
@@ -216,11 +240,13 @@ export function useExecuteCommand({
         if (
           timerIsActiveRef.current &&
           timeLeftRef.current > 0 &&
-          hasPhrase(
-            lowerCommand,
-            `${PAUSE} ${name} ${secretIdentifierRef.current}`
-              .toLocaleLowerCase()
-              .trim(),
+          nameVariants.some((variant) =>
+            hasPhrase(
+              lowerCommand,
+              `${PAUSE} ${variant} ${secretIdentifierRef.current}`
+                .toLocaleLowerCase()
+                .trim(),
+            ),
           )
         ) {
           await pauseTimerRef.current();
@@ -232,11 +258,13 @@ export function useExecuteCommand({
           lastCommandRef.current = `${PAUSE} ${name}`;
         }
         if (
-          hasPhrase(
-            lowerCommand,
-            `${RESUME} ${name} ${secretIdentifierRef.current}`
-              .toLocaleLowerCase()
-              .trim(),
+          nameVariants.some((variant) =>
+            hasPhrase(
+              lowerCommand,
+              `${RESUME} ${variant} ${secretIdentifierRef.current}`
+                .toLocaleLowerCase()
+                .trim(),
+            ),
           ) &&
           isPaused &&
           isActive
@@ -269,7 +297,9 @@ export function useExecuteCommand({
 
         if (
           hasPhrase(lowerCommand, STOP) &&
-          hasPhrase(lowerCommand, normalize(name)) &&
+          normalizedVariants.some((variant) =>
+            hasPhrase(lowerCommand, variant),
+          ) &&
           ((isActive && isPaused) ||
             timeLeftRef.current <= 0 ||
             getSharedObject().alertingTimerNames?.some(

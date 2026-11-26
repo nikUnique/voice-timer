@@ -11,6 +11,7 @@ import {
   useSettingsData,
 } from "../../../context/VoiceRecognizerContext";
 import { hasPhrase, setItemInStorage, sleep } from "../../../utils/helpers";
+import { toGenitiveVariants, toAccusativeVariants } from "../../../utils/ru_declension";
 import * as enSpeech from "../../../utils/en_speech";
 import * as ruSpeech from "../../../utils/ru_speech";
 import { updateSharedObject } from "../../../utils/sharedVariables";
@@ -126,15 +127,25 @@ export function useTimerList({
       );
     });
 
-    const areNamesTheSame = hasPhrase(nameBasedOnSecret?.join(" "), item.name);
+    const itemVariants =
+      language === "ru"
+        ? [
+            item.name,
+            ...toGenitiveVariants(item.name),
+            ...toAccusativeVariants(item.name),
+          ]
+        : [item.name];
+
+    const areNamesTheSame = itemVariants.some((variant) =>
+      hasPhrase(nameBasedOnSecret?.join(" "), variant),
+    );
 
     const isRepeatCommand =
       recognizedCommand?.toLowerCase() ===
       `${commandsRef.current?.REPEAT} ${secretIdentifierRef.current}`.trim();
 
-    const lastCommandHasTimerName = hasPhrase(
-      lastCommandRef.current,
-      item.name,
+    const lastCommandHasTimerName = itemVariants.some((variant) =>
+      hasPhrase(lastCommandRef.current, variant),
     );
 
     let isCommandNew =
@@ -144,7 +155,7 @@ export function useTimerList({
 
     if (
       numberOfRecognizedCommands.length > 1 &&
-      hasPhrase(recognizedCommand, item.name)
+      itemVariants.some((variant) => hasPhrase(recognizedCommand, variant))
     ) {
       isCommandNew =
         item.name.trim().split(" ").length > 1
