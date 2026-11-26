@@ -41,10 +41,10 @@ export function getRunningTimerCounts(timers = [], workingTimerNames = []) {
 
 export function formatDurationSpeech(seconds, language = "en", accusative = false) {
   if (!Number.isFinite(seconds)) seconds = 0;
-  const remainingSeconds = Math.max(0, Math.floor(seconds));
-  const hours = Math.floor(remainingSeconds / 3600);
-  const minutes = Math.floor((remainingSeconds % 3600) / 60);
-  const leftoverSeconds = remainingSeconds % 60;
+  const remainingSeconds = Math.max(0, Math.floor(Number(seconds) || 0));
+  const hours = Math.floor(remainingSeconds / 3600) || 0;
+  const minutes = Math.floor((remainingSeconds % 3600) / 60) || 0;
+  const leftoverSeconds = remainingSeconds % 60 || 0;
   const parts = [];
 
   if (language === "ru") {
@@ -59,15 +59,15 @@ export function formatDurationSpeech(seconds, language = "en", accusative = fals
 
     if (hours > 0)
       parts.push(
-        `${toWords(hours, { localeCode: "ru-RU", gender: "masculine", casing: "lower" })} ${russianUnit(hours, ["час", "часа", "часов"])}`,
+        `${toWords(Number.isFinite(hours) ? hours : 0, { localeCode: "ru-RU", gender: "masculine", casing: "lower" })} ${russianUnit(hours, ["час", "часа", "часов"])}`,
       );
     if (minutes > 0)
       parts.push(
-        `${toWords(minutes, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${russianUnit(minutes, ["минута", "минуты", "минут"])}`,
+        `${toWords(Number.isFinite(minutes) ? minutes : 0, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${russianUnit(minutes, ["минута", "минуты", "минут"])}`,
       );
     if (leftoverSeconds > 0 || parts.length === 0) {
       parts.push(
-        `${toWords(leftoverSeconds, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${russianUnit(leftoverSeconds, ["секунда", "секунды", "секунд"])}`,
+        `${toWords(Number.isFinite(leftoverSeconds) ? leftoverSeconds : 0, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${russianUnit(leftoverSeconds, ["секунда", "секунды", "секунд"])}`,
       );
     }
 let result = parts.join(" ");
@@ -182,8 +182,8 @@ export function getTimePhrase(date = new Date(), language = "en") {
       return "минут";
     };
     return m === 0
-      ? `Сейчас ${toWords(h, { localeCode: "ru-RU", gender: "masculine", casing: "lower" })} ${hourWord(h)}.`
-      : `Сейчас ${toWords(h, { localeCode: "ru-RU", gender: "masculine", casing: "lower" })} ${hourWord(h)} ${toWords(m, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${minuteWord(m)}.`;
+      ? `Сейчас ${toWords(Number.isFinite(h) ? h : 0, { localeCode: "ru-RU", gender: "masculine", casing: "lower" })} ${hourWord(h)}.`
+      : `Сейчас ${toWords(Number.isFinite(h) ? h : 0, { localeCode: "ru-RU", gender: "masculine", casing: "lower" })} ${hourWord(h)} ${toWords(Number.isFinite(m) ? m : 0, { localeCode: "ru-RU", gender: "feminine", casing: "lower" })} ${minuteWord(m)}.`;
 
   }
 
