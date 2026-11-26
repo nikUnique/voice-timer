@@ -13,8 +13,10 @@ import { useSettingsData } from "../../context/VoiceRecognizerContext";
 import useSettingsFunctions from "../../hooks/SettingsScreen/useSettingsFunctions";
 import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
 import { ExpandableSetting } from "../../ui/ExpandableSetting";
+import { useTranslation } from "react-i18next";
 
 export default memo(function BluetoothHeadsetMic() {
+  const { t } = useTranslation();
   const { setting, settingLabel, switchBox, settingDescription } =
     useSettingsStyles();
   const { bluetoothHeadsetMicEnabledRef } = useSettingsData();
@@ -27,10 +29,10 @@ export default memo(function BluetoothHeadsetMic() {
   return (
     <View style={[switchBox, setting]}>
       <ExpandableSetting
-        label="Use Bluetooth headset microphone"
+        label={t("settings.bluetoothHeadsetMic.label")}
         labelStyle={settingLabel}
         descriptionStyle={settingDescription}
-        description={`When enabled, the app will try to use a connected Bluetooth headset's microphone for voice commands. Requires the "Nearby devices" permission on Android 12+. Leave off to always use the phone microphone and avoid that permission prompt.`}
+        description={t("settings.bluetoothHeadsetMic.description")}
       />
 
       <Switch
@@ -54,10 +56,10 @@ export default memo(function BluetoothHeadsetMic() {
           const result = await PermissionsAndroid.request(
             PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
             {
-              title: "Bluetooth Permission",
-              message: "Allow access to use your Bluetooth headset microphone",
-              buttonPositive: "Allow",
-              buttonNegative: "Deny",
+              title: t("settings.bluetoothHeadsetMic.permissionTitle"),
+              message: t("settings.bluetoothHeadsetMic.permissionMessage"),
+              buttonPositive: t("common.allow"),
+              buttonNegative: t("common.deny"),
             },
           );
 
@@ -69,12 +71,12 @@ export default memo(function BluetoothHeadsetMic() {
             setEnabled(false);
             if (result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
               Alert.alert(
-                "Permission required",
-                "Please enable the Nearby devices permission in app settings to use a Bluetooth headset microphone.",
+                t("settings.permissionRequired"),
+                t("settings.bluetoothHeadsetMic.permissionRequiredMessage"),
                 [
-                  { text: "Cancel", style: "cancel" },
+                  { text: t("common.cancel"), style: "cancel" },
                   {
-                    text: "Open settings",
+                    text: t("settings.openSettings"),
                     onPress: () => Linking.openSettings(),
                   },
                 ],

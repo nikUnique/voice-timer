@@ -11,8 +11,10 @@ import { Colors } from "../../constants/colors";
 import { getItemFromStorage, setItemInStorage } from "../../utils/helpers";
 import { FONT } from "../../constants/typography";
 import { WEIGHT } from "../../constants/weight";
+import { useTranslation } from "react-i18next";
 
 export default function AgreementAlert() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const [dialogVisible, setDialogVisible] = useState(false);
   const [agreement, setAgreement] = useState(false);
@@ -52,7 +54,7 @@ export default function AgreementAlert() {
           <Dialog.Container visible={dialogVisible}>
             <Dialog.Title style={styles.title}>
               <Text style={styles.conditionText}>
-                By using the app, you agree to the Voice Timer{" "}
+                {t("agreement.byUsing")}{" "}
                 <Text
                   onPress={goToTermsScreen}
                   onPressIn={() => setIsPressed(true)}
@@ -62,16 +64,16 @@ export default function AgreementAlert() {
                     { color: pressed ? Colors.primaryTint40 : Colors.primary },
                   ]}
                 >
-                  User Agreement.
+                  {t("agreement.userAgreementLink")}
                 </Text>
               </Text>
             </Dialog.Title>
             <Dialog.Button
-              label='Cancel'
+              label={t("common.cancel")}
               onPress={hideDialog}
             />
             <Dialog.Button
-              label='I agree'
+              label={t("agreement.iAgree")}
               onPress={async () => {
                 await setItemInStorage("termsAgreement", true);
                 setDialogVisible(false);

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 
 import { Colors } from "../../constants/colors";
 import { APP_VERSION } from "../../constants/appInfo";
@@ -14,6 +15,7 @@ import { FONT } from "../../constants/typography";
 import { WEIGHT } from "../../constants/weight";
 
 export default function About() {
+  const { t } = useTranslation();
   const { commandsRef } = useRefsData();
 
   // commandsRef.current is populated at app init by getCommands(language),
@@ -37,155 +39,120 @@ export default function About() {
         marginTop: SPACE.xl,
       }}
     >
-      <Text style={styles.title}>About</Text>
+      <Text style={styles.title}>{t("about.title")}</Text>
       <Text style={styles.subtitle}>
         <Text style={{ fontWeight: "bold" }}>Voice Timer</Text> – v{APP_VERSION}
       </Text>
       <Text style={styles.paragraph}>
-        Voice Timer is a hands-free timer: the point isn&apos;t the timer,
-        it&apos;s that you never have to touch the screen. Start, pause, resume,
-        and stop timers by voice — and control media and place calls — all
-        without a network or an account.
+        {t("about.p1")}
       </Text>
       <Text style={styles.paragraph}>
-        Whether you&apos;re cooking, stretching, working out, meditating, or
-        just need a countdown you can talk to, this app keeps things easy and
-        responsive.
+        {t("about.p2")}
       </Text>
       <Text style={styles.paragraph}>
-        It collects no data and works fully offline. See the Commands screen for
-        everything you can say.
+        {t("about.p3")}
       </Text>
       <Text style={styles.paragraph}>
-        The app should work up to Android 16. No guarantees, though, as bugs can
-        appear. If you encounter a bug, please email commitnobug@outlook.com and
-        explain what happened, when it happened, and under what circumstances.
+        {t("about.p4")}
       </Text>
       <Text> </Text>
 
-      <Subtitle>Voice Timer Tips</Subtitle>
+      <Subtitle>{t("about.tipsTitle")}</Subtitle>
 
       <Paragraph>
-        For the best experience using voice commands, make sure you&apos;re in a
-        quiet environment. Background noise can affect recognition accuracy.
-        Also having vibration on may interfere with voice recognition and is not
-        recommended when using voice commands.
+        {t("about.tip1")}
       </Paragraph>
 
       <Paragraph>
-        If the alarm sound is loud, your voice might need to be louder too. Try
-        to speak clearly and close to the microphone, be it a phone&apos;s mic
-        or wired or Bluetooth headset&apos;s mic when giving commands.
+        {t("about.tip2")}
       </Paragraph>
 
       <Paragraph></Paragraph>
 
-      <Subtitle>Using Media in Foreground and Background</Subtitle>
+      <Subtitle>{t("about.mediaTitle")}</Subtitle>
       <Paragraph>
-        The app can listen for voice commands even when running in the
-        background or with the screen locked.
+        {t("about.media1")}
       </Paragraph>
 
       <Paragraph>
-        For more reliable background timers and voice commands on Android,
-        set Voice Timer&apos;s battery usage to &quot;Unrestricted&quot; or turn
-        off battery optimization for the app. This helps prevent Android from
-        stopping the app to save power. The setting name and location vary by
-        phone. Open your phone&apos;s Settings app, find Voice Timer under Apps,
-        and look for its Battery settings.
+        {t("about.media2")}
       </Paragraph>
 
       <Paragraph>
-        To use any voice command while media is playing, say &quot;{STOP_MEDIA}
-        &quot; first. This pauses playback and activates voice control. You can
-        then say &quot;{PLAY_MEDIA}&quot; to resume playback.
+        {t("about.media3", { stopMedia: STOP_MEDIA, playMedia: PLAY_MEDIA })}
       </Paragraph>
 
       <Paragraph>
-        Voice input works with your device&apos;s mic, wired earphones, or even
-        with Bluetooth headset, but the audio quality may suffer with a
-        Bluetooth headset.
+        {t("about.media4")}
       </Paragraph>
 
       <Paragraph></Paragraph>
 
-      <Subtitle>Instructions On Naming Timers</Subtitle>
+      <Subtitle>{t("about.namingTitle")}</Subtitle>
 
       <Section>
         <Paragraph>
-          In the Voice Timer app, it&apos;s important to give each timer a
-          unique and grammatically correct name to ensure accurate voice
-          recognition. Timer names must consist of 1 to 2 words and should use
-          only letters. Digits are not allowed, as the app is optimized for
-          recognizing words rather than numbers.
+          {t("about.naming1")}
         </Paragraph>
 
-        <Label>Valid examples:</Label>
+        <Label>{t("about.validExamples")}</Label>
         <View>
-          <BulletPoint>Morning Routine</BulletPoint>
-          <BulletPoint>Workout Timer</BulletPoint>
-          <BulletPoint>Break Time</BulletPoint>
+          <BulletPoint>{t("about.exMorningRoutine")}</BulletPoint>
+          <BulletPoint>{t("about.exWorkoutTimer")}</BulletPoint>
+          <BulletPoint>{t("about.exBreakTime")}</BulletPoint>
         </View>
 
-        <Label>What’s not allowed:</Label>
+        <Label>{t("about.notAllowed")}</Label>
         <View>
           <BulletPoint>
-            Digits: Names like &quot;Timer 1&quot;, &quot;Cooking 2&quot;, or
-            &quot;Work 3&quot; will not be accepted.
+            {t("about.digitsNotAllowed")}
           </BulletPoint>
           <BulletPoint>
-            Non-letter characters: Any characters other than letters will be
-            rejected.
+            {t("about.nonLettersNotAllowed")}
           </BulletPoint>
         </View>
         <Paragraph></Paragraph>
 
-        <Label>Similar vs. Distinct Names</Label>
+        <Label>{t("about.similarVsDistinct")}</Label>
 
         <Paragraph>
-          Although names can be similar, it’s a good idea to make each one
-          distinct enough to avoid confusion. Here’s a comparison:
+          {t("about.similarIntro")}
         </Paragraph>
-        <Label>Similar names:</Label>
+        <Label>{t("about.similarNames")}</Label>
         <View>
           <BulletPoint>
-            &quot;Workout&quot; and &quot;Work Out&quot;
+            {t("about.similarEx1")}
           </BulletPoint>
           <BulletPoint>
-            &quot;Study Timer&quot; and &quot;Study Time&quot;
+            {t("about.similarEx2")}
           </BulletPoint>
           <BulletPoint>
-            &quot;Cooking Timer&quot; and &quot;Cooking Time&quot;
+            {t("about.similarEx3")}
           </BulletPoint>
         </View>
         <Paragraph>
-          These names are close enough that they could lead to the wrong timer
-          being activated, especially if the voice recognition picks up only
-          part of the name.
+          {t("about.similarWarning")}
         </Paragraph>
 
-        <Label>Distinct names:</Label>
+        <Label>{t("about.distinctNames")}</Label>
         <View>
           <BulletPoint>
-            &quot;Morning Workout&quot; and &quot;Afternoon Break&quot;
+            {t("about.distinctEx1")}
           </BulletPoint>
           <BulletPoint>
-            &quot;Laundry Timer&quot; and &quot;Cooking Session&quot;
+            {t("about.distinctEx2")}
           </BulletPoint>
           <BulletPoint>
-            &quot;Reading Timer&quot; and &quot;Exercise Timer&quot;
+            {t("about.distinctEx3")}
           </BulletPoint>
         </View>
 
         <Paragraph>
-          These names are clearly different from each other, making it easier
-          for the app to recognize and activate the correct timer every time.
+          {t("about.distinctBenefit")}
         </Paragraph>
 
         <Paragraph>
-          By following these guidelines and choosing names that are both
-          grammatically correct and distinct, you help ensure a smooth
-          experience with the Voice Timer app.
+          {t("about.namingConclusion")}
         </Paragraph>
       </Section>
     </ScrollView>

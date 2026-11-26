@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { Colors } from "../../constants/colors";
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 
 import { styles } from "./LogsStyles";
 
@@ -140,6 +141,7 @@ function Chip({ label, active, onPress, color, leading }) {
 }
 
 export default function LogViewer({ onClose }) {
+  const { t } = useTranslation();
   const [source, setSource] = useState("native"); // "native" | "js"
   const [minLevel, setMinLevel] = useState("V");
   const [auto, setAuto] = useState(false);
@@ -158,9 +160,9 @@ export default function LogViewer({ onClose }) {
         ),
       );
     } catch (e) {
-      setNativeText(`Failed to read logcat: ${e.message}`);
+      setNativeText(`${t("logs.failedToReadLogcat")}: ${e.message}`);
     }
-  }, [minLevel]);
+  }, [minLevel, t]);
 
   useEffect(() => {
     Promise.resolve().then(refresh);
@@ -208,13 +210,13 @@ export default function LogViewer({ onClose }) {
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Text style={styles.title}>Logs</Text>
+        <Text style={styles.title}>{t("navigation.logs")}</Text>
         <View style={styles.headerRight}>
           <View style={styles.countBadge}>
-            <Text style={styles.countText}>{lines.length} lines</Text>
+            <Text style={styles.countText}>{t("logs.linesCount", { count: lines.length })}</Text>
           </View>
           <Pressable onPress={onClose} style={styles.closeBtn}>
-            <Text style={styles.closeText}>Close</Text>
+            <Text style={styles.closeText}>{t("common.close")}</Text>
           </Pressable>
         </View>
       </View>
@@ -222,19 +224,19 @@ export default function LogViewer({ onClose }) {
       <View style={styles.toolbar}>
         <View style={styles.segmented}>
           <Chip
-            label="Native"
+            label={t("logs.native")}
             active={source === "native"}
             onPress={() => setSource("native")}
           />
           <Chip
-            label="JS"
+            label={t("logs.js")}
             active={source === "js"}
             onPress={() => setSource("js")}
           />
         </View>
         <View style={styles.spacer} />
         <Chip
-          label={auto ? "Auto ●" : "Auto"}
+          label={auto ? t("logs.autoOn") : t("logs.auto")}
           active={auto}
           onPress={() => setAuto((a) => !a)}
         />
@@ -275,24 +277,24 @@ export default function LogViewer({ onClose }) {
           removeClippedSubviews={Platform.OS === "android"}
           contentContainerStyle={styles.logContent}
           ListEmptyComponent={
-            <Text style={styles.emptyText}>No logs matching the filter</Text>
+            <Text style={styles.emptyText}>{t("logs.noLogs")}</Text>
           }
         />
       </View>
 
       <View style={styles.footer}>
         <Pressable style={styles.btnPrimary} onPress={refresh}>
-          <Text style={styles.btnPrimaryText}>Refresh</Text>
+          <Text style={styles.btnPrimaryText}>{t("logs.refresh")}</Text>
         </Pressable>
         <Pressable
           style={styles.btnSecondary}
           onPress={() => Share.share({ message: lines.join("\n") })}
         >
-          <Text style={styles.btnSecondaryText}>Share</Text>
+          <Text style={styles.btnSecondaryText}>{t("logs.share")}</Text>
         </Pressable>
         {source === "js" ? (
           <Pressable style={styles.btnSecondary} onPress={clearJsLogs}>
-            <Text style={styles.btnSecondaryText}>Clear</Text>
+            <Text style={styles.btnSecondaryText}>{t("common.delete")}</Text>
           </Pressable>
         ) : null}
       </View>

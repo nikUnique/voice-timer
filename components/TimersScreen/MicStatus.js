@@ -20,8 +20,10 @@ import IconButton from "../../ui/IconButton";
 import { FONT } from "../../constants/typography";
 import { SPACE } from "../../constants/spacing";
 import { RADIUS } from "../../constants/radius";
+import { useTranslation } from "react-i18next";
 
 export default function MicStatus() {
+  const { t } = useTranslation();
   const [anotherAppUsesMic, setAnotherAppUsesMic] = useState(false);
   const { isListening } = useRecognizerData();
   const { voiceEnabled, setVoiceEnabled, microGranted, setMicroGranted } =
@@ -44,11 +46,11 @@ export default function MicStatus() {
       ? { backgroundColor: Colors.primaryTint70 }
       : { backgroundColor: Colors.primaryTint90 };
 
-  function openSettings() {
+  const openSettings = useCallback(() => {
     Linking.openSettings().catch(() => {
-      Alert.alert("Unable to open settings");
+      Alert.alert(t("settings.unableToOpenSettings"));
     });
-  }
+  }, [t]);
 
   const toggleListening = useCallback(
     async function toggleListening() {
@@ -79,12 +81,11 @@ export default function MicStatus() {
         if (permission === "never_ask_again") {
           permission = null;
           Alert.alert(
-            "Microphone Permission Required",
-            "To use voice commands, please enable microphone permission in the app settings. Navigate to Permissions -> Microphone and select one of the available options.\n\n" +
-              "Currently, the option that is selected forbids the microphone access. Please choose a different option to enable microphone access for the app.",
+            t("settings.voiceControl.microphonePermissionRequired"),
+            t("settings.voiceControl.microphonePermissionMessage"),
             [
-              { text: "Cancel", style: "cancel" },
-              { text: "Settings", onPress: openSettings },
+              { text: t("common.cancel"), style: "cancel" },
+              { text: t("settings.voiceControl.settings"), onPress: openSettings },
             ],
           );
         }
@@ -109,6 +110,8 @@ export default function MicStatus() {
       setVoiceEnabled,
       updateSettingsInStorage,
       voiceEnabled,
+      openSettings,
+      t,
     ],
   );
 
@@ -135,10 +138,10 @@ export default function MicStatus() {
           />
           <Text style={isListeningText}>
             {voiceEnabled && isListening
-              ? "Listening..."
+              ? t("voice.listening")
               : anotherAppUsesMic
-                ? "Another app is using the mic. Once that app stops using the mic, come back here and listening will resume automatically."
-                : "Not Listening"}
+                ? t("micStatus.anotherAppUsingMic")
+                : t("voice.notListening")}
           </Text>
         </View>
       </View>

@@ -24,8 +24,10 @@ import BluetoothHeadsetMic from "./BluetoothHeadsetMic";
 import VolumeLock from "./VolumeLock";
 import { SPACE } from "../../constants/spacing";
 import SkipCommands from "./SkipCommands";
+import { useTranslation } from "react-i18next";
 
 export default memo(function AppBehavior() {
+  const { t } = useTranslation();
   const {
     settingSection,
     setting,
@@ -113,10 +115,10 @@ export default memo(function AppBehavior() {
 
   return (
     <View style={settingSection}>
-      <Text style={heading}>App Behavior</Text>
+      <Text style={heading}>{t("settings.appBehavior.title")}</Text>
 
       <View style={[switchBox, setting]}>
-        <Text style={settingLabel}>Keep Screen On After Voice Command</Text>
+        <Text style={settingLabel}>{t("settings.appBehavior.keepScreenOnAfterVoiceCommand")}</Text>
 
         <Switch
           value={keepScreenOnCommand}
@@ -134,8 +136,7 @@ export default memo(function AppBehavior() {
       {keepScreenOnCommand && (
         <View style={setting}>
           <Text style={[settingLabel, { paddingBottom: SPACE.xxxl }]}>
-            Keep Screen On For: {minutes} minute
-            {minutes !== 1 ? "s" : ""}
+            {t("settings.appBehavior.keepScreenOnFor", { count: minutes })}
           </Text>
 
           <View style={styles.row}>
@@ -191,10 +192,10 @@ export default memo(function AppBehavior() {
 
       <View style={[switchBox, setting]}>
         <ExpandableSetting
-          label='Keep Screen Dim'
+          label={t("settings.appBehavior.keepScreenDim")}
           labelStyle={settingLabel}
           descriptionStyle={settingDescription}
-          description={`Locks brightness to minimum while the app is open. Useful when you prefer a dark screen without locking your device.`}
+          description={t("settings.appBehavior.keepScreenDimDescription")}
         />
 
         <Switch
@@ -211,10 +212,10 @@ export default memo(function AppBehavior() {
       </View>
       <View style={[switchBox, setting]}>
         <ExpandableSetting
-          label='Make and answer calls with voice'
+          label={t("settings.appBehavior.makeAndAnswerCalls")}
           labelStyle={settingLabel}
           descriptionStyle={settingDescription}
-          description={`Answer incoming calls by voice at any time. Making calls by voice requires Voice Feedback to be on, since it needs to confirm who you're calling before dialing.`}
+          description={t("settings.appBehavior.makeAndAnswerCallsDescription")}
         />
         <Switch
           value={permitAnswerCall}
@@ -244,12 +245,12 @@ export default memo(function AppBehavior() {
 
                 if (isPermanentlyDenied) {
                   Alert.alert(
-                    "Permission required",
-                    "Please enable microphone and phone permissions in app settings.",
+                    t("settings.permissionRequired"),
+                    t("settings.appBehavior.permissionRequiredMessage"),
                     [
-                      { text: "Cancel", style: "cancel" },
+                      { text: t("common.cancel"), style: "cancel" },
                       {
-                        text: "Open settings",
+                        text: t("settings.openSettings"),
                         onPress: () => Linking.openSettings(),
                       },
                     ],

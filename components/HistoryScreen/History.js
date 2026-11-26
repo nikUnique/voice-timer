@@ -17,6 +17,7 @@ import {
   useRefsData,
 } from "../../context/VoiceRecognizerContext";
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 import { removeItemFromStorage } from "../../utils/helpers";
 import { updateSharedObject } from "../../utils/sharedVariables";
 import HistoryItem from "./HistoryItem";
@@ -25,6 +26,7 @@ import { RADIUS } from "../../constants/radius";
 import { WEIGHT } from "../../constants/weight";
 
 export default function History({ navigation }) {
+  const { t } = useTranslation();
   const { timersHistory } = useRecognizerData();
   const { setTimersHistory } = useRefsData();
   const [confirmVisible, setConfirmVisible] = useState(false);
@@ -71,7 +73,7 @@ export default function History({ navigation }) {
               renderItem={renderItem}
               ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
               ListEmptyComponent={
-                <Text style={styles.empty}>No sessions yet</Text>
+                <Text style={styles.empty}>{t("history.empty")}</Text>
               }
               estimatedItemSize={60}
               contentContainerStyle={{ paddingBottom: 40 }}
@@ -84,7 +86,7 @@ export default function History({ navigation }) {
                 style={styles.clearButton}
                 onPress={() => setConfirmVisible(true)}
               >
-                <Text style={styles.clearText}>Clear all history</Text>
+                <Text style={styles.clearText}>{t("history.clearAll")}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -110,23 +112,22 @@ export default function History({ navigation }) {
                     color={Colors.dangerColor}
                   />
                 </View>
-                <Text style={styles.modalTitle}>Clear all history?</Text>
+                <Text style={styles.modalTitle}>{t("history.clearAllConfirmTitle")}</Text>
                 <Text style={styles.modalBody}>
-                  This will permanently remove all timer sessions. This action
-                  cannot be undone.
+                  {t("history.clearAllConfirmBody")}
                 </Text>
                 <View style={styles.modalButtons}>
                   <TouchableOpacity
                     style={[styles.modalBtn, styles.cancelBtn]}
                     onPress={() => setConfirmVisible(false)}
                   >
-                    <Text style={styles.cancelText}>Cancel</Text>
+                    <Text style={styles.cancelText}>{t("common.cancel")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.modalBtn, styles.confirmBtn]}
                     onPress={handleClearConfirmed}
                   >
-                    <Text style={styles.confirmText}>Clear all</Text>
+                    <Text style={styles.confirmText}>{t("history.clearAllConfirmAction")}</Text>
                   </TouchableOpacity>
                 </View>
               </Pressable>

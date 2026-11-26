@@ -6,8 +6,10 @@ import { useSettingsData } from "../../context/VoiceRecognizerContext";
 import useSettingsFunctions from "../../hooks/SettingsScreen/useSettingsFunctions";
 import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
 import { ExpandableSetting } from "../../ui/ExpandableSetting";
+import { useTranslation } from "react-i18next";
 
 export default memo(function SkipCommands({ last = false }) {
+  const { t } = useTranslation();
   const { setting, settingLabel, switchBox, settingDescription } =
     useSettingsStyles();
   const { isSkipCommandsEnabledRef } = useSettingsData();
@@ -20,10 +22,10 @@ export default memo(function SkipCommands({ last = false }) {
   return (
     <View style={[switchBox, setting, last && { borderBottomWidth: 0, marginBottom: 0 }]}>
       <ExpandableSetting
-        label='Enable skip commands'
+        label={t("settings.skipCommands.enable")}
         labelStyle={settingLabel}
         descriptionStyle={settingDescription}
-        description={`When disabled, "skip next" and "skip back" voice commands will be ignored.`}
+        description={t("settings.skipCommands.description")}
       />
 
       <Switch

@@ -1,4 +1,5 @@
 import { useFocusEffect } from "@react-navigation/native";
+import { useTranslation } from "react-i18next";
 import { useCallback, useMemo, useState } from "react";
 import { NativeModules } from "react-native";
 
@@ -6,7 +7,7 @@ import {
   useRefsData,
   useSettingsData,
 } from "../../context/VoiceRecognizerContext";
-import { capitalize, normalize } from "../../utils/helpers";
+import { capitalize } from "../../utils/helpers";
 import { emitter } from "../../utils/EventEmitter";
 import {
   CALL_TIMEOUT,
@@ -42,11 +43,9 @@ const WORKS_WHILE_MEDIA_PLAYING = new Set(["MEDIA", "NEXT", "PREV"]);
 // Only "PLAY" carries a tailored message: it does nothing while media is
 // already playing.
 
-const ASLEEP_NOTE = "the timer app is asleep";
-const MEDIA_PLAYING_NOTE = "media is playing — pause all media first";
-const ALREADY_PLAYING_NOTE = "media is already playing";
 
 export function useCommandsList() {
+  const { t } = useTranslation();
   const {
     isSkipCommandsEnabledRef,
     permitAnswerCallsRef,
@@ -67,13 +66,13 @@ export function useCommandsList() {
   // so an enabled command never claims to be switched off.
   const skipNote = isSkipEnabled
     ? undefined
-    : "skip commands are switched off in Settings";
+    : t("commands.skipDisabledNote");
   const voiceNote = isVoiceFeedbackEnabled
     ? undefined
-    : "voice feedback is off, so the answer cannot be spoken";
+    : t("commands.voiceDisabledNote");
   const callNote = permitAnswerCalls
     ? voiceNote
-    : "making and answering calls by voice are switched off in Settings";
+    : t("commands.callsDisabledNote");
 
   // Media and sleep state live in refs because the command handlers read them
   // synchronously. They are copied into state here so the list can render, and
@@ -165,16 +164,16 @@ export function useCommandsList() {
       // banners and the runtime gate); sleep is last because it is the most
       // permeable state - the most commands still work while asleep.
       if (mediaPlaying && badge === "PLAY") {
-        notes.stateNote = ALREADY_PLAYING_NOTE;
+        notes.stateNote = t("commands.alreadyPlayingNote");
       } else if (mediaPlaying && !WORKS_WHILE_MEDIA_PLAYING.has(badge)) {
-        notes.stateNote = MEDIA_PLAYING_NOTE;
+        notes.stateNote = t("commands.mediaPlayingNote");
       } else if (asleep && !WORKS_WHILE_ASLEEP.has(badge)) {
-        notes.stateNote = ASLEEP_NOTE;
+        notes.stateNote = t("commands.asleepNote");
       }
 
       return notes;
     },
-    [asleep, mediaPlaying],
+    [asleep, mediaPlaying, t],
   );
 
   const {
@@ -206,49 +205,49 @@ export function useCommandsList() {
         {
           command: `${capitalize(START)} [timer name]`,
           example: `${capitalize(START)} Focus timer`,
-          description: "Starts the named timer with its default duration.",
+          description: t("commands.descriptions.start"),
           icon: "play-outline",
           badge: "START",
         },
         {
           command: `${capitalize(PAUSE)} [timer name]`,
           example: `${capitalize(PAUSE)} Focus timer`,
-          description: "Pauses the timer if it is running.",
+          description: t("commands.descriptions.pause"),
           icon: "pause-outline",
           badge: "PAUSE",
         },
         {
           command: `${capitalize(RESUME)} [timer name]`,
           example: `${capitalize(RESUME)} Focus timer`,
-          description: "Resumes the timer if it is paused.",
+          description: t("commands.descriptions.resume"),
           icon: "play-skip-forward-outline",
           badge: "RESUME",
         },
         {
           command: `${capitalize(STOP)} [timer name]`,
           example: `${capitalize(STOP)} Focus timer`,
-          description: "Stops the timer if it is paused or run out of time.",
+          description: t("commands.descriptions.stop"),
           icon: "refresh-outline",
           badge: "STOP",
         },
         {
           command: `${capitalize(REPEAT)}`,
           example: `${capitalize(REPEAT)}`,
-          description: `Restarts the timer named in your last individual timer command — any command that used a specific timer counts. E.g. if you last said '${normalize(START)} twenty minutes' or '${normalize(STOP)} twenty minutes', where 'twenty minutes' is one of your timers, saying '${normalize(REPEAT)}' restarts the 'twenty-minutes' timer. Takes effect only if you  used at least one timer specific command.`,
+          description: t("commands.descriptions.repeat"),
           icon: "repeat-outline",
           badge: "REPEAT",
         },
         {
           command: `${capitalize(STOP_FINISHED)}`,
           example: `${capitalize(STOP_FINISHED)}`,
-          description: "Stops all timers that have run out of time.",
+          description: t("commands.descriptions.stopFinished"),
           icon: "checkmark-done-outline",
           badge: "BULK",
         },
         {
           command: `${capitalize(TIME)}`,
           example: `${capitalize(TIME)}`,
-          description: "Speaks the current time aloud.",
+          description: t("commands.descriptions.time"),
           icon: "time-outline",
           badge: "TIME",
           settingNote: voiceNote,
@@ -256,8 +255,7 @@ export function useCommandsList() {
         {
           command: "Set [alarm name] [at/for time | in duration]",
           example: "Set Alarm for seven thirty pm",
-          description:
-            "Sets one of three special alarm timers. Examples: 'set alarm at seven pm', 'set alarm for seven thirty pm', 'set alarm at 19 30', 'set alarm for noon', 'set alarm in twenty minutes', and 'set alarm in one hour and thirty minutes'. Clock times accept 'at' or 'for', an hour with optional minutes, and optional AM/PM; noon and midnight are supported. Countdowns accept hours and/or minutes. Say 'set alarm' for the next available slot, or include a named alarm to change that alarm while it is off.",
+          description: t("commands.descriptions.alarm"),
           icon: "alarm-outline",
           badge: "ALARM",
           settingNote: voiceNote,
@@ -265,23 +263,21 @@ export function useCommandsList() {
         {
           command: `${capitalize(PLAY_MEDIA)}`,
           example: `${capitalize(PLAY_MEDIA)}`,
-          description:
-            "Resumes external media playback, so it only works while media is paused.",
+          description: t("commands.descriptions.playMedia"),
           icon: "play-circle-outline",
           badge: "PLAY",
         },
         {
           command: `${capitalize(STOP_MEDIA)}`,
           example: `${capitalize(STOP_MEDIA)}`,
-          description: `Pauses external media, so it only works while media is playing. This command and skip commands if enabled in Settings are the only ones that keep working once media is playing, so pause the media before using anything else.`,
+          description: t("commands.descriptions.stopMedia"),
           icon: "stop-circle-outline",
           badge: "MEDIA",
         },
         {
           command: `${capitalize(STATUS_REPORT)}`,
           example: `${capitalize(STATUS_REPORT)}`,
-          description:
-            "Reads out how many timers are running, paused, or ringing, and their names. If none are active, it says so.",
+          description: t("commands.descriptions.statusReport"),
           icon: "list-outline",
           badge: "STATUS",
           settingNote: voiceNote,
@@ -289,8 +285,7 @@ export function useCommandsList() {
         {
           command: `${capitalize(STATUS)} [timer name]`,
           example: `${capitalize(STATUS)} Focus timer`,
-          description:
-            "Reads the current state of a single timer — whether it is running, paused, ringing, or not active, and how much time is left.",
+          description: t("commands.descriptions.statusSingle"),
           icon: "timer-outline",
           badge: "STATUS",
           settingNote: voiceNote,
@@ -298,36 +293,35 @@ export function useCommandsList() {
         {
           command: `${capitalize(TIMER_WAKE_UP)}`,
           example: `${capitalize(TIMER_WAKE_UP)}`,
-          description: `Wakes the timer app from sleep, so it responds again to the spoken commands that sleep disables.`,
+          description: t("commands.descriptions.wake"),
           icon: "mic-outline",
           badge: "WAKE",
         },
         {
           command: `${capitalize(TIMER_GO_SLEEP)}`,
           example: `${capitalize(TIMER_GO_SLEEP)}`,
-          description: `Puts the timer app to sleep. Most spoken commands are ignored until you say "${capitalize(TIMER_WAKE_UP)}". These still work while asleep: "${capitalize(TIMER_WAKE_UP)}", "${capitalize(STOP_MEDIA)}", "${capitalize(PLAY_MEDIA)}", skip commands if enabled in Settings and media is playing, "${capitalize(STOP_FINISHED)}", and "${capitalize(STOP)} [timer name] only if the timer is ringing, not just paused".`,
+          description: t("commands.descriptions.sleep"),
           icon: "mic-off-outline",
           badge: "SLEEP",
         },
         {
           command: `${capitalize(VOLUME_UP)}`,
           example: `${capitalize(VOLUME_UP)}`,
-          description: "Raises media volume by 10%, up to the maximum.",
+          description: t("commands.descriptions.volumeUp"),
           icon: "volume-high-outline",
           badge: "VOL+",
         },
         {
           command: `${capitalize(VOLUME_DOWN)}`,
           example: `${capitalize(VOLUME_DOWN)}`,
-          description: "Lowers media volume by 10%, down to zero.",
+          description: t("commands.descriptions.volumeDown"),
           icon: "volume-low-outline",
           badge: "VOL-",
         },
         {
           command: `${capitalize(SKIP_NEXT)}`,
           example: `${capitalize(SKIP_NEXT)}`,
-          description:
-            "Only works while media is playing. Sends the next-track command to the active media app, which decides the exact action. Off by default and can trigger by accident if misheard — enable it in Settings and use at your own risk.",
+          description: t("commands.descriptions.skipNext"),
           icon: "play-skip-forward-outline",
           badge: "NEXT",
           settingNote: skipNote,
@@ -335,8 +329,7 @@ export function useCommandsList() {
         {
           command: `${capitalize(SKIP_BACK)}`,
           example: `${capitalize(SKIP_BACK)}`,
-          description:
-            "Only works while media is playing. Sends the previous-track command to the active media app, which decides the exact action. Off by default and can trigger by accident if misheard — enable it in Settings and use at your own risk.",
+          description: t("commands.descriptions.skipBack"),
           icon: "play-skip-back-outline",
           badge: "PREV",
           settingNote: skipNote,
@@ -344,7 +337,7 @@ export function useCommandsList() {
         {
           command: `${capitalize(CALL)} [contact name]`,
           example: `${capitalize(CALL)} John`,
-          description: `Asks you to confirm by voice, then calls the contact. No confirmation within ${CALL_TIMEOUT / 1000} seconds cancels it.`,
+          description: t("commands.descriptions.call", { seconds: CALL_TIMEOUT / 1000 }),
           icon: "call-outline",
           badge: "CALL",
           settingNote: callNote,
@@ -352,7 +345,7 @@ export function useCommandsList() {
         {
           command: `${capitalize(SHORT_CALL)} [contact name]`,
           example: `${capitalize(SHORT_CALL)} John`,
-          description: `Uses the same voice confirmation as "Call [contact name]", then places the call and ends it automatically after ${PHONE_TIMEOUT / 1000} seconds, whether it was picked up or not.`,
+          description: t("commands.descriptions.shortCall", { seconds: PHONE_TIMEOUT / 1000 }),
           icon: "notifications-outline",
           badge: "SHORT",
           settingNote: callNote,
@@ -360,7 +353,7 @@ export function useCommandsList() {
         {
           command: `${capitalize(MINUTE_CALL)} [contact name]`,
           example: `${capitalize(MINUTE_CALL)} John`,
-          description: `Uses the same voice confirmation as "Call [contact name]", then places the call and ends it automatically after ${MINUTE_CALL_TIMEOUT / 1000} seconds, whether it was picked up or not.`,
+          description: t("commands.descriptions.minuteCall", { seconds: MINUTE_CALL_TIMEOUT / 1000 }),
           icon: "time-outline",
           badge: "MIN",
           settingNote: callNote,
@@ -394,6 +387,7 @@ export function useCommandsList() {
       MINUTE_CALL,
       voiceNote,
       statusNotes,
+      t,
     ],
   );
 }

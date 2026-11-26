@@ -10,19 +10,21 @@ import { FONT } from "../../constants/typography";
 import { useSettingsData } from "../../context/VoiceRecognizerContext";
 import useSettingsFunctions from "../../hooks/SettingsScreen/useSettingsFunctions";
 import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
+import { useTranslation } from "react-i18next";
+
+const AUTO_STOP_OPTIONS = [15, 30, 60, 180, 300, 600, 0];
+
+function autoStopLabel(t, seconds) {
+  if (seconds === 0) return t("settings.timerBehavior.never");
+  if (seconds < 60) return t("settings.timerBehavior.seconds", { count: seconds });
+  const minutes = seconds / 60;
+  return t("settings.timerBehavior.minutes", { count: minutes });
+}
 
 export default memo(function TimerBehavior() {
+  const { t } = useTranslation();
   const [showAutoStopOptions, setShowAutoStopOptions] = useState(false);
 
-  const autoStopOptions = [
-    "15 seconds",
-    "30 seconds",
-    "1 minute",
-    "3 minutes",
-    "5 minutes",
-    "10 minutes",
-    "Never",
-  ];
   const {
     autoStopAlarmTimeout,
     setAutoStopAlarmTimeout,
@@ -58,7 +60,7 @@ export default memo(function TimerBehavior() {
   };
   return (
     <View style={settingSection}>
-      <Text style={heading}>Timer Behavior</Text>
+      <Text style={heading}>{t("settings.timerBehavior.title")}</Text>
       <View style={setting}>
         <Pressable
           onPress={() => {
@@ -72,38 +74,22 @@ export default memo(function TimerBehavior() {
               showAutoStopOptions && styles.unfoldedBtn,
             ]}
           >
-            Auto-stop alarm after:{" "}
+            {t("settings.timerBehavior.autoStopAlarmAfter")}{" "}
             {autoStopAlarmTimeout
               ? autoStopTimeoutLabel(autoStopAlarmTimeout)
-              : "Never"}
+              : t("settings.timerBehavior.never")}
           </Text>
         </Pressable>
 
         <View>
           {showAutoStopOptions &&
-            autoStopOptions.map((option, i, arr) => (
+            AUTO_STOP_OPTIONS.map((option, i, arr) => (
               <Pressable
                 key={option}
                 onPress={() => {
-                  if (option.toLocaleLowerCase() === "Never") {
-                    setAutoStopAlarmTimeout(0);
-                    setShowAutoStopOptions(false);
-                    updateSettingsInStorage("autoStopAlarmTimeout", 0);
-                    return;
-                  }
-                  const moreThanMinute = option
-                    .split(" ")
-                    .at(1)
-                    ?.startsWith("m");
-                  let finalTimeout = Number(option.split(" ").at(0));
-                  if (moreThanMinute) {
-                    // Conversion to minutes
-                    finalTimeout = finalTimeout * 60;
-                  }
-
-                  setAutoStopAlarmTimeout(finalTimeout);
+                  setAutoStopAlarmTimeout(option);
                   setShowAutoStopOptions(false);
-                  updateSettingsInStorage("autoStopAlarmTimeout", finalTimeout);
+                  updateSettingsInStorage("autoStopAlarmTimeout", option);
                 }}
               >
                 <View
@@ -112,7 +98,7 @@ export default memo(function TimerBehavior() {
                     i === arr.length - 1 && styles.lastOption,
                   ]}
                 >
-                  <Text style={optionText}>{option}</Text>
+                  <Text style={optionText}>{autoStopLabel(t, option)}</Text>
                 </View>
               </Pressable>
             ))}
@@ -120,7 +106,7 @@ export default memo(function TimerBehavior() {
       </View>
 
       <View style={[switchBox, setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
-        <Text style={settingLabel}>Timer Vibrate</Text>
+        <Text style={settingLabel}>{t("settings.timerBehavior.timerVibrate")}</Text>
 
         <Switch
           value={isVibrating}

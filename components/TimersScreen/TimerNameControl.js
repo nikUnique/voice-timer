@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 
 import { Colors } from "../../constants/colors";
 import {
@@ -47,6 +48,7 @@ async function migrateTimerStorage(oldName, newName) {
 }
 
 export default function TimerNameControl() {
+  const { t } = useTranslation();
   const { name } = getSharedObject().changeTimerNameParams;
 
   const [timerName, setTimerName] = useState(name);
@@ -157,27 +159,24 @@ export default function TimerNameControl() {
               <View style={styles.textBox}>
                 {!isCorrect && (
                   <Text style={styles.errorText}>
-                    {language === "ru"
-                      ? "Используйте 1-2 слова только из русских букв, минимум 3 символа"
-                      : "Use 1-2 words of English letters only, at least 3 characters"}
+                    {t("timerName.invalid")}
                   </Text>
                 )}
               </View>
               {includesName && (
                 <Text style={styles.errorText}>
-                  Timer with this name already exists
+                  {t("timerName.duplicate")}
                 </Text>
               )}
               <Text style={styles.warningText}>
-                This phrase may not be recognized. If a command with this timer
-                name does not work, rename it and try again.
+                {t("timerName.warning")}
               </Text>
 
               <TextInput
                 value={timerName}
                 onChangeText={setTimerName}
                 ref={inputRef}
-                placeholder={`Enter timer name`}
+                placeholder={t("timerName.placeholder")}
                 placeholderTextColor={Colors.primaryTint90}
                 cursorColor={Colors.primaryTint90}
                 maxLength={20}
@@ -191,12 +190,12 @@ export default function TimerNameControl() {
             <View style={styles.modalButtonsContainer}>
               <Pressable onPress={cancelUpdate}>
                 <View style={styles.modalButton}>
-                  <Text style={styles.buttonText}>Cancel</Text>
+                  <Text style={styles.buttonText}>{t("common.cancel")}</Text>
                 </View>
               </Pressable>
               <Pressable onPress={changeTimerName}>
                 <View style={styles.modalButton}>
-                  <Text style={styles.buttonText}>Confirm</Text>
+                  <Text style={styles.buttonText}>{t("common.confirm")}</Text>
                 </View>
               </Pressable>
             </View>

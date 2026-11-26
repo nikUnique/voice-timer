@@ -4,9 +4,11 @@ import { View } from "react-native";
 
 import { Colors } from "../../constants/colors";
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 import { styles } from "./CommandsStyles";
 
 function CommandCard({ item }) {
+  const { t } = useTranslation();
   // One reason per card. A command can be unusable for several reasons at once,
   // and listing them separately just says "this will not work" repeatedly, so
   // the one the user can actually act on wins: a setting they can change, then
@@ -44,7 +46,7 @@ function CommandCard({ item }) {
         <Text style={styles.descriptionText}>{item.description}</Text>
         {reason && (
           <Text style={[styles.noteText, isOff && styles.offNoteText]}>
-            <Text style={styles.noteLabel}>Unavailable: </Text>
+            <Text style={styles.noteLabel}>{t("commands.unavailable")}: </Text>
             {reason}
           </Text>
         )}

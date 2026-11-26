@@ -11,6 +11,7 @@ import { WEIGHT } from "../../constants/weight";
 import { Text } from "../../ui/AppText";
 import { COMMANDS_RUNTIME_POLL_MS } from "../../utils/config";
 import { useRefsData } from "../../context/VoiceRecognizerContext";
+import { useTranslation } from "react-i18next";
 
 // Slim banner for the media-playing state. While media plays it outranks
 // sleep: almost every spoken command is refused until the media is paused, so
@@ -19,6 +20,7 @@ import { useRefsData } from "../../context/VoiceRecognizerContext";
 // dismiss: it clears when playback stops. Kept at the original 70% width so it
 // clears the corner pagination counter instead of sitting underneath it.
 function MediaNotice({ onMediaPlayingChange }) {
+  const { t } = useTranslation();
   const [mediaPlaying, setMediaPlaying] = useState(false);
 
   const { currentSpeechRef } = useRefsData();
@@ -72,8 +74,8 @@ function MediaNotice({ onMediaPlayingChange }) {
           color={Colors.pausedColor}
         />
         <View style={styles.textColumn}>
-          <Text style={styles.title}>Media is playing</Text>
-          <Text style={styles.subtitle}>Most voice commands are paused</Text>
+          <Text style={styles.title}>{t("notices.mediaPlaying")}</Text>
+          <Text style={styles.subtitle}>{t("notices.mostCommandsPaused")}</Text>
         </View>
       </View>
     </View>

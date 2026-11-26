@@ -3,6 +3,7 @@ import { Alert, Linking } from "react-native";
 
 import { setItemInStorage } from "../../utils/helpers";
 import { useSettingsData } from "../../context/VoiceRecognizerContext";
+import i18n from "../../src/i18n";
 
 export default function useSettingsFunctions() {
   const {
@@ -79,19 +80,20 @@ export default function useSettingsFunctions() {
 
   const autoStopTimeoutLabel = useCallback(function (secs) {
     if (secs < 60) {
-      return `${secs} seconds`;
+      return i18n.t("settings.timerBehavior.seconds_other", { count: secs, lng: language });
     }
 
     if (secs >= 60) {
-      return `${secs / 60} minutes`;
+      const minutes = secs / 60;
+      return i18n.t("settings.timerBehavior.minutes_other", { count: minutes, lng: language });
     }
-  }, []);
+  }, [language]);
 
   const openSettings = useCallback(function () {
     Linking.openSettings().catch(() => {
-      Alert.alert("Unable to open settings");
+      Alert.alert(i18n.t("settings.unableToOpenSettings", { lng: language }));
     });
-  }, []);
+  }, [language]);
 
   return { updateSettingsInStorage, autoStopTimeoutLabel, openSettings };
 }

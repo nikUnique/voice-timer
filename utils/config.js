@@ -1,3 +1,5 @@
+import i18n from "../src/i18n";
+
 export const MAX_HISTORY = 300;
 export const MAX_RUNNING_TIMERS = 5;
 export const MAX_ALARM_TIMERS = 3;
@@ -33,8 +35,8 @@ export const VOICE_FEEDBACK_SPEEDS = [
 
 export const options = {
   taskName: "Timer",
-  taskTitle: "App is keeping your timer active",
-  taskDesc: "Keeps your timer active. You can hide this notification.",
+  taskTitle: i18n.t("notifications.backgroundServiceTitle"),
+  taskDesc: i18n.t("notifications.backgroundServiceDescription"),
   taskIcon: {
     name: "ic_launcher_notification",
     type: "drawable",

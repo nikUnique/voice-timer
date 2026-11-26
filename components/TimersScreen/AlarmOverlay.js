@@ -9,6 +9,7 @@ import {
 } from "react-native";
 
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 
 import { Colors } from "../../constants/colors";
 import {
@@ -26,6 +27,7 @@ import { RADIUS } from "../../constants/radius";
 const { width, height } = Dimensions.get("window");
 
 const AlarmOverlay = ({ navigation }) => {
+  const { t } = useTranslation();
   const [currentActivity, setCurrentActivity] = useState("");
 
   const { alertingTimerNames } = useRecognizerData();
@@ -111,7 +113,7 @@ const AlarmOverlay = ({ navigation }) => {
                 onDismiss();
               }}
             >
-              <Text style={styles.buttonText}>Dismiss</Text>
+              <Text style={styles.buttonText}>{t("common.dismiss")}</Text>
             </Pressable>
           )}
         </View>
