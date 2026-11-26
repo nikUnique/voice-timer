@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { AppState, NativeModules } from "react-native";
 
 import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
+import i18n from "../../../src/i18n";
 import { formatDurationSpeech } from "../../../utils/helpers";
 import {
   getSharedObject,
@@ -55,13 +56,11 @@ export function useUpdateNotification({
           await NativeModules.NativeUtilsModule.isPhoneLocked();
 
         if (isTimeUp) {
-          let newBody = language === "ru" ? `Таймер ${name}: время вышло.` : `${name} is complete.`;
+          let newBody = i18n.t("notifications.completeWithName", { lng: language, name });
 
           if (getSharedObject().alertingTimerNames.length > 1) {
             const alertingCount = getSharedObject().alertingTimerNames.length;
-            newBody = language === "ru"
-              ? `${alertingCount} ${alertingCount % 10 === 1 && alertingCount % 100 !== 11 ? "таймер" : "таймеров"} завершил работу`
-              : `${alertingCount} timers expired`;
+            newBody = i18n.t("notifications.multipleComplete", { lng: language, count: alertingCount });
           }
 
           if (isPhoneLocked) {

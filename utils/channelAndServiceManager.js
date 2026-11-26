@@ -1,11 +1,28 @@
 import notifee, { AndroidImportance } from "@notifee/react-native";
+import i18n from "../src/i18n";
 
-export function registerChannelsAndService() {
+export function registerChannelsAndService(language) {
+  const t = (key, fallback) => i18n.t(key, { lng: language, defaultValue: fallback });
+
+  const channelNames = {
+    full: t("notifications.channelAlarm", "Channel with custom sound"),
+    nonPopup: t("notifications.channelNoPopup", "Channel without pop-up notification"),
+    silent: t("notifications.channelSilent", "Channel with silent mode"),
+  };
+
+  async function recreate(id, config) {
+    try {
+      await notifee.deleteChannel(id);
+    } catch (_e) {
+      // Channel may not exist yet.
+    }
+    await notifee.createChannel({ id, ...config });
+  }
+
   // Ensure the channel exists
   async function prepareChannel() {
-    await notifee.createChannel({
-      id: "full-screen-channel",
-      name: "Channel with custom sound",
+    await recreate("full-screen-channel", {
+      name: channelNames.full,
       vibration: false,
       bypassDnd: true,
       importance: AndroidImportance.HIGH,
@@ -15,9 +32,8 @@ export function registerChannelsAndService() {
   prepareChannel();
 
   async function prepareSecondChannel() {
-    await notifee.createChannel({
-      id: "non-pop-up-notification-channel",
-      name: "Channel without pop-up notification",
+    await recreate("non-pop-up-notification-channel", {
+      name: channelNames.nonPopup,
       vibration: false,
       bypassDnd: true,
       importance: AndroidImportance.HIGH,
@@ -28,9 +44,8 @@ export function registerChannelsAndService() {
 
   // Ensure the channel exists
   async function loadChannel() {
-    await notifee.createChannel({
-      id: "channel-with-silent-mode",
-      name: "Channel with silent mode",
+    await recreate("channel-with-silent-mode", {
+      name: channelNames.silent,
       importance: AndroidImportance.LOW,
       vibration: false,
     });
