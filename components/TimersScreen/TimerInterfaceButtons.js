@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 import { Colors } from "../../constants/colors";
 import { useRefsData } from "../../context/VoiceRecognizerContext";
 import IconButton from "../../ui/IconButton";
@@ -22,6 +23,7 @@ import { MAX_RUNNING_ALARMS, MAX_RUNNING_TIMERS } from "../../utils/config";
 
 export default function TimerInterfaceButtons({ onDelete }) {
   const navigation = useNavigation();
+  const { t } = useTranslation();
 
   const [, setStateChanged] = useState(false);
   const [maximumTimersTipCreation, setMaximumTimersTipCreation] =
@@ -177,8 +179,7 @@ export default function TimerInterfaceButtons({ onDelete }) {
       {maximumTimersTipCreation && (
         <View style={styles.tipTextContainer}>
           <Text style={styles.tipText}>
-            You already have 5 regular timers active (running or paused). Stop
-            one before creating another timer.
+            {t("tips.createTimerLimit")}
           </Text>
         </View>
       )}
@@ -186,8 +187,8 @@ export default function TimerInterfaceButtons({ onDelete }) {
         <View style={styles.tipTextContainer}>
           <Text style={styles.tipText}>
             {selectedIsAlarm
-              ? "You already have 3 alarms active (running or paused). Stop one before starting another alarm."
-              : "You already have 5 regular timers active (running or paused). Stop one before starting another timer."}
+              ? t("tips.startAlarmLimit")
+              : t("tips.startTimerLimit")}
           </Text>
         </View>
       )}

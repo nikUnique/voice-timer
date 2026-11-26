@@ -13,8 +13,10 @@ import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
 import { RADIUS } from "../../constants/radius";
 import { SPACE } from "../../constants/spacing";
 import { ExpandableSetting } from "../../ui/ExpandableSetting";
+import { useTranslation } from "react-i18next";
 
 export default memo(function Sound() {
+  const { t } = useTranslation();
   const {
     settingSection,
     setting,
@@ -54,14 +56,14 @@ export default memo(function Sound() {
 
   return (
     <View style={settingSection}>
-      <Text style={heading}>Sound</Text>
+      <Text style={heading}>{t("settings.sound.title")}</Text>
 
       <View style={[setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
         <ExpandableSetting
-          label={`Alarm Volume: ${Math.round(volume * 100)}%`}
+          label={t("settings.sound.alarmVolume", { percent: Math.round(volume * 100) })}
           labelStyle={settingLabel}
           descriptionStyle={settingDescription}
-          description={`This percentage is of your phone's alarm volume, not of the system maximum. If your phone's alarm volume is at 50%, then 100% here means those full 50%. The alarm will never be louder than your phone's alarm volume setting.`}
+          description={t("settings.sound.alarmVolumeDescription")}
           style={{ marginBottom: SPACE.lg }}
         />
 

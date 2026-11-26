@@ -8,6 +8,7 @@ import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 
 import { Colors } from "../../constants/colors";
 import {
@@ -25,6 +26,7 @@ import { getRunningTimerCounts } from "../../utils/helpers";
 import { MAX_RUNNING_TIMERS } from "../../utils/config";
 
 function CreateTimer() {
+  const { t } = useTranslation();
   const { timers, setTimers } = useRecognizerData();
   const { freshlyCreatedTimerRef, lastTimerStartedRef, workingTimersRef } =
     useRefsData();
@@ -237,11 +239,11 @@ function CreateTimer() {
           <View style={styles.inputValueContainer}>
             <Text style={inputValueSt}>
               {String(improvedInputValue.slice(0, 2)).padStart(2, "0")}
-              <Text style={styles.unit}>h</Text>{" "}
+              <Text style={styles.unit}>{t("createTimer.units.hours")}</Text>{" "}
               {String(improvedInputValue.slice(2, 4)).padStart(2, "0")}
-              <Text style={styles.unit}>m</Text>{" "}
+              <Text style={styles.unit}>{t("createTimer.units.minutes")}</Text>{" "}
               {String(improvedInputValue.slice(4, 6)).padStart(2, "0")}
-              <Text style={styles.unit}>s</Text>{" "}
+              <Text style={styles.unit}>{t("createTimer.units.seconds")}</Text>{" "}
             </Text>
           </View>
 

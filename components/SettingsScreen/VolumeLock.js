@@ -9,8 +9,10 @@ import {
 import useSettingsFunctions from "../../hooks/SettingsScreen/useSettingsFunctions";
 import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
 import { ExpandableSetting } from "../../ui/ExpandableSetting";
+import { useTranslation } from "react-i18next";
 
 export default memo(function VolumeLock() {
+  const { t } = useTranslation();
   const { setting, settingLabel, switchBox, settingDescription } =
     useSettingsStyles();
   const { isVolumeLocked, setIsVolumeLocked } = useSettingsData();
@@ -31,10 +33,10 @@ export default memo(function VolumeLock() {
   return (
     <View style={[switchBox, setting]}>
       <ExpandableSetting
-        label="Lock media volume"
+        label={t("settings.volumeLock.label")}
         labelStyle={settingLabel}
         descriptionStyle={settingDescription}
-        description={`Blocks physical media-volume changes (e.g. from a misfiring headset or accidental button presses). Phone volume buttons won't change media volume while this is on. You can still change media volume using the "${VOLUME_UP}" and "${VOLUME_DOWN}" commands.`}
+        description={t("settings.volumeLock.description", { volumeUp: VOLUME_UP, volumeDown: VOLUME_DOWN })}
       />
 
       <Switch

@@ -1,6 +1,7 @@
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 
 import { Colors } from "../../constants/colors";
 import { FONT } from "../../constants/typography";
@@ -47,6 +48,7 @@ function AttributionRow({ item, index }) {
 }
 
 export default function Attribution() {
+  const { t } = useTranslation();
   const title = {
     color: Colors.primaryTint90,
     fontSize: FONT.heading,
@@ -59,7 +61,7 @@ export default function Attribution() {
       style={styles.screen}
       contentContainerStyle={styles.content}
     >
-      <Text style={title}>Built with</Text>
+      <Text style={title}>{t("attribution.builtWith")}</Text>
       <View style={styles.list}>
         {ATTRIBUTIONS.map((item, index) => (
           <AttributionRow

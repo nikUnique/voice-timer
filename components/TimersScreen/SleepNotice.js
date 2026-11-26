@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { Colors } from "../../constants/colors";
 import { RADIUS } from "../../constants/radius";
@@ -15,6 +16,7 @@ import { Text } from "../../ui/AppText";
 // dismiss: it clears when the timer wakes. Kept at the original 70% width so it
 // clears the corner pagination counter instead of sitting underneath it.
 function SleepNotice({ isTimerSleeping, hidden }) {
+  const { t } = useTranslation();
   if (hidden || !isTimerSleeping) {
     return null;
   }
@@ -28,8 +30,8 @@ function SleepNotice({ isTimerSleeping, hidden }) {
           color={Colors.pausedColor}
         />
         <View style={styles.textColumn}>
-          <Text style={styles.title}>Timer app is sleeping</Text>
-          <Text style={styles.subtitle}>Most voice commands are paused</Text>
+          <Text style={styles.title}>{t("notices.timerAppSleeping")}</Text>
+          <Text style={styles.subtitle}>{t("notices.mostCommandsPaused")}</Text>
         </View>
       </View>
     </View>

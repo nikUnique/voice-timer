@@ -5,6 +5,7 @@ import { memo, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { SPACE } from "../../constants/spacing";
@@ -25,16 +26,18 @@ function formatDuration(seconds) {
   return `${m}m ${s}s`;
 }
 
-function formatTime(date) {
+function formatTime(date, lang) {
+  const locale = lang === "ru" ? "ru-RU" : "en-US";
   const updatedDate = new Date(date);
-  return updatedDate.toLocaleTimeString("en-US", {
+  return updatedDate.toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   });
 }
 
-function formatDay(date) {
+function formatDay(date, lang) {
+  const locale = lang === "ru" ? "ru-RU" : "en-US";
   const updatedDate = new Date(date);
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -45,11 +48,11 @@ function formatDay(date) {
   );
   const diff = (today - target) / (1000 * 60 * 60 * 24);
 
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Yesterday";
+  if (diff === 0) return lang === "ru" ? "Сегодня" : "Today";
+  if (diff === 1) return lang === "ru" ? "Вчера" : "Yesterday";
   if (diff < 7)
-    return updatedDate.toLocaleDateString("en-US", { weekday: "long" });
-  return updatedDate.toLocaleDateString("en-US", {
+    return updatedDate.toLocaleDateString(locale, { weekday: "long" });
+  return updatedDate.toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
   });
@@ -65,13 +68,14 @@ function isSameDay(a, b) {
   );
 }
 
-function formatTimeWithDate(date, showDate) {
-  const time = formatTime(date);
+function formatTimeWithDate(date, showDate, lang) {
+  const time = formatTime(date, lang);
   if (!showDate) return time;
-  return `${formatDay(date)} ${time}`;
+  return `${formatDay(date, lang)} ${time}`;
 }
 
 export default memo(function HistoryItem({ item }) {
+  const { t, i18n } = useTranslation();
   const [timeLeft, setTimeLeft] = useState(item.time - item.duration);
 
   const isReset = !!item.reset;
@@ -178,14 +182,15 @@ export default memo(function HistoryItem({ item }) {
         <Text style={styles.time}>
           {formatTimeWithDate(
             safeStartTime,
-            formatDay(safeStartTime) !== "Today",
+            formatDay(safeStartTime, i18n?.language) !== (i18n?.language === "ru" ? "Сегодня" : "Today"),
+            i18n?.language,
           )}{" "}
           —{" "}
           {isCompleted || isReset
-            ? formatTimeWithDate(endTime, crossDay)
+            ? formatTimeWithDate(endTime, crossDay, i18n?.language)
             : isPaused
-              ? formatTimeWithDate(pausedAt, crossDay)
-              : "now"}
+              ? formatTimeWithDate(pausedAt, crossDay, i18n?.language)
+               : t("history.now")}
         </Text>
       </View>
 
@@ -207,12 +212,12 @@ export default memo(function HistoryItem({ item }) {
                 isPaused ? styles.pausedText : styles.runningText,
               ]}
             >
-              {isPaused ? "paused" : "active"}
+              {isPaused ? t("history.paused") : t("history.active")}
             </Text>
           </View>
         ) : isReset ? (
           <View style={[styles.badge, styles.resetBadge]}>
-            <Text style={[styles.badgeText, styles.resetText]}>reset</Text>
+            <Text style={[styles.badgeText, styles.resetText]}>{t("history.reset")}</Text>
           </View>
         ) : null}
       </View>

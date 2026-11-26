@@ -13,6 +13,7 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 import { Colors } from "../../constants/colors";
 import { FONT } from "../../constants/typography";
 import {
@@ -27,6 +28,7 @@ import ContactRow from "./ContactRow";
 import { styles } from "./ContactsStyles";
 
 export default function Contacts() {
+  const { t } = useTranslation();
   const { contacts, setContacts } = useContactsData();
   const { setVoiceEnabled, voiceEnabled } = useSettingsData();
 
@@ -90,15 +92,15 @@ export default function Contacts() {
     const words = normalizedName.split(" ").filter(Boolean);
 
     if (words.length < 1 || words.length > 2) {
-      setError("Name must be 1 or 2 words");
+      setError(t("contacts.errors.nameWords"));
       return;
     }
     if (normalizedName.length < 3) {
-      setError("Contact name should be at least 3 characters");
+      setError(t("contacts.errors.nameLength"));
       return;
     }
     if (!/^[\p{L}]+( [\p{L}]+)?$/u.test(normalizedName)) {
-      setError("Name can only contain letters");
+      setError(t("contacts.errors.nameLetters"));
       return;
     }
     const duplicate = contacts.find(
@@ -107,11 +109,11 @@ export default function Contacts() {
         contact.id !== editing?.id,
     );
     if (duplicate) {
-      setError("Contact with this name already exists");
+      setError(t("contacts.errors.duplicate"));
       return;
     }
     if (!isValidPhoneNumber(phoneNumber)) {
-      setError("Please enter a valid phone number");
+      setError(t("contacts.errors.invalidPhone"));
       return;
     }
 
@@ -139,15 +141,15 @@ export default function Contacts() {
   async function handleCall(number) {
     const success = await callNumber(number);
     if (!success) {
-      Alert.alert("Call failed", "Could not place the call.");
+      Alert.alert(t("contacts.callFailedTitle"), t("contacts.callFailedMessage"));
     }
   }
 
   function handleDelete(contact) {
-    Alert.alert("Delete contact", `Delete ${contact.name}?`, [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("contacts.deleteTitle"), t("contacts.deleteMessage", { name: contact.name }), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: () => {
           const next = contacts.filter((c) => c.id !== contact.id);
@@ -164,7 +166,7 @@ export default function Contacts() {
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.title}>Contacts</Text>
+          <Text style={styles.title}>{t("navigation.contacts")}</Text>
           <View style={styles.countBadge}>
             <Text style={styles.countText}>{contacts.length}</Text>
           </View>
@@ -192,7 +194,7 @@ export default function Contacts() {
           style={styles.searchInput}
           value={search}
           onChangeText={setSearch}
-          placeholder="Search contacts"
+          placeholder={t("contacts.searchPlaceholder")}
           placeholderTextColor={Colors.grayTint70}
           autoCapitalize="none"
           autoCorrect={false}
@@ -216,12 +218,12 @@ export default function Contacts() {
             color={Colors.grayTint70}
           />
           <Text style={styles.emptyTitle}>
-            {search ? "No matches" : "No contacts yet"}
+            {search ? t("contacts.noMatches") : t("contacts.emptyTitle")}
           </Text>
           <Text style={styles.emptyBody}>
             {search
-              ? "Try a different search."
-              : "Add someone to call them by name."}
+              ? t("contacts.tryDifferentSearch")
+              : t("contacts.emptyBody")}
           </Text>
           {!search && !atLimit ? (
             <Pressable style={styles.emptyCta} onPress={openAdd}>
@@ -230,7 +232,7 @@ export default function Contacts() {
                 size={FONT.body}
                 color={Colors.primaryTint90}
               />
-              <Text style={styles.emptyCtaText}>Add contact</Text>
+              <Text style={styles.emptyCtaText}>{t("contacts.addContact")}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -257,8 +259,7 @@ export default function Contacts() {
 
       {atLimit && !search ? (
         <Text style={styles.limitText}>
-          You&apos;ve reached the {CONTACT_LIMIT} contact limit. Delete one to
-          add another.
+          {t("contacts.limitReached", { limit: CONTACT_LIMIT })}
         </Text>
       ) : null}
 
@@ -276,7 +277,7 @@ export default function Contacts() {
           <Pressable style={styles.modalCard} onPress={() => {}}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
-                {editing ? "Edit contact" : "Add contact"}
+                {editing ? t("contacts.editContact") : t("contacts.addContactTitle")}
               </Text>
               <Pressable onPress={closeModal} hitSlop={8}>
                 <Ionicons
@@ -287,7 +288,7 @@ export default function Contacts() {
               </Pressable>
             </View>
 
-            <Text style={styles.inputLabel}>Name</Text>
+            <Text style={styles.inputLabel}>{t("contacts.nameLabel")}</Text>
             <TextInput
               ref={nameInputRef}
               style={styles.input}
@@ -296,14 +297,14 @@ export default function Contacts() {
                 setName(text);
                 if (error) setError("");
               }}
-              placeholder="John Smith"
+              placeholder={t("contacts.namePlaceholder")}
               placeholderTextColor={Colors.grayTint70}
               autoCapitalize="words"
               returnKeyType="next"
               onSubmitEditing={() => phoneInputRef.current?.focus()}
             />
 
-            <Text style={styles.inputLabel}>Phone number</Text>
+            <Text style={styles.inputLabel}>{t("contacts.phoneLabel")}</Text>
             <TextInput
               ref={phoneInputRef}
               style={styles.input}
@@ -319,23 +320,23 @@ export default function Contacts() {
                   setPhoneNumber(text);
                 }
               }}
-              placeholder="+1 234 567 8900"
+              placeholder={t("contacts.phonePlaceholder")}
               placeholderTextColor={Colors.grayTint70}
               keyboardType="phone-pad"
               returnKeyType="done"
               onSubmitEditing={handleSave}
             />
-            <Text style={styles.helperText}>Include country code, e.g. +1</Text>
+            <Text style={styles.helperText}>{t("contacts.helperText")}</Text>
 
             {error ? <Text style={styles.error}>{error}</Text> : null}
 
             <View style={styles.modalActions}>
               <Pressable style={styles.modalCancel} onPress={closeModal}>
-                <Text style={styles.modalCancelText}>Cancel</Text>
+                <Text style={styles.modalCancelText}>{t("common.cancel")}</Text>
               </Pressable>
               <Pressable style={styles.modalSave} onPress={handleSave}>
                 <Text style={styles.modalSaveText}>
-                  {editing ? "Save changes" : "Save contact"}
+                  {editing ? t("contacts.saveChanges") : t("contacts.saveContact")}
                 </Text>
               </Pressable>
             </View>

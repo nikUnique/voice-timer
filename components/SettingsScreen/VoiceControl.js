@@ -21,14 +21,27 @@ import useSettingsFunctions from "../../hooks/SettingsScreen/useSettingsFunction
 import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
 import { VOICE_FEEDBACK_SPEEDS } from "../../utils/config";
 import { ExpandableSetting } from "../../ui/ExpandableSetting";
+import { useTranslation } from "react-i18next";
 
-function getSpeedLabel(value) {
-  if (+value <= 0.3) return "Slow";
-  if (+value <= 0.6) return "Normal";
-  if (+value <= 0.9) return "Fast";
-  return "Super Fast";
+function getSpeedLabel(t, value) {
+  if (+value <= 0.3) return t("settings.voiceControl.slow");
+  if (+value <= 0.6) return t("settings.voiceControl.normal");
+  if (+value <= 0.9) return t("settings.voiceControl.fast");
+  return t("settings.voiceControl.superFast");
 }
+
+function speedOptionLabel(t, optionLabel) {
+  const map = {
+    Slow: "slow",
+    Normal: "normal",
+    Fast: "fast",
+    "Super Fast": "superFast",
+  };
+  return t(`settings.voiceControl.${map[optionLabel] ?? "normal"}`);
+}
+
 export default memo(function VoiceControl() {
+  const { t } = useTranslation();
   const [showVoiceFeedbackSpeed, setShowVoiceFeedbackSpeed] = useState(false);
 
   const {
@@ -81,10 +94,10 @@ export default memo(function VoiceControl() {
   return (
     <>
       <View style={settingSection}>
-        <Text style={heading}>Voice Control</Text>
+        <Text style={heading}>{t("settings.voiceControl.title")}</Text>
 
         <View style={[switchBox, setting]}>
-          <Text style={settingLabel}>Enable Voice Commands</Text>
+          <Text style={settingLabel}>{t("settings.voiceControl.enableVoiceCommands")}</Text>
 
           <Switch
             value={voiceEnabled}
@@ -98,12 +111,11 @@ export default memo(function VoiceControl() {
                 if (permission === "never_ask_again") {
                   permission = null;
                   Alert.alert(
-                    "Microphone Permission Required",
-                    "To use voice commands, please enable microphone permission in the app settings. Navigate to Permissions -> Microphone and select one of the available options.\n\n" +
-                      "Currently, the option that is selected forbids the microphone access. Please choose a different option to enable microphone access for the app.",
+                    t("settings.voiceControl.microphonePermissionRequired"),
+                    t("settings.voiceControl.microphonePermissionMessage"),
                     [
-                      { text: "Cancel", style: "cancel" },
-                      { text: "Settings", onPress: openSettings },
+                      { text: t("common.cancel"), style: "cancel" },
+                      { text: t("settings.voiceControl.settings"), onPress: openSettings },
                     ],
                   );
                 }
@@ -132,10 +144,10 @@ export default memo(function VoiceControl() {
 
         <View style={[switchBox, setting, !isVoiceFeedbackEnabled && { borderBottomWidth: 0, marginBottom: 0 }]}>
           <ExpandableSetting
-            label='Enable Voice Feedback'
+            label={t("settings.voiceControl.enableVoiceFeedback")}
             labelStyle={settingLabel}
             descriptionStyle={settingDescription}
-            description={`Spoken responses for commands. Calling and other confirmation-based commands require this to be on. Some commands, like a time or status report, also rely on speech to respond and won't work without it.`}
+            description={t("settings.voiceControl.enableVoiceFeedbackDescription")}
           />
 
           <Switch
@@ -166,7 +178,7 @@ export default memo(function VoiceControl() {
                       showVoiceFeedbackSpeed && styles.unfoldedBtn,
                     ]}
                   >
-                    Voice Feedback Speed: {getSpeedLabel(voiceFeedbackSpeed)}
+                    {t("settings.voiceControl.voiceFeedbackSpeed", { label: getSpeedLabel(t, voiceFeedbackSpeed) })}
                   </Text>
                 }
               </Pressable>
@@ -193,7 +205,7 @@ export default memo(function VoiceControl() {
                           i === arr.length - 1 && styles.lastOption,
                         ]}
                       >
-                        <Text style={optionText}>{option.label}</Text>
+                        <Text style={optionText}>{speedOptionLabel(t, option.label)}</Text>
                       </View>
                     </Pressable>
                   ))}
@@ -201,7 +213,7 @@ export default memo(function VoiceControl() {
             </View>
             <View style={[setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
               <Text style={[settingLabel, { paddingBottom: SPACE.xxxl }]}>
-                Voice Feedback Pitch: {Math.round(voiceFeedbackPitch * 100)}%
+                {t("settings.voiceControl.voiceFeedbackPitch", { percent: Math.round(voiceFeedbackPitch * 100) })}
               </Text>
               <View style={styles.row}>
                 <Pressable

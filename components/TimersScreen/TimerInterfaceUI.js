@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Colors } from "../../constants/colors";
@@ -23,6 +24,7 @@ export default memo(function TimerInterfaceUI({
   resetTimerRef,
   timeLeftRef,
 }) {
+  const { t } = useTranslation();
   const nameText = {
     fontWeight: WEIGHT.semibold,
     fontSize: FONT.title,
@@ -38,7 +40,7 @@ export default memo(function TimerInterfaceUI({
           style={styles.timerLabel}
         >
           <Text style={nameText}>{name}</Text>
-          {type === "alarm" && <Text style={styles.alarmMarker}>ALARM</Text>}
+          {type === "alarm" && <Text style={styles.alarmMarker}>{t("timer.alarmMarker")}</Text>}
 
           <IconButton
             icon="create"

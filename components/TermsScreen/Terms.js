@@ -13,6 +13,7 @@ import {
 } from "react-native";
 
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 import { Colors } from "../../constants/colors";
 import { SPACE } from "../../constants/spacing";
 import { FONT } from "../../constants/typography";
@@ -23,6 +24,7 @@ import { BulletPoint, Label, Paragraph, Subtitle } from "../../ui/TextUnits";
 import { getItemFromStorage, setItemInStorage } from "../../utils/helpers";
 
 export default function Terms() {
+  const { t } = useTranslation();
   const [isAccepted, setIsAccepted] = useState(false);
   const [isRead, setIsRead] = useState(false);
   const navigation = useNavigation();
@@ -46,15 +48,15 @@ export default function Terms() {
 
         if (!userAgreement)
           Alert.alert(
-            "User Agreement",
-            "Please read and accept the Terms and Conditions to continue",
-            [{ text: "OK" }],
+            t("terms.title"),
+            t("terms.pleaseRead"),
+            [{ text: t("common.ok") }],
           );
       }
 
       load();
     },
-    [navigation],
+    [navigation, t],
   );
 
   useEffect(
@@ -265,7 +267,7 @@ export default function Terms() {
               disabled={isAccepted}
             />
             <Text style={checkboxLabel}>
-              I have read and agree to the Terms and Conditions
+              {t("terms.checkboxLabel")}
             </Text>
           </View>
         </Pressable>
@@ -273,7 +275,7 @@ export default function Terms() {
         {
           <View style={styles.acceptButton}>
             <Button
-              title={isAccepted ? "Decline" : "Accept"}
+              title={isAccepted ? t("terms.decline") : t("terms.accept")}
               color={Colors.primaryTint40}
               onPress={() => handleAccept(!isAccepted)}
               disabled={!isRead && !isAccepted}
@@ -282,7 +284,7 @@ export default function Terms() {
         }
 
         {isAccepted && (
-          <Text style={acceptedText}>You have accepted the terms.</Text>
+          <Text style={acceptedText}>{t("terms.accepted")}</Text>
         )}
       </View>
     </ScrollView>

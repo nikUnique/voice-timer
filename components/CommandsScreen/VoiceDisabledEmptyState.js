@@ -4,9 +4,11 @@ import { View } from "react-native";
 
 import { Colors } from "../../constants/colors";
 import { Text } from "../../ui/AppText";
+import { useTranslation } from "react-i18next";
 import { styles } from "./CommandsStyles";
 
 function VoiceDisabledEmptyState() {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyStateContainer}>
       <View style={styles.emptyState}>
@@ -17,9 +19,9 @@ function VoiceDisabledEmptyState() {
             color={Colors.dangerColor}
           />
         </View>
-        <Text style={styles.emptyStateTitle}>Voice commands are off</Text>
+        <Text style={styles.emptyStateTitle}>{t("commands.voiceDisabledTitle")}</Text>
         <Text style={styles.emptyStateSubtitle}>
-          Turn them on in Settings to control the timer hands-free.
+          {t("commands.voiceDisabledSubtitle")}
         </Text>
       </View>
     </View>
