@@ -74,8 +74,6 @@ export function useExecuteCommand({
   const executeCommand = useCallback(
     async function () {
       try {
-        console.log("Executed command", name);
-
         if (!recognizedCommand?.recognizedCommand) return;
 
         isMediaPlayingRef.current =

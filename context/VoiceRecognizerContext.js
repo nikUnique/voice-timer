@@ -1,4 +1,11 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import useVoiceRecognizerContext from "./useVoiceRecognizerContext";
 
 const VoiceRecognizerContext = createContext();
@@ -13,6 +20,7 @@ export default function VoiceRecognizerProvider({ children }) {
   const [language, setLanguage] = useState("en");
   const [isLocked, setIsLocked] = useState(false);
   const [isLanguageInitializing, setIsLanguageInitializing] = useState(false);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   const isListeningRef = useRef(false);
   const isValidCommandRef = useRef(false);
@@ -255,6 +263,8 @@ export default function VoiceRecognizerProvider({ children }) {
       setIsLanguageInitializing,
       languageSwitchHandlerRef,
       requestLanguageSwitch,
+      settingsLoaded,
+      setSettingsLoaded,
     }),
     [
       screenTimeout,
@@ -275,6 +285,7 @@ export default function VoiceRecognizerProvider({ children }) {
       language,
       isLanguageInitializing,
       requestLanguageSwitch,
+      settingsLoaded,
     ],
   );
 

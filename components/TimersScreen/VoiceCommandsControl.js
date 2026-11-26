@@ -27,6 +27,7 @@ const eventEmitter = new NativeEventEmitter(NativeModules.AudioFocusModule);
 export default memo(function VoiceCommandsControl({ setCommand }) {
   const [isReady, setIsReady] = useState(false);
   const isReadyRef = useRef(false);
+  const initialModelLoadedRef = useRef(false);
   const [isRecognizing, setIsRecognizing] = useState(false);
   const lastGrammarRef = useRef();
   const [result, setResult] = useState();
@@ -58,7 +59,7 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
     resultEventRef,
   } = useRefsData();
 
-  const { voiceEnabled, language, languageSwitchHandlerRef } =
+  const { voiceEnabled, language, languageSwitchHandlerRef, settingsLoaded } =
     useSettingsData();
 
   const {
@@ -95,12 +96,13 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
     };
   }, [initializeModel, languageSwitchHandlerRef]);
 
-  // Initial model load for the active language on mount.
+  // Initial model load for the active language, once settings (and thus
+  // language) are known. Silent: no isLanguageInitializing toggles.
   useEffect(() => {
-    initializeModel(language);
-    // Mount-only: subsequent switches are driven by requestLanguageSwitch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!settingsLoaded || initialModelLoadedRef.current) return;
+    initialModelLoadedRef.current = true;
+    initializeModel(language, false);
+  }, [initializeModel, language, settingsLoaded]);
 
   useEffect(function () {
     return () => {
