@@ -4,7 +4,7 @@ import { useCallback, useEffect } from "react";
 import { AppState, NativeModules } from "react-native";
 
 import Time from "../../../components/TimersScreen/Time";
-import { useRefsData } from "../../../context/VoiceRecognizerContext";
+import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
 import { emitter, resetTimerEmitter } from "../../../utils/EventEmitter";
 import {
   getSharedObject,
@@ -52,6 +52,7 @@ export function useResetTimer({
     setTimersHistory,
     commandsRef,
   } = useRefsData();
+  const { language } = useSettingsData();
 
   const { updateControlButtons } = useUpdateControlButtons({
     isActive,
@@ -337,9 +338,15 @@ export function useResetTimer({
     function () {
       const { STOP } = commandsRef?.current ? commandsRef.current : {};
 
+      if (!STOP) return;
+
       resetTimerRef.current = resetTimer;
-      resetTimerEmitter.all.delete(`${STOP} ${name}`);
-      resetTimerEmitter.on(`${STOP} ${name}`, resetTimer);
+      const key = `${STOP} ${name}`;
+      resetTimerEmitter.on(key, resetTimer);
+
+      return function () {
+        resetTimerEmitter.all.delete(key);
+      };
     },
     [
       resetTimer,
@@ -348,6 +355,7 @@ export function useResetTimer({
       isFullScreenNotificationRef,
       alertingTimerNamesRef,
       commandsRef,
+      language,
     ],
   );
 
