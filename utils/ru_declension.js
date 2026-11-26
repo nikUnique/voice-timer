@@ -1,13 +1,4 @@
 // Generate plausible case forms of a Russian name/phrase.
-//
-// Russian voice commands use different grammatical cases for timer and contact
-// names ("пауза Фокуса", "начни Фокус", "позвони Владимиру"), so the
-// recognizer grammar and the matchers need to know those forms. Full
-// morphological declension is out of scope; these heuristic candidates cover
-// the common name endings and are used both to extend the Vosk grammar and to
-// match a recognized utterance back to a timer/contact. Returns lowercased
-// candidate strings (non-nominative forms only; callers add the original
-// nominative form themselves). Non-Cyrillic input yields [].
 export function toDativeVariants(name) {
   const value = String(name ?? "").trim();
   if (!value) return [];
@@ -44,9 +35,50 @@ export function toAccusativeVariants(name) {
     .filter(Boolean);
 }
 
+function adjectiveDative(word, out) {
+  if (word.endsWith("яя")) out.add(word.slice(0, -2) + "ей");
+  if (word.endsWith("ая")) out.add(word.slice(0, -2) + "ой");
+  if (word.endsWith("ое")) out.add(word.slice(0, -2) + "ому");
+  if (word.endsWith("ее")) out.add(word.slice(0, -2) + "ему");
+  if (word.endsWith("ый")) out.add(word.slice(0, -2) + "ому");
+  if (word.endsWith("ой")) out.add(word.slice(0, -2) + "ому");
+  if (word.endsWith("ий")) out.add(word.slice(0, -2) + "ему");
+}
+
+function adjectiveGenitive(word, out) {
+  if (word.endsWith("яя")) out.add(word.slice(0, -2) + "ей");
+  if (word.endsWith("ая")) out.add(word.slice(0, -2) + "ой");
+  if (word.endsWith("ое")) out.add(word.slice(0, -2) + "ого");
+  if (word.endsWith("ее")) out.add(word.slice(0, -2) + "его");
+  if (word.endsWith("ый")) out.add(word.slice(0, -2) + "ого");
+  if (word.endsWith("ой")) out.add(word.slice(0, -2) + "ого");
+  if (word.endsWith("ий")) out.add(word.slice(0, -2) + "его");
+}
+
+function adjectiveAccusative(word, out) {
+  if (word.endsWith("яя")) out.add(word.slice(0, -2) + "юю");
+  if (word.endsWith("ая")) out.add(word.slice(0, -2) + "ую");
+  if (word.endsWith("ое")) out.add(word);
+  if (word.endsWith("ее")) out.add(word);
+  if (word.endsWith("ый")) {
+    out.add(word);
+    out.add(word.slice(0, -2) + "ого");
+  }
+  if (word.endsWith("ой")) {
+    out.add(word);
+    out.add(word.slice(0, -2) + "ого");
+  }
+  if (word.endsWith("ий")) {
+    out.add(word);
+    out.add(word.slice(0, -2) + "его");
+  }
+}
+
 function dativeCandidates(word) {
   const out = new Set();
   if (!word) return [];
+
+  adjectiveDative(word, out);
 
   if (word.endsWith("ия")) {
     out.add(word.slice(0, -2) + "ии");
@@ -82,6 +114,8 @@ function genitiveCandidates(word) {
   const out = new Set();
   if (!word) return [];
 
+  adjectiveGenitive(word, out);
+
   if (word.endsWith("ия")) {
     out.add(word.slice(0, -2) + "ии");
   } else if (word.endsWith("ья")) {
@@ -110,6 +144,8 @@ function genitiveCandidates(word) {
 function accusativeCandidates(word) {
   const out = new Set();
   if (!word) return [];
+
+  adjectiveAccusative(word, out);
 
   if (word.endsWith("ия")) {
     out.add(word.slice(0, -2) + "ию");
