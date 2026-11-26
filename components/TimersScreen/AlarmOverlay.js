@@ -143,16 +143,19 @@ const styles = StyleSheet.create({
     elevation: SPACE.lg,
   },
   title: {
+    flex: 1,
     fontSize: FONT.heading,
     fontWeight: "bold",
     color: Colors.primaryTint90,
   },
   titleBox: {
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
+    gap: SPACE.sm,
   },
   icon: {
-    justifyContent: "flex-end",
+    alignItems: "center",
   },
   button: {
     backgroundColor: Colors.whiteAlpha20,

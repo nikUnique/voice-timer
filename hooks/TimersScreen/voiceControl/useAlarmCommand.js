@@ -199,7 +199,11 @@ function absoluteResult(hour, minute) {
   return { type: "absolute", hour, minute, fireAt: target.getTime() };
 }
 
-function formatAlarmTime(hour, minute) {
+function formatAlarmTime(hour, minute, language = "en") {
+  if (language === "ru") {
+    const displayMinute = String(minute).padStart(2, "0");
+    return `${hour}:${displayMinute}`;
+  }
   const displayHour = hour % 12 || 12;
   const period = hour < 12 ? "AM" : "PM";
   const displayMinute =
@@ -314,7 +318,7 @@ export function useAlarmCommand({ lastCommandRef }) {
       await setItemInStorage("timers", updatedTimers);
       updateSharedObject({ name });
       if (parsed.type === "absolute") {
-        chimeThenSpeak(speech.alarmSetFor(name, formatAlarmTime(parsed.hour, parsed.minute)));
+        chimeThenSpeak(speech.alarmSetFor(name, formatAlarmTime(parsed.hour, parsed.minute, language)));
       } else {
         chimeThenSpeak(
           speech.alarmSetIn(
