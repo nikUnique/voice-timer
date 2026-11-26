@@ -8,6 +8,7 @@ import { useCallback } from "react";
 import { AppState, NativeModules } from "react-native";
 
 import { useRefsData, useSettingsData } from "../../context/VoiceRecognizerContext";
+import i18n from "../../src/i18n";
 import { emitter } from "../../utils/EventEmitter";
 import { getSharedObject } from "../../utils/sharedVariables.js";
 
@@ -81,8 +82,8 @@ export function useNotification() {
                 {
                   title:
                     alertingTimerNamesRef.current.length > 1
-                      ? language === "ru" ? "Остановить все таймеры" : "Stop all timers"
-                      : language === "ru" ? "Остановить" : "Stop",
+                      ? i18n.t("notifications.stopAll", { lng: language })
+                      : i18n.t("notifications.stop", { lng: language }),
                   pressAction: {
                     id: "resetAllFinishedTimers",
                   },
@@ -126,7 +127,7 @@ export function useNotification() {
 
         let actions = workingTimersRef.current.length > 1 && [
           {
-            title: language === "ru" ? "Сбросить все таймеры" : "Reset all timers",
+            title: i18n.t("notifications.resetAll", { lng: language }),
             pressAction: {
               id: "resetAllTimers",
             },
@@ -146,13 +147,13 @@ export function useNotification() {
         ) {
           actions = [
             {
-              title: language === "ru" ? "Продолжить" : "Resume",
+              title: i18n.t("notifications.resume", { lng: language }),
               pressAction: {
                 id: "resumeTimer",
               },
             },
             {
-              title: language === "ru" ? "Сбросить" : "Reset",
+              title: i18n.t("notifications.reset", { lng: language }),
               pressAction: {
                 id: "resetTimer",
               },
@@ -169,7 +170,7 @@ export function useNotification() {
         ) {
           actions = [
             {
-              title: language === "ru" ? "Пауза" : "Pause",
+              title: i18n.t("notifications.pause", { lng: language }),
               pressAction: {
                 id: "pauseTimer",
               },

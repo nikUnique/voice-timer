@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { AppState } from "react-native";
 
-import { useRefsData } from "../../../context/VoiceRecognizerContext";
+import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
 import { getSharedObject } from "../../../utils/sharedVariables";
 
 import { registerChannelsAndService } from "../../../utils/channelAndServiceManager";
@@ -17,10 +17,14 @@ export function useOngoingNotification() {
     leastTimeTimerRef,
     alertingTimerNamesRef,
   } = useRefsData();
+  const { language } = useSettingsData();
 
   const { onUpdateNotification } = useNotification();
 
-  registerChannelsAndService();
+  useEffect(() => {
+    registerChannelsAndService(language);
+  }, [language]);
+
   useBackgroundActions();
 
   useEffect(() => {
