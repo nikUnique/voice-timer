@@ -11,7 +11,9 @@
     "deny": "Deny",
     "confirm": "Confirm",
     "allow": "Allow",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "app": { "title": "Voice Timer" },
   "timer": {
