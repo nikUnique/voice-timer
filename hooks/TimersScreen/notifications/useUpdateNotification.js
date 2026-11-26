@@ -111,7 +111,9 @@ export function useUpdateNotification({
   const updateTimerLabel = useCallback(
     function () {
       try {
-        const seconds = leastTimeTimerRef.current?.timeLeft;
+        const seconds = Number.isFinite(leastTimeTimerRef.current?.timeLeft)
+          ? leastTimeTimerRef.current.timeLeft
+          : 0;
 
         let basicLabel = language === "ru"
           ? formatDurationSpeech(seconds, "ru")
