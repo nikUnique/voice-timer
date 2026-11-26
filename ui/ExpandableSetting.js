@@ -10,6 +10,7 @@ import {
 
 import { Text } from "./AppText";
 
+import { useTranslation } from "react-i18next";
 import { Colors } from "../constants/colors";
 import { WEIGHT } from "../constants/weight";
 
@@ -28,6 +29,7 @@ export function ExpandableSetting({
   collapsedLines = 2,
   style,
 }) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
   const toggleExpanded = useCallback(function () {
@@ -46,7 +48,7 @@ export function ExpandableSetting({
         </Text>
         <Pressable onPress={toggleExpanded}>
           <Text style={styles.toggleText}>
-            {expanded ? "Show less" : "Show more"}
+            {expanded ? t("common.showLess") : t("common.showMore")}
           </Text>
         </Pressable>
       </View>

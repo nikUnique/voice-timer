@@ -8,6 +8,7 @@ import {
   useSettingsData,
 } from "../../context/VoiceRecognizerContext";
 import { capitalize } from "../../utils/helpers";
+import { toGenitiveVariants } from "../../utils/ru_declension";
 import { emitter } from "../../utils/EventEmitter";
 import {
   CALL_TIMEOUT,
@@ -45,6 +46,7 @@ const WORKS_WHILE_MEDIA_PLAYING = new Set(["MEDIA", "NEXT", "PREV"]);
 
 export function useCommandsList() {
   const { t } = useTranslation();
+  const { language } = useSettingsData();
   const {
     isSkipCommandsEnabledRef,
     permitAnswerCallsRef,
@@ -208,7 +210,12 @@ export function useCommandsList() {
         },
         {
           command: `${capitalize(PAUSE)} ${t("commands.placeholders.timerName")}`,
-          example: `${capitalize(PAUSE)} ${t("commands.exampleTimerName")}`,
+          example: `${capitalize(PAUSE)} ${
+            language === "ru"
+              ? toGenitiveVariants(t("commands.exampleTimerName"))[0] ||
+                t("commands.exampleTimerName")
+              : t("commands.exampleTimerName")
+          }`,
           description: t("commands.descriptions.pause"),
           icon: "pause-outline",
           badge: t("commands.badges.pause"),
@@ -388,9 +395,10 @@ export function useCommandsList() {
       callNote,
       SHORT_CALL,
       MINUTE_CALL,
-      voiceNote,
-      statusNotes,
-      t,
+       voiceNote,
+       statusNotes,
+       t,
+       language,
     ],
   );
 }
