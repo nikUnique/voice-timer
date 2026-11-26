@@ -37,3 +37,6 @@ yarn-error.*
 
 # Kotlin
 /android/.kotlin/
+
+# Kilo local state
+.kilo/

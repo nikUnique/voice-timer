@@ -6,6 +6,7 @@ import {
   useSettingsData,
 } from "../../context/VoiceRecognizerContext";
 import { getItemFromStorage } from "../../utils/helpers";
+import { getLocales } from "expo-localization";
 import { emitter } from "../../utils/EventEmitter";
 
 export function useSettings() {
@@ -68,6 +69,8 @@ export function useSettings() {
           const retrievedSettings = await getItemFromStorage("settings");
 
           if (!retrievedSettings) {
+            const deviceLang = getLocales()?.[0]?.languageCode;
+            setLanguage(deviceLang === "ru" ? "ru" : "en");
             setSettingsLoaded(true);
             return;
           }
@@ -100,6 +103,9 @@ export function useSettings() {
             retrievedSettings.language === "en"
           ) {
             setLanguage(retrievedSettings.language);
+          } else {
+            const deviceLang = getLocales()?.[0]?.languageCode;
+            setLanguage(deviceLang === "ru" ? "ru" : "en");
           }
         } catch (error) {
           console.error(

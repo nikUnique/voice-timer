@@ -25,6 +25,7 @@ import AlarmOverlay from "./components/TimersScreen/AlarmOverlay";
 import ContextMenu from "./components/TimersScreen/ContextMenu";
 import TimerNameControl from "./components/TimersScreen/TimerNameControl";
 import { Colors } from "./constants/colors";
+import i18n from "./src/i18n";
 import { FONT } from "./constants/typography";
 import VoiceRecognizerProvider, {
   useContactsData,
@@ -60,7 +61,7 @@ function AppWithContext() {
   const [bootGone, setBootGone] = useState(false);
   const bootDismissedRef = useRef(false);
   const bootStartedAtRef = useRef(null);
-  const { dimScreenRef, keepScreenDim } = useSettingsData();
+  const { dimScreenRef, keepScreenDim, language } = useSettingsData();
   const { setContacts } = useContactsData();
   const insets = useSafeAreaInsets();
 
@@ -125,10 +126,10 @@ function AppWithContext() {
     [keepScreenDim],
   );
   useEffect(() => {
-    return () => {
-      Tts.stop();
-    };
-  }, []);
+    if (language) {
+      i18n.changeLanguage(language);
+    }
+  }, [language]);
 
   useEffect(
     function () {
@@ -245,7 +246,7 @@ function AppWithContext() {
                 name="TimersScreen"
                 component={TimersScreen}
                 options={{
-                  title: "Timer",
+                  title: i18n.t("navigation.timers"),
 
                   headerRight: () => {
                     return (
@@ -272,7 +273,7 @@ function AppWithContext() {
                 name="CreateTimerScreen"
                 component={CreateTimerScreen}
                 options={{
-                  title: "Create new timer",
+                  title: i18n.t("navigation.createTimer"),
                 }}
               />
             }
@@ -289,56 +290,56 @@ function AppWithContext() {
               name="CommandsScreen"
               component={CommandsScreen}
               options={{
-                title: "Commands",
+                title: i18n.t("navigation.commands"),
               }}
             />
             <Stack.Screen
               name="SettingsScreen"
               component={SettingsScreen}
               options={{
-                title: "Settings",
+                title: i18n.t("navigation.settings"),
               }}
             />
             <Stack.Screen
               name="AboutScreen"
               component={AboutScreen}
               options={{
-                title: "About",
+                title: i18n.t("navigation.about"),
               }}
             />
             <Stack.Screen
               name="TermsScreen"
               component={TermsScreen}
               options={{
-                title: "User Agreement",
+                title: i18n.t("navigation.terms"),
               }}
             />
             <Stack.Screen
               name="HistoryScreen"
               component={HistoryScreen}
               options={{
-                title: "History",
+                title: i18n.t("navigation.history"),
               }}
             />
             <Stack.Screen
               name="AttributionScreen"
               component={AttributionScreen}
               options={{
-                title: "Attribution",
+                title: i18n.t("navigation.attribution"),
               }}
             />
             <Stack.Screen
               name="ContactsScreen"
               component={ContactsScreen}
               options={{
-                title: "Contacts",
+                title: i18n.t("navigation.contacts"),
               }}
             />
             <Stack.Screen
               name="LogsScreen"
               component={LogsScreen}
               options={{
-                title: "Logs",
+                title: i18n.t("navigation.logs"),
               }}
             />
             {
