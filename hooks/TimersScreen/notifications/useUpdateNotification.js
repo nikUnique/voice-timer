@@ -152,7 +152,7 @@ export function useUpdateNotification({
           leastTimeTimerRef.current?.timerName;
 
         if (isLessThenMinuteRemains) {
-          timeLabelRef.current = language === "ru" ? "Осталась меньше минуты" : "Less then a minute remains";
+          timeLabelRef.current = language === "ru" ? "Осталось меньше минуты" : "Less then a minute remains";
         }
 
         const activeTimersNumber =
