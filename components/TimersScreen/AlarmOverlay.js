@@ -92,8 +92,7 @@ const AlarmOverlay = ({ navigation }) => {
             <View key={timer} style={styles.timerContainer}>
               <View style={styles.titleBox}>
                 <Text style={styles.title}>
-                  {timer}
-                  {` is up`}!
+                  {t("notifications.timerIsUp", { name: timer })}
                 </Text>
                 <View style={styles.icon}>
                   <IconButton

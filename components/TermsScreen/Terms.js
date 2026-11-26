@@ -119,136 +119,103 @@ export default function Terms() {
     <ScrollView style={styles.container}>
       <View style={styles.content}>
         <Text style={title}>
-          End User License Agreement (EULA) – Voice Timer
+          {t("terms.eulaTitle")}
         </Text>
 
-        <Subtitle>Introduction</Subtitle>
+        <Subtitle>{t("terms.introductionTitle")}</Subtitle>
         <Section>
           <Paragraph>
-            These Terms of Use (&quot;Agreement&quot;) apply between you
-            (&quot;User&quot;) and the developer of Voice Timer
-            (&quot;Developer&quot;). By installing, accessing, or using the
-            Software, you agree to these terms. Voice Timer&apos;s source code
-            is licensed under the MIT License; these terms cover your use of the
-            app itself, not your rights to the code.
+            {t("terms.introductionBody")}
           </Paragraph>
         </Section>
 
-        <Subtitle>Definitions</Subtitle>
+        <Subtitle>{t("terms.definitionsTitle")}</Subtitle>
         <Section>
           <BulletPoint>
-            &quot;Software&quot; refers to the Voice Timer mobile application.
+{t("terms.softwareDef")}
           </BulletPoint>
 
           <BulletPoint>
-            &quot;Developer&quot; means the individual developer of the
-            Software.
+{t("terms.developerDef")}
           </BulletPoint>
 
           <BulletPoint>
-            &quot;User&quot; or &quot;You&quot; means any person who installs,
-            accesses, or uses the Software.
+{t("terms.userDef")}
           </BulletPoint>
         </Section>
 
-        <Subtitle>1. Acceptable Use</Subtitle>
+        <Subtitle>{t("terms.acceptableUseTitle")}</Subtitle>
         <Section>
-          <Label>You may not:</Label>
+          <Label>{t("terms.youMayNot")}</Label>
 
-          <BulletPoint>Use the Software for any unlawful purpose.</BulletPoint>
+          <BulletPoint>{t("terms.unlawful")}</BulletPoint>
 
           <BulletPoint>
-            Use the Software in a way that infringes on any third party&apos;s
-            intellectual property rights.
+{t("terms.infringe")}
           </BulletPoint>
         </Section>
 
-        <Subtitle>2. Third-Party Media</Subtitle>
+        <Subtitle>{t("terms.thirdPartyTitle")}</Subtitle>
         <Section>
           <Paragraph>
-            Some media, images, sounds, or other content used within the
-            Software may be the property of third parties (&quot;Third-Party
-            Media&quot;). The Developer has obtained the necessary rights or
-            licenses to use such Third-Party Media within the Software.
+{t("terms.thirdPartyP1")}
           </Paragraph>
 
           <Paragraph>
-            You may not use, modify, distribute, or create derivative works of
-            the Third-Party Media outside of the Software without the permission
-            of the respective copyright holders.
+{t("terms.thirdPartyP2")}
           </Paragraph>
         </Section>
 
-        <Subtitle>3. Disclaimer and Limitation of Liability</Subtitle>
+        <Subtitle>{t("terms.disclaimerTitle")}</Subtitle>
         <Section>
           <Paragraph>
-            The Software is provided &quot;AS IS&quot;, without warranty of any
-            kind, either express or implied, including, without limitation, the
-            implied warranties of &quot;MERCHANTABILITY&quot; and &quot;FITNESS
-            FOR A PARTICULAR PURPOSE&quot;.
+{t("terms.asIs")}
           </Paragraph>
 
           <Paragraph>
-            The Developer does not warrant that the Software will meet your
-            requirements or that it will be &quot;ERROR-FREE&quot;.
+{t("terms.noWarranty")}
           </Paragraph>
 
           <Paragraph>
-            To the fullest extent permitted by applicable law, the Developer
-            shall not be liable for any &quot;INDIRECT&quot;,
-            &quot;INCIDENTAL&quot;, &quot;SPECIAL&quot;, or &quot;CONSEQUENTIAL
-            DAMAGES&quot;, including loss of profits, arising out of or related
-            to your use of or inability to use the Software, even if the
-            Developer has been advised of the possibility of such damages.
+{t("terms.noLiability")}
           </Paragraph>
         </Section>
 
-        <Subtitle>4. Support and Updates</Subtitle>
+        <Subtitle>{t("terms.supportTitle")}</Subtitle>
         <Section>
           <Paragraph>
-            The Developer may, but is not obligated to, provide updates, bug
-            fixes, or other support for the Software. Updates may be provided at
-            the discretion of the Developer, and it is your responsibility to
-            install them as they become available.
+{t("terms.support")}
           </Paragraph>
         </Section>
 
-        <Subtitle>5. Privacy and Data Collection</Subtitle>
+        <Subtitle>{t("terms.privacyTitle")}</Subtitle>
         <Section>
           <Paragraph>
-            The Software does not collect personal data from users.
+{t("terms.privacy")}
           </Paragraph>
         </Section>
 
-        <Subtitle>6. Entire Agreement</Subtitle>
+        <Subtitle>{t("terms.entireAgreementTitle")}</Subtitle>
         <Section>
           <Paragraph>
-            This Agreement constitutes the entire agreement between you and the
-            Developer concerning the use of the Software, and supersedes all
-            prior or contemporaneous communications and proposals, whether
-            electronic, oral, or written, between you and the Developer.
+{t("terms.entireAgreement")}
           </Paragraph>
         </Section>
 
-        <Subtitle>7. Amendments</Subtitle>
+        <Subtitle>{t("terms.amendmentsTitle")}</Subtitle>
         <Section>
           <Paragraph>
-            The Developer reserves the right to amend or modify this Agreement
-            at any time. Any amendments or updates will be posted in the
-            Software or on the Developer&apos;s website. Your continued use of
-            the Software constitutes your acceptance of any changes.
+{t("terms.amendments")}
           </Paragraph>
         </Section>
 
         <Section>
           <Paragraph>
-            By using the Software, you acknowledge that you have read and
-            understand this Agreement and agree to be bound by its terms.
+{t("terms.ackP1")}
           </Paragraph>
 
           <Paragraph>
-            If you do not agree to the terms of this Agreement, you must
-            discontinue use of the Software and uninstall it from your device.
+{t("terms.ackP2")}
           </Paragraph>
         </Section>
 
