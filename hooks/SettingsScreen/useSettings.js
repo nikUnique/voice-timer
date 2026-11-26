@@ -26,7 +26,7 @@ export function useSettings() {
     isSkipCommandsEnabledRef,
     bluetoothHeadsetMicEnabledRef,
     setLanguage,
-    requestLanguageSwitch,
+    setSettingsLoaded,
   } = useSettingsData();
 
   const { timers } = useRefsData();
@@ -67,7 +67,10 @@ export function useSettings() {
           }
           const retrievedSettings = await getItemFromStorage("settings");
 
-          if (!retrievedSettings) return;
+          if (!retrievedSettings) {
+            setSettingsLoaded(true);
+            return;
+          }
           console.log(retrievedSettings);
 
           setAlarmVolume(+retrievedSettings.alarmVolume);
@@ -87,22 +90,24 @@ export function useSettings() {
           bluetoothHeadsetMicEnabledRef.current =
             retrievedSettings.bluetoothHeadsetMicEnabled ?? false;
           setIsHeadsetBroken(retrievedSettings.isHeadsetBroken);
-           setIsVolumeLocked(
-             retrievedSettings.isVolumeLocked ??
-               retrievedSettings.isHeadsetBroken ??
-               false,
-           );
-           if (
-             retrievedSettings.language === "ru" ||
-             retrievedSettings.language === "en"
-           ) {
-             requestLanguageSwitch(retrievedSettings.language);
-           }
+          setIsVolumeLocked(
+            retrievedSettings.isVolumeLocked ??
+              retrievedSettings.isHeadsetBroken ??
+              false,
+          );
+          if (
+            retrievedSettings.language === "ru" ||
+            retrievedSettings.language === "en"
+          ) {
+            setLanguage(retrievedSettings.language);
+          }
         } catch (error) {
           console.error(
             `An error occurred in the load settings function`,
             error,
           );
+        } finally {
+          setSettingsLoaded(true);
         }
       }
 
@@ -122,12 +127,12 @@ export function useSettings() {
       setKeepScreenDim,
       setKeepScreenOnCommand,
       setKeepScreenOnMinutes,
-       setVoiceEnabled,
-       setLanguage,
-       requestLanguageSwitch,
-       timers.length,
-       voiceFeedbackSpeedRef,
-       voiceFeedbackPitchRef,
-     ],
-   );
+      setVoiceEnabled,
+      setLanguage,
+      setSettingsLoaded,
+      timers.length,
+      voiceFeedbackSpeedRef,
+      voiceFeedbackPitchRef,
+    ],
+  );
 }

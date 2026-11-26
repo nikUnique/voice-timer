@@ -99,13 +99,13 @@ export function useCommandsControl({
   // stop recognizer -> release recognizer/model -> load new model -> mark ready ->
   // update active language. The mutex serializes concurrent callers.
   const initializeModel = useCallback(
-    async (targetLanguage = language) => {
+    async (targetLanguage = language, showInitializing = true) => {
       // Skip if the requested model is already the active, ready one.
       if (targetLanguage === language && isReadyRef.current) {
         return;
       }
 
-      setIsLanguageInitializing(true);
+      if (showInitializing) setIsLanguageInitializing(true);
       initializingRef.current = true;
       try {
         await voskModelMutex.runExclusive(async () => {
@@ -146,7 +146,7 @@ export function useCommandsControl({
         console.error(`An error occurred in the load vosk function`, error);
       } finally {
         initializingRef.current = false;
-        setIsLanguageInitializing(false);
+        if (showInitializing) setIsLanguageInitializing(false);
       }
     },
     [
