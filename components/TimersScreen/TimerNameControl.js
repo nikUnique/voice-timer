@@ -55,7 +55,7 @@ export default function TimerNameControl() {
   const inputRef = useRef(null);
 
   const { timers, setTimers } = useRefsData();
-  const { setVoiceEnabled, voiceEnabled } = useSettingsData();
+  const { setVoiceEnabled, voiceEnabled, language } = useSettingsData();
 
   async function changeTimerName() {
     try {
@@ -69,7 +69,12 @@ export default function TimerNameControl() {
       // name the user can pronounce works. These rules only keep names
       // recognisable: 1-2 words, letters only, at least 3 characters.
       const wordCount = lowerCaseName.split(" ").length;
-      const areOnlyLetters = /^[A-Za-z]+( [A-Za-z]+)?$/.test(lowerCaseName);
+      const areOnlyLetters =
+        language === "ru"
+          ? /^[\u0410-\u042F\u0430-\u044F\u0401\u0451]+( [\u0410-\u042F\u0430-\u044F\u0401\u0451]+)?$/.test(
+              lowerCaseName,
+            )
+          : /^[A-Za-z]+( [A-Za-z]+)?$/.test(lowerCaseName);
 
       if (wordCount > 2 || !areOnlyLetters || lowerCaseName.length < 3) {
         console.log(
@@ -152,7 +157,9 @@ export default function TimerNameControl() {
               <View style={styles.textBox}>
                 {!isCorrect && (
                   <Text style={styles.errorText}>
-                    Use 1-2 words of english letters only, at least 3 characters
+                    {language === "ru"
+                      ? "Используйте 1-2 слова только из русских букв, минимум 3 символа"
+                      : "Use 1-2 words of English letters only, at least 3 characters"}
                   </Text>
                 )}
               </View>
@@ -236,9 +243,7 @@ const styles = StyleSheet.create({
   },
 
   textBox: {
-    transform: `translateX(0) translateY(-40%)`,
-    position: "absolute",
-    bottom: SPACE.xxl,
+    marginBottom: SPACE.sm,
   },
 
   errorText: {

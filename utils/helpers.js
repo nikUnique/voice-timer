@@ -225,6 +225,15 @@ export const normalize = (str) => {
   return isRussian ? result.replace(/ё/g, "е") : result;
 };
 
+export function russianGender(name) {
+  const last = String(name ?? "")
+    .trim()
+    .toLowerCase()
+    .slice(-1);
+  if (["а", "я", "ь"].includes(last)) return "f";
+  if (["о", "е", "ё"].includes(last)) return "n";
+  return "m";
+}
 export function hasPhrase(text, phrase) {
   const normalizedText = normalize(text);
   const normalizedPhrase = normalize(phrase);
@@ -304,10 +313,14 @@ export const formatRingingResetSpeech = function (timerNames, language = "en") {
   const isRu = language === "ru";
   if (timerNames.length === 0)
     return isRu ? "Нечего останавливать." : "Nothing to stop.";
-  if (timerNames.length === 1)
+  if (timerNames.length === 1) {
+    const g = russianGender(timerNames[0]);
     return isRu
-      ? `таймер ${timerNames[0]} остановлен.`
+      ? `таймер ${timerNames[0]} ${
+          g === "f" ? "остановлена" : g === "n" ? "остановлено" : "остановлен"
+        }.`
       : `timer ${timerNames[0]} stopped.`;
+  }
 
   const last = timerNames[timerNames.length - 1];
   const rest = timerNames.slice(0, -1);
