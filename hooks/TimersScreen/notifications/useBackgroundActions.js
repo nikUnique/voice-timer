@@ -5,6 +5,7 @@ import { NativeModules } from "react-native";
 
 import { useRefsData } from "../../../context/VoiceRecognizerContext";
 import { emitter, resetTimerEmitter } from "../../../utils/EventEmitter";
+import { STOP as DEFAULT_STOP } from "../../../utils/en_commands";
 import { cleanStop } from "../../../utils/helpers";
 import {
   getSharedObject,
@@ -16,13 +17,13 @@ export function useBackgroundActions() {
     useRefsData();
 
   const resetTimer = useCallback(function resetTimer(name) {
-    resetTimerEmitter.emit(`reset:${name}`);
+    resetTimerEmitter.emit(`${DEFAULT_STOP} ${name}`);
   }, []);
 
   const resetAllTimers = useCallback(
     function resetAllTimers() {
       workingTimersRef.current.map((timerName) => {
-        resetTimerEmitter.emit(`reset:${timerName}`);
+        resetTimerEmitter.emit(`${DEFAULT_STOP} ${timerName}`);
       });
     },
     [workingTimersRef],
@@ -31,7 +32,7 @@ export function useBackgroundActions() {
   const resetAllFinishedTimers = useCallback(function resetAllTimers() {
     updateSharedObject({ resetAllFinishedFromApp: true });
     getSharedObject()?.alertingTimerNames?.map((timerName) => {
-      resetTimerEmitter.emit(`reset:${timerName}`);
+      resetTimerEmitter.emit(`${DEFAULT_STOP} ${timerName}`);
     });
   }, []);
 
