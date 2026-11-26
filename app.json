@@ -16,7 +16,8 @@
     },
     "plugins": [
       "./lib/withNotifeeAndroidFix",
-      "expo-font"
+      "expo-font",
+      "expo-localization"
     ],
     "android": {
       "permissions": [
