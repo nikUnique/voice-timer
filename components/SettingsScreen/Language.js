@@ -7,11 +7,13 @@ import { Colors } from "../../constants/colors";
 import { RADIUS } from "../../constants/radius";
 import { SPACE } from "../../constants/spacing";
 import { FONT } from "../../constants/typography";
+import { useTranslation } from "react-i18next";
 import { useSettingsData } from "../../context/VoiceRecognizerContext";
 import useSettingsFunctions from "../../hooks/SettingsScreen/useSettingsFunctions";
 import useSettingsStyles from "../../hooks/SettingsScreen/useSettingsStyles";
 
 export default memo(function Language() {
+  const { t } = useTranslation();
   const [showLanguage, setShowLanguage] = useState(false);
 
   const { settingSection, setting, heading, settingLabel, settingBtn } =
@@ -46,7 +48,7 @@ export default memo(function Language() {
   return (
     <>
       <View style={settingSection}>
-        <Text style={heading}>Language</Text>
+        <Text style={heading}>{t("settings.language")}</Text>
 
         <View style={[setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
           <Pressable
@@ -60,7 +62,7 @@ export default memo(function Language() {
                 showLanguage && styles.unfoldedBtn,
               ]}
             >
-              Language: {language === "ru" ? "Русский" : "English"}
+              {t("settings.language")}: {language === "ru" ? "Русский" : "English"}
             </Text>
           </Pressable>
 

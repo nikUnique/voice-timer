@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { getLocales } from "expo-localization";
 import useVoiceRecognizerContext from "./useVoiceRecognizerContext";
 
 const VoiceRecognizerContext = createContext();
@@ -17,7 +18,9 @@ const ContactsContext = createContext();
 export default function VoiceRecognizerProvider({ children }) {
   const [isAlarmingScreen, setIsAlarmingScreen] = useState(false);
   const [alertingTimerNames, setAlertingTimerNames] = useState([]);
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = useState(
+    getLocales()?.[0]?.languageCode === "ru" ? "ru" : "en",
+  );
   const [isLocked, setIsLocked] = useState(false);
   const [isLanguageInitializing, setIsLanguageInitializing] = useState(false);
   const [settingsLoaded, setSettingsLoaded] = useState(false);

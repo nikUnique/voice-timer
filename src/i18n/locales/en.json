@@ -1,0 +1,102 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No",
+    "loading": "Loading..."
+  },
+  "app": {
+    "title": "Voice Timer"
+  },
+  "timer": {
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "reset": "Reset",
+    "create": "Create new timer",
+    "name": "Timer name",
+    "defaultDuration": "Default duration"
+  },
+  "navigation": {
+    "timers": "Timer",
+    "createTimer": "Create new timer",
+    "commands": "Commands",
+    "settings": "Settings",
+    "about": "About",
+    "terms": "User Agreement",
+    "history": "History",
+    "attribution": "Attribution",
+    "contacts": "Contacts",
+    "logs": "Logs"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "voiceFeedback": "Voice feedback",
+    "voiceFeedbackSpeed": "Voice feedback speed",
+    "alarmVolume": "Alarm volume",
+    "autoStopAlarm": "Auto-stop alarm",
+    "keepScreenOn": "Keep screen on",
+    "keepScreenDim": "Keep screen dim",
+    "vibration": "Vibration",
+    "bluetoothHeadsetMic": "Bluetooth headset mic",
+    "brokenMic": "Broken mic",
+    "volumeLock": "Volume lock",
+    "skipCommands": "Skip commands",
+    "notifications": "Notifications",
+    "sound": "Sound",
+    "appBehavior": "App behavior",
+    "timerBehavior": "Timer behavior"
+  },
+  "language": {
+    "title": "Language",
+    "english": "English",
+    "russian": "Русский",
+    "select": "Select language",
+    "switching": "Switching language..."
+  },
+  "voice": {
+    "enabled": "Voice enabled",
+    "disabled": "Voice disabled",
+    "listening": "Listening",
+    "notListening": "Not listening",
+    "disabledEmptyState": "Voice commands are disabled. Enable voice in Settings."
+  },
+  "commands": {
+    "title": "Commands",
+    "supported": "Supported commands",
+    "example": "Example",
+    "description": "Description"
+  },
+  "notifications": {
+    "running": "Timer running",
+    "paused": "Timer paused",
+    "complete": "Timer complete",
+    "channelRunning": "Channel with silent mode",
+    "channelAlarm": "Channel with custom sound",
+    "channelNoPopup": "Channel without pop-up notification",
+    "stop": "Stop",
+    "stopAll": "Stop all timers",
+    "reset": "Reset",
+    "resetAll": "Reset all timers",
+    "pause": "Pause",
+    "resume": "Resume",
+    "lessThanMinute": "Less than a minute remains",
+    "timeUp": "Time's up"
+  },
+  "errors": {
+    "generic": "An error occurred",
+    "modelInit": "Failed to initialize speech model",
+    "micPermission": "Microphone permission denied",
+    "ttsUnavailable": "Text-to-speech voice unavailable"
+  },
+  "accessibility": {
+    "languageSelector": "Language selector",
+    "settings": "Settings button"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "common": {
+    "ok": "ОК",
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "delete": "Удалить",
+    "close": "Закрыть",
+    "yes": "Да",
+    "no": "Нет",
+    "loading": "Загрузка..."
+  },
+  "app": {
+    "title": "Голосовой таймер"
+  },
+  "timer": {
+    "start": "Старт",
+    "pause": "Пауза",
+    "resume": "Продолжить",
+    "stop": "Стоп",
+    "reset": "Сброс",
+    "create": "Создать новый таймер",
+    "name": "Имя таймера",
+    "defaultDuration": "Длительность по умолчанию"
+  },
+  "navigation": {
+    "timers": "Таймер",
+    "createTimer": "Создать новый таймер",
+    "commands": "Команды",
+    "settings": "Настройки",
+    "about": "О приложении",
+    "terms": "Пользовательское соглашение",
+    "history": "История",
+    "attribution": "Авторство",
+    "contacts": "Контакты",
+    "logs": "Журнал"
+  },
+  "settings": {
+    "title": "Настройки",
+    "language": "Язык",
+    "voiceFeedback": "Голосовая обратная связь",
+    "voiceFeedbackSpeed": "Скорость голосовой обратной связи",
+    "alarmVolume": "Громкость будильника",
+    "autoStopAlarm": "Автоостановка будильника",
+    "keepScreenOn": "Не гасить экран",
+    "keepScreenDim": "Приглушать экран",
+    "vibration": "Вибрация",
+    "bluetoothHeadsetMic": "Микрофон Bluetooth-гарнитуры",
+    "brokenMic": "Сломанный микрофон",
+    "volumeLock": "Блокировка громкости",
+    "skipCommands": "Команды пропуска",
+    "notifications": "Уведомления",
+    "sound": "Звук",
+    "appBehavior": "Поведение приложения",
+    "timerBehavior": "Поведение таймера"
+  },
+  "language": {
+    "title": "Язык",
+    "english": "English",
+    "russian": "Русский",
+    "select": "Выберите язык",
+    "switching": "Смена языка..."
+  },
+  "voice": {
+    "enabled": "Голос включён",
+    "disabled": "Голос выключен",
+    "listening": "Слушаю",
+    "notListening": "Не слушаю",
+    "disabledEmptyState": "Голосовые команды выключены. Включите голос в настройках."
+  },
+  "commands": {
+    "title": "Команды",
+    "supported": "Поддерживаемые команды",
+    "example": "Пример",
+    "description": "Описание"
+  },
+  "notifications": {
+    "running": "Таймер запущен",
+    "paused": "Таймер на паузе",
+    "complete": "Таймер завершён",
+    "channelRunning": "Канал без всплывающих уведомлений",
+    "channelAlarm": "Канал с пользовательским звуком",
+    "channelNoPopup": "Канал без всплывающих уведомлений",
+    "stop": "Стоп",
+    "stopAll": "Остановить все таймеры",
+    "reset": "Сбросить",
+    "resetAll": "Сбросить все таймеры",
+    "pause": "Пауза",
+    "resume": "Продолжить",
+    "lessThanMinute": "Осталось меньше минуты",
+    "timeUp": "Время вышло"
+  },
+  "errors": {
+    "generic": "Произошла ошибка",
+    "modelInit": "Не удалось инициализировать модель распознавания",
+    "micPermission": "Нет доступа к микрофону",
+    "ttsUnavailable": "Голос TTS недоступен"
+  },
+  "accessibility": {
+    "languageSelector": "Выбор языка",
+    "settings": "Кнопка настроек"
+  }
+}
