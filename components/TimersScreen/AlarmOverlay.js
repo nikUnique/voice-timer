@@ -29,7 +29,7 @@ const AlarmOverlay = ({ navigation }) => {
 
   const { alertingTimerNames } = useRecognizerData();
 
-  const { currentActivityRef, commandsRef } = useRefsData();
+  const { currentActivityRef } = useRefsData();
 
   useEffect(
     function () {
@@ -48,15 +48,14 @@ const AlarmOverlay = ({ navigation }) => {
   );
 
   const onDismiss = useCallback(
-    function () {
-      const { STOP } = commandsRef?.current ?? {};
-      getSharedObject().alertingTimerNames.map((alertingTimer) =>
-        resetTimerEmitter.emit(`${STOP.toLowerCase()} ${alertingTimer}`),
-      );
-      navigation.goBack();
-    },
-    [commandsRef, navigation],
-  );
+     function () {
+       getSharedObject().alertingTimerNames.map((alertingTimer) =>
+         resetTimerEmitter.emit(`reset:${alertingTimer}`),
+       );
+       navigation.goBack();
+     },
+     [navigation],
+   );
 
   useEffect(
     function () {

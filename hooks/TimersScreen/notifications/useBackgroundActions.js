@@ -3,9 +3,7 @@ import notifee, { EventType } from "@notifee/react-native";
 import { useCallback, useEffect } from "react";
 import { NativeModules } from "react-native";
 
-import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
-import { STOP as RU_STOP } from "../../../utils/ru_commands";
-import { STOP as DEFAULT_STOP } from "../../../utils/en_commands";
+import { useRefsData } from "../../../context/VoiceRecognizerContext";
 import { emitter, resetTimerEmitter } from "../../../utils/EventEmitter";
 import { cleanStop } from "../../../utils/helpers";
 import {
@@ -14,33 +12,28 @@ import {
 } from "../../../utils/sharedVariables";
 
 export function useBackgroundActions() {
-  const { workingTimersRef, leastTimeTimerRef, currentActivityRef, commandsRef } =
+  const { workingTimersRef, leastTimeTimerRef, currentActivityRef } =
     useRefsData();
-  const { language } = useSettingsData();
 
   const resetTimer = useCallback(function resetTimer(name) {
-    resetTimerEmitter.emit(`${commandsRef.current?.STOP ?? (language === "ru" ? RU_STOP : DEFAULT_STOP)} ${name}`);
-  }, [commandsRef, language]);
+    resetTimerEmitter.emit(`reset:${name}`);
+  }, []);
 
   const resetAllTimers = useCallback(
     function resetAllTimers() {
       workingTimersRef.current.map((timerName) => {
-        resetTimerEmitter.emit(
-          `${commandsRef.current?.STOP ?? (language === "ru" ? RU_STOP : DEFAULT_STOP)} ${timerName}`,
-        );
+        resetTimerEmitter.emit(`reset:${timerName}`);
       });
     },
-[workingTimersRef, commandsRef, language],
+    [workingTimersRef],
   );
 
   const resetAllFinishedTimers = useCallback(function resetAllTimers() {
     updateSharedObject({ resetAllFinishedFromApp: true });
     getSharedObject()?.alertingTimerNames?.map((timerName) => {
-      resetTimerEmitter.emit(
-        `${commandsRef.current?.STOP ?? (language === "ru" ? RU_STOP : DEFAULT_STOP)} ${timerName}`,
-      );
+      resetTimerEmitter.emit(`reset:${timerName}`);
     });
-  }, [commandsRef, language]);
+  }, []);
 
   const pauseTimer = useCallback(
     async function pauseTimer() {
