@@ -40,6 +40,7 @@ export function getRunningTimerCounts(timers = [], workingTimerNames = []) {
 }
 
 export function formatDurationSpeech(seconds, language = "en", accusative = false) {
+  if (!Number.isFinite(seconds)) seconds = 0;
   const remainingSeconds = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(remainingSeconds / 3600);
   const minutes = Math.floor((remainingSeconds % 3600) / 60);
