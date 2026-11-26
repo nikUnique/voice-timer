@@ -49,7 +49,10 @@ export default memo(function Language() {
         <Text style={heading}>Language</Text>
 
         <View style={[setting, { borderBottomWidth: 0, marginBottom: 0 }]}>
-          <Pressable onPress={() => setShowLanguage(!showLanguage)} disabled={isLanguageInitializing}>
+          <Pressable
+            onPress={() => setShowLanguage(!showLanguage)}
+            disabled={isLanguageInitializing}
+          >
             <Text
               style={[
                 settingLabel,
@@ -76,7 +79,7 @@ export default memo(function Language() {
                     setShowLanguage(false);
                     updateSettingsInStorage("language", option.value);
                     setVoiceEnabled(false);
-                    setTimeout(() => setVoiceEnabled(true), 1000);
+                    setTimeout(() => setVoiceEnabled(true), 100);
                   }}
                 >
                   <View
