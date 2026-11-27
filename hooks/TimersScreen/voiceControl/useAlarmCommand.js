@@ -12,6 +12,7 @@ import {
   setItemInStorage,
 } from "../../../utils/helpers";
 import { updateSharedObject } from "../../../utils/sharedVariables";
+import { toAccusativeVariants } from "../../../utils/ru_declension";
 import { DEFAULT_ALARM_NAMES, DEFAULT_ALARM_NAMES_RU, MAX_ALARM_TIMERS } from "../../../utils/config";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 import * as enSpeech from "../../../utils/en_speech";
@@ -121,8 +122,27 @@ function parseAbsoluteTime(expression, language) {
   }
 
   let period = null;
-  const lastToken = expression[expression.length - 1];
-  if (!isRussian && ["am", "pm"].includes(lastToken)) period = expression.pop();
+  if (isRussian) {
+    const len = expression.length;
+    if (
+      len >= 2 &&
+      expression[len - 2] === "до" &&
+      expression[len - 1] === "полудня"
+    ) {
+      period = "am";
+      expression.splice(len - 2, 2);
+    } else if (
+      len >= 2 &&
+      expression[len - 2] === "после" &&
+      expression[len - 1] === "полудня"
+    ) {
+      period = "pm";
+      expression.splice(len - 2, 2);
+    }
+  } else {
+    const lastToken = expression[expression.length - 1];
+    if (["am", "pm"].includes(lastToken)) period = expression.pop();
+  }
 
   let hour = wordsToNumber([expression[0]], language);
   let consumed = 1;
@@ -242,9 +262,17 @@ export function useAlarmCommand({ lastCommandRef }) {
       .map((timer) => ({
         timer,
         words: timer.name.toLowerCase().split(" "),
+        variants: (language === "ru"
+          ? [timer.name, ...toAccusativeVariants(timer.name)]
+          : [timer.name]
+        )
+          .map((v) => v.toLowerCase().split(" "))
+          .filter(Boolean),
       }))
-      .filter(({ words }) =>
-        words.every((word, index) => wordsAfterSet[index] === word),
+      .filter(({ variants }) =>
+        variants.some((words) =>
+          words.every((word, index) => wordsAfterSet[index] === word),
+        ),
       )
       .sort((a, b) => b.words.length - a.words.length)[0]?.timer;
 
