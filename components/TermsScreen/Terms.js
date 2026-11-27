@@ -1,9 +1,8 @@
 /* eslint-disable react-native/no-raw-text */
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useCallback, useEffect, useState } from "react";
+import { useNavigation } from "@react-navigation/native";
+import { useEffect } from "react";
 import {
   Alert,
-  BackHandler,
   ScrollView,
   StyleSheet,
   View,
@@ -15,14 +14,12 @@ import { Colors } from "../../constants/colors";
 import { SPACE } from "../../constants/spacing";
 import { FONT } from "../../constants/typography";
 import { WEIGHT } from "../../constants/weight";
-import IconButton from "../../ui/IconButton";
 import Section from "../../ui/Section";
 import { BulletPoint, Label, Paragraph, Subtitle } from "../../ui/TextUnits";
 import { getItemFromStorage } from "../../utils/helpers";
 
 export default function Terms() {
   const { t } = useTranslation();
-  const [isAccepted, setIsAccepted] = useState(false);
   const navigation = useNavigation();
 
   useEffect(
@@ -30,7 +27,6 @@ export default function Terms() {
       async function load() {
         const userAgreement = await getItemFromStorage("termsAgreement");
 
-        setIsAccepted(userAgreement);
 
         if (!userAgreement)
           Alert.alert(
@@ -45,55 +41,12 @@ export default function Terms() {
     [navigation, t],
   );
 
-  useEffect(
-    function () {
-      if (!isAccepted) {
-        navigation.setOptions({
-          headerLeft: () => (
-            <IconButton
-              icon='arrow-back'
-              color={Colors.primaryTint90}
-              size={FONT.title}
-              style={{ marginRight: SPACE.xxxl }}
-              onPress={BackHandler.exitApp}
-            />
-          ),
-        });
-      }
-
-      if (isAccepted) {
-        navigation.setOptions({
-          headerLeft: undefined,
-        });
-      }
-    },
-    [isAccepted, navigation],
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      const onBackPress = () => true;
-
-      const subscription = BackHandler.addEventListener(
-        "hardwareBackPress",
-        onBackPress,
-      );
-
-      return () => subscription.remove();
-    }, []),
-  );
-
   const title = {
     marginBottom: SPACE.xxl,
     color: Colors.primaryTint90,
     fontWeight: WEIGHT.bold,
     marginTop: SPACE.md,
     fontSize: FONT.heading,
-  };
-
-  const acceptedText = {
-    color: Colors.primaryTint90,
-    fontSize: FONT.body,
   };
 
   return (
@@ -190,9 +143,6 @@ export default function Terms() {
           </Paragraph>
         </Section>
 
-        {isAccepted && (
-          <Text style={acceptedText}>{t("terms.accepted")}</Text>
-        )}
       </View>
     </ScrollView>
   );
