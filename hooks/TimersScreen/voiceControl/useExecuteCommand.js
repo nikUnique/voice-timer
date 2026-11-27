@@ -11,6 +11,10 @@ import {
   normalize,
   sleep,
   russianGender,
+  russianPlural,
+  russianStarted,
+  russianResumed,
+  russianStopped,
 } from "../../../utils/helpers";
 import * as enSpeech from "../../../utils/en_speech";
 import * as ruSpeech from "../../../utils/ru_speech";
@@ -55,20 +59,31 @@ export function useExecuteCommand({
 
   const formatSingleTimerSpeech = useCallback(
     ({ name, remainingSeconds, paused, ringing, isActive }) => {
-      const gender = russianGender(name);
-      if (language === "ru") {
-        if (!ringing && !isActive)
-          return `${name} ${gender === "f" ? "не активна" : gender === "n" ? "не активно" : "не активен"}.`;
-        if (ringing) return `${name} звонит.`;
+       const gender = russianGender(name);
+       const plural = russianPlural(name);
+       if (language === "ru") {
+         if (!ringing && !isActive)
+           return `${name} ${
+             plural
+               ? "не активны"
+               : gender === "f"
+                 ? "не активна"
+                 : gender === "n"
+                   ? "не активно"
+                   : "не активен"
+           }.`;
+         if (ringing) return `${name} ${plural ? "звонят" : "звонит"}.`;
         const timeStr = formatDurationSpeech(remainingSeconds, language);
-        const state =
-          paused
-            ? "на паузе"
-            : gender === "f"
-              ? "запущена"
-              : gender === "n"
-                ? "запущено"
-                : "запущен";
+         const state =
+           paused
+             ? "на паузе"
+             : plural
+               ? "запущены"
+               : gender === "f"
+                 ? "запущена"
+                 : gender === "n"
+                   ? "запущено"
+                   : "запущен";
         return `${name} ${state}. Осталось ${timeStr}.`;
       }
       if (!ringing && !isActive) return `${name} is not active.`;
@@ -226,13 +241,7 @@ export function useExecuteCommand({
             commandExecuted = true;
             spokenFeedback =
               language === "ru"
-                ? `${name} ${
-                    russianGender(name) === "f"
-                      ? "запущена"
-                      : russianGender(name) === "n"
-                        ? "запущено"
-                        : "запущен"
-                  }`
+                ? `${name} ${russianStarted(name)}`
                 : `${name} started`;
             lastCommandRef.current = `${START} ${name}`;
           }
@@ -275,13 +284,7 @@ export function useExecuteCommand({
           commandExecuted = true;
           spokenFeedback =
             language === "ru"
-              ? `${name} ${
-                  russianGender(name) === "f"
-                    ? "продолжена"
-                    : russianGender(name) === "n"
-                      ? "продолжено"
-                      : "продолжен"
-                }`
+              ? `${name} ${russianResumed(name)}`
               : `${name} resumed`;
           lastCommandRef.current = `${RESUME} ${name}`;
         }
@@ -312,13 +315,7 @@ export function useExecuteCommand({
             activateTimerRef.current(index);
             spokenFeedback =
               language === "ru"
-                ? `${name} ${
-                    russianGender(name) === "f"
-                      ? "остановлена"
-                      : russianGender(name) === "n"
-                        ? "остановлено"
-                        : "остановлен"
-                  }`
+                ? `${name} ${russianStopped(name)}`
                 : `${name} stopped`;
             lastCommandRef.current = `${STOP} ${name}`;
           }
@@ -343,13 +340,7 @@ export function useExecuteCommand({
             commandExecuted = true;
             spokenFeedback =
               language === "ru"
-                ? `${name} ${
-                    russianGender(name) === "f"
-                      ? "запущена"
-                      : russianGender(name) === "n"
-                        ? "запущено"
-                        : "запущен"
-                  }`
+                ? `${name} ${russianStarted(name)}`
                 : `${name} started`;
             lastCommandRef.current = `${START} ${name}`;
           }
