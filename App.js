@@ -14,6 +14,7 @@ import {
   Platform,
   StatusBar,
   StyleSheet,
+  Text,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -26,6 +27,7 @@ import ContextMenu from "./components/TimersScreen/ContextMenu";
 import TimerNameControl from "./components/TimersScreen/TimerNameControl";
 import { Colors } from "./constants/colors";
 import i18n from "./src/i18n";
+import { useTranslation } from "react-i18next";
 import { FONT } from "./constants/typography";
 import VoiceRecognizerProvider, {
   useContactsData,
@@ -55,7 +57,17 @@ import LogsScreen from "./screens/LogsScreen";
 
 const Stack = createNativeStackNavigator();
 
+function HeaderTitle({ titleKey, children }) {
+  const { t } = useTranslation();
+  return (
+    <Text style={{ color: Colors.primaryTint90, fontSize: FONT.heading }}>
+      {titleKey ? t(titleKey) : children}
+    </Text>
+  );
+}
+
 function AppWithContext() {
+  const navigationRef = useRef(null);
   const [modalIsVisible, setModalIsVisible] = useState(false);
   const [bootVisible, setBootVisible] = useState(true);
   const [bootGone, setBootGone] = useState(false);
@@ -130,6 +142,7 @@ function AppWithContext() {
       i18n.changeLanguage(language);
     }
   }, [language]);
+
 
   useEffect(
     function () {
@@ -217,7 +230,7 @@ function AppWithContext() {
           { marginBottom: insets.bottom },
         ]}
       >
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef}>
           <ContextMenu
             modalIsVisible={modalIsVisible}
             onToggleModal={handleToggleModal}
@@ -246,7 +259,7 @@ function AppWithContext() {
                 name="TimersScreen"
                 component={TimersScreen}
                 options={{
-                  title: i18n.t("navigation.timers"),
+                  headerTitle: () => <HeaderTitle titleKey="navigation.timers" />,
 
                   headerRight: () => {
                     return (
@@ -273,7 +286,7 @@ function AppWithContext() {
                 name="CreateTimerScreen"
                 component={CreateTimerScreen}
                 options={{
-                  title: i18n.t("navigation.createTimer"),
+                  headerTitle: () => <HeaderTitle titleKey="navigation.createTimer" />,
                 }}
               />
             }
@@ -290,56 +303,56 @@ function AppWithContext() {
               name="CommandsScreen"
               component={CommandsScreen}
               options={{
-                title: i18n.t("navigation.commands"),
+                headerTitle: () => <HeaderTitle titleKey="navigation.commands" />,
               }}
             />
             <Stack.Screen
               name="SettingsScreen"
               component={SettingsScreen}
               options={{
-                title: i18n.t("navigation.settings"),
+                headerTitle: () => <HeaderTitle titleKey="navigation.settings" />,
               }}
             />
             <Stack.Screen
               name="AboutScreen"
               component={AboutScreen}
               options={{
-                title: i18n.t("navigation.about"),
+                headerTitle: () => <HeaderTitle titleKey="navigation.about" />,
               }}
             />
             <Stack.Screen
               name="TermsScreen"
               component={TermsScreen}
               options={{
-                title: i18n.t("navigation.terms"),
+                headerTitle: () => <HeaderTitle titleKey="navigation.terms" />,
               }}
             />
             <Stack.Screen
               name="HistoryScreen"
               component={HistoryScreen}
               options={{
-                title: i18n.t("navigation.history"),
+                headerTitle: () => <HeaderTitle titleKey="navigation.history" />,
               }}
             />
             <Stack.Screen
               name="AttributionScreen"
               component={AttributionScreen}
               options={{
-                title: i18n.t("navigation.attribution"),
+                headerTitle: () => <HeaderTitle titleKey="navigation.attribution" />,
               }}
             />
             <Stack.Screen
               name="ContactsScreen"
               component={ContactsScreen}
               options={{
-                title: i18n.t("navigation.contacts"),
+                headerTitle: () => <HeaderTitle titleKey="navigation.contacts" />,
               }}
             />
             <Stack.Screen
               name="LogsScreen"
               component={LogsScreen}
               options={{
-                title: i18n.t("navigation.logs"),
+                headerTitle: () => <HeaderTitle titleKey="navigation.logs" />,
               }}
             />
             {
