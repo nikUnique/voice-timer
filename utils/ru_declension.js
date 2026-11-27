@@ -78,6 +78,12 @@ function dativeCandidates(word) {
   const out = new Set();
   if (!word) return [];
 
+  if (word.endsWith("ы") || word.endsWith("и")) {
+    out.add(word.slice(0, -1) + "ам");
+    out.add(word.slice(0, -1) + "ям");
+    return [...out];
+  }
+
   adjectiveDative(word, out);
 
   if (word.endsWith("ия")) {
@@ -114,6 +120,21 @@ function genitiveCandidates(word) {
   const out = new Set();
   if (!word) return [];
 
+  if (word.endsWith("ы") || word.endsWith("и")) {
+    if (word.endsWith("очки")) {
+      out.add(word.slice(0, -2) + "ек");
+    }
+    if (word.endsWith("ечки")) {
+      out.add(word.slice(0, -2) + "ек");
+    }
+    const stem = word.slice(0, -1);
+    out.add(stem + "ов");
+    out.add(stem + "ей");
+    out.add(stem + "ев");
+    out.add(stem + "ек");
+    return [...out];
+  }
+
   adjectiveGenitive(word, out);
 
   if (word.endsWith("ия")) {
@@ -123,8 +144,15 @@ function genitiveCandidates(word) {
   } else if (word.endsWith("я")) {
     out.add(word.slice(0, -1) + "и");
   } else if (word.endsWith("а")) {
-    out.add(word.slice(0, -1) + "ы");
-    out.add(word.slice(0, -1) + "и");
+    const stem = word.slice(0, -1);
+    const lastStem = stem.slice(-1);
+    if (["к", "г", "х", "ж", "ш", "щ", "ч", "ц"].includes(lastStem)) {
+      out.add(stem + "и");
+    } else {
+      out.add(stem + "ы");
+    }
+    out.add(stem + "и");
+    out.add(stem + "ы");
   } else if (word.endsWith("о")) {
     out.add(word.slice(0, -1) + "а");
   } else if (word.endsWith("е")) {
@@ -144,6 +172,11 @@ function genitiveCandidates(word) {
 function accusativeCandidates(word) {
   const out = new Set();
   if (!word) return [];
+
+  if (word.endsWith("ы") || word.endsWith("и")) {
+    out.add(word);
+    return [...out];
+  }
 
   adjectiveAccusative(word, out);
 

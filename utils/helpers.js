@@ -226,6 +226,13 @@ export const normalize = (str) => {
   return isRussian ? result.replace(/ё/g, "е") : result;
 };
 
+export function russianPlural(name) {
+  const last = String(name ?? "")
+    .trim()
+    .toLowerCase()
+    .slice(-1);
+  return ["ы", "и"].includes(last);
+}
 export function russianGender(name) {
   const last = String(name ?? "")
     .trim()
@@ -316,10 +323,15 @@ export const formatRingingResetSpeech = function (timerNames, language = "en") {
     return isRu ? "Нечего останавливать." : "Nothing to stop.";
   if (timerNames.length === 1) {
     const g = russianGender(timerNames[0]);
+    const verb = russianPlural(timerNames[0])
+      ? "остановлены"
+      : g === "f"
+        ? "остановлена"
+        : g === "n"
+          ? "остановлено"
+          : "остановлен";
     return isRu
-      ? `таймер ${timerNames[0]} ${
-          g === "f" ? "остановлена" : g === "n" ? "остановлено" : "остановлен"
-        }.`
+      ? `таймер ${timerNames[0]} ${verb}.`
       : `timer ${timerNames[0]} stopped.`;
   }
 
@@ -347,3 +359,19 @@ export const backgroundTask = async () => {
     console.error("Error with task:", error);
   }
 };
+
+export function russianStarted(name) {
+  if (russianPlural(name)) return "запущены";
+  const g = russianGender(name);
+  return g === "f" ? "запущена" : g === "n" ? "запущено" : "запущен";
+}
+export function russianResumed(name) {
+  if (russianPlural(name)) return "продолжены";
+  const g = russianGender(name);
+  return g === "f" ? "продолжена" : g === "n" ? "продолжено" : "продолжен";
+}
+export function russianStopped(name) {
+  if (russianPlural(name)) return "остановлены";
+  const g = russianGender(name);
+  return g === "f" ? "остановлена" : g === "n" ? "остановлено" : "остановлен";
+}
