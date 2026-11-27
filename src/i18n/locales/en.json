@@ -355,9 +355,7 @@
     "entireAgreementTitle": "6. Entire Agreement",
     "entireAgreement": "This Agreement constitutes the entire agreement between you and the Developer concerning the use of the Software, and supersedes all prior or contemporaneous communications and proposals, whether electronic, oral, or written, between you and the Developer.",
     "amendmentsTitle": "7. Amendments",
-    "amendments": "The Developer may amend or update this Agreement at any time. The revised version will be made available in the Software or on the Developer's website. Unless otherwise stated, changes take effect when published. By continuing to use the Software after the changes take effect, you agree to the revised Agreement.",
-    "ackP1": "By using the Software, you acknowledge that you have read and understand this Agreement and agree to be bound by its terms.",
-    "ackP2": "If you do not agree to the terms of this Agreement, you must discontinue use of the Software and uninstall it from your device."
+    "amendments": "The Developer may amend or update this Agreement at any time. The revised version will be made available in the Software or on the Developer's website. Unless otherwise stated, changes take effect when published. By continuing to use the Software after the changes take effect, you agree to the revised Agreement."
   },
   "about": {
     "title": "About",
