@@ -80,12 +80,12 @@ export default function useSettingsFunctions() {
 
   const autoStopTimeoutLabel = useCallback(function (secs) {
     if (secs < 60) {
-      return i18n.t("settings.timerBehavior.seconds_other", { count: secs, lng: language });
+      return i18n.t("settings.timerBehavior.seconds", { count: secs, lng: language });
     }
 
     if (secs >= 60) {
       const minutes = secs / 60;
-      return i18n.t("settings.timerBehavior.minutes_other", { count: minutes, lng: language });
+      return i18n.t("settings.timerBehavior.minutes", { count: minutes, lng: language });
     }
   }, [language]);
 
