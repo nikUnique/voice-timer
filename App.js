@@ -20,7 +20,7 @@ import {
 } from "react-native";
 
 import Tts from "react-native-tts";
-import AgreementAlert from "./components/TimersScreen/AgreementAlert";
+// import AgreementAlert from "./components/TimersScreen/AgreementAlert";
 import BootOverlay from "./components/BootOverlay";
 import AlarmOverlay from "./components/TimersScreen/AlarmOverlay";
 import ContextMenu from "./components/TimersScreen/ContextMenu";
@@ -235,7 +235,7 @@ function AppWithContext() {
             modalIsVisible={modalIsVisible}
             onToggleModal={handleToggleModal}
           />
-          <AgreementAlert />
+          {/* <AgreementAlert /> */}
 
           <Stack.Navigator
             screenOptions={{
