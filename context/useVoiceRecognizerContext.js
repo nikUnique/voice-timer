@@ -94,8 +94,11 @@ export default function useVoiceRecognizerContext({
         "на",
         "через",
         "и",
-        "полночь",
-        "полдень",
+         "полночь",
+         "полдень",
+         "до",
+         "после",
+         "полудня",
         "час",
         "часа",
         "часов",
@@ -222,12 +225,28 @@ export default function useVoiceRecognizerContext({
         }),
         ...timers
           .filter(isAlarmTimer)
-          .flatMap((timer) => [
-            `${language === "ru" ? "установи" : "set"} ${timer.name}`.toLowerCase(),
-            `${language === "ru" ? "установи" : "set"} ${timer.name} ${language === "ru" ? "в" : "at"}`.toLowerCase(),
-            `${language === "ru" ? "установи" : "set"} ${timer.name} ${language === "ru" ? "на" : "for"}`.toLowerCase(),
-            `${language === "ru" ? "установи" : "set"} ${timer.name} ${language === "ru" ? "через" : "in"}`.toLowerCase(),
-          ]),
+          .flatMap((timer) => {
+            const variants =
+              language === "ru"
+                ? [
+                    timer.name,
+                    ...toAccusativeVariants(timer.name),
+                  ]
+                : [timer.name];
+            const uniqueVariants = [
+              ...new Set(
+                variants
+                  .map((value) => String(value).trim().toLowerCase())
+                  .filter(Boolean),
+              ),
+            ];
+            return uniqueVariants.flatMap((variant) => [
+              `${language === "ru" ? "установи" : "set"} ${variant}`.toLowerCase(),
+              `${language === "ru" ? "установи" : "set"} ${variant} ${language === "ru" ? "в" : "at"}`.toLowerCase(),
+              `${language === "ru" ? "установи" : "set"} ${variant} ${language === "ru" ? "на" : "for"}`.toLowerCase(),
+              `${language === "ru" ? "установи" : "set"} ${variant} ${language === "ru" ? "через" : "in"}`.toLowerCase(),
+            ]);
+          }),
         ...contacts.flatMap((contact) => {
           const variants = [
             contact.name,
