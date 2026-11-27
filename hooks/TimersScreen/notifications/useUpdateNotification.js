@@ -4,7 +4,6 @@ import { AppState, NativeModules } from "react-native";
 
 import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
 import i18n from "../../../src/i18n";
-import { formatDurationSpeech } from "../../../utils/helpers";
 import {
   getSharedObject,
   updateSharedObject,
@@ -116,8 +115,8 @@ export function useUpdateNotification({
         const seconds = Number.isFinite(+rawTimeLeft) ? +rawTimeLeft : 0;
 
         let basicLabel = language === "ru"
-          ? formatDurationSpeech(seconds, "ru")
-          : `${seconds >= 3600 ? Math.floor(seconds / 3600) + "h" : ""} ${seconds >= 60 ? Math.floor(seconds / 60) % 60 + "m" : ""}`;
+          ? `${seconds >= 3600 ? Math.floor(seconds / 3600) + "ч" : ""} ${seconds >= 60 ? Math.floor(seconds / 60) % 60 + "м" : ""}`.trim()
+          : `${seconds >= 3600 ? Math.floor(seconds / 3600) + "h" : ""} ${seconds >= 60 ? Math.floor(seconds / 60) % 60 + "m" : ""}`.trim();
 
           const activeCount = workingTimersRef.current?.length - alertingTimerNamesRef.current?.length;
           const timerWord = language === "ru"
