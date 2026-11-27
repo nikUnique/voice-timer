@@ -179,6 +179,7 @@
     },
     "placeholders": {
       "timerName": "[timer name]",
+      "timerNameGenitive": "[timer name]",
       "alarmName": "[alarm name]",
       "timeOrDuration": "[at/for time | in duration]",
       "contactName": "[contact name]",

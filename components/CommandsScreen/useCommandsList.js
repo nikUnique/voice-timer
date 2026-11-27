@@ -8,7 +8,7 @@ import {
   useSettingsData,
 } from "../../context/VoiceRecognizerContext";
 import { capitalize } from "../../utils/helpers";
-import { toGenitiveVariants } from "../../utils/ru_declension";
+import { toGenitiveVariants, toAccusativeVariants } from "../../utils/ru_declension";
 import { emitter } from "../../utils/EventEmitter";
 import {
   CALL_TIMEOUT,
@@ -203,13 +203,18 @@ export function useCommandsList() {
       [
         {
           command: `${capitalize(START)} ${t("commands.placeholders.timerName")}`,
-          example: `${capitalize(START)} ${t("commands.exampleTimerName")}`,
+          example: `${capitalize(START)} ${
+            language === "ru"
+              ? toAccusativeVariants(t("commands.exampleTimerName"))[0] ||
+                t("commands.exampleTimerName")
+              : t("commands.exampleTimerName")
+          }`,
           description: t("commands.descriptions.start"),
           icon: "play-outline",
           badge: t("commands.badges.start"),
         },
         {
-          command: `${capitalize(PAUSE)} ${t("commands.placeholders.timerName")}`,
+          command: `${capitalize(PAUSE)} ${t("commands.placeholders.timerNameGenitive")}`,
           example: `${capitalize(PAUSE)} ${
             language === "ru"
               ? toGenitiveVariants(t("commands.exampleTimerName"))[0] ||
@@ -222,14 +227,24 @@ export function useCommandsList() {
         },
         {
           command: `${capitalize(RESUME)} ${t("commands.placeholders.timerName")}`,
-          example: `${capitalize(RESUME)} ${t("commands.exampleTimerName")}`,
+          example: `${capitalize(RESUME)} ${
+            language === "ru"
+              ? toAccusativeVariants(t("commands.exampleTimerName"))[0] ||
+                t("commands.exampleTimerName")
+              : t("commands.exampleTimerName")
+          }`,
           description: t("commands.descriptions.resume"),
           icon: "play-skip-forward-outline",
           badge: t("commands.badges.resume"),
         },
         {
           command: `${capitalize(STOP)} ${t("commands.placeholders.timerName")}`,
-          example: `${capitalize(STOP)} ${t("commands.exampleTimerName")}`,
+          example: `${capitalize(STOP)} ${
+            language === "ru"
+              ? toAccusativeVariants(t("commands.exampleTimerName"))[0] ||
+                t("commands.exampleTimerName")
+              : t("commands.exampleTimerName")
+          }`,
           description: t("commands.descriptions.stop"),
           icon: "refresh-outline",
           badge: t("commands.badges.stop"),
