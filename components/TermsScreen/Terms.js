@@ -1,12 +1,9 @@
 /* eslint-disable react-native/no-raw-text */
-import CheckBox from "@react-native-community/checkbox";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   BackHandler,
-  Button,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
@@ -21,22 +18,12 @@ import { WEIGHT } from "../../constants/weight";
 import IconButton from "../../ui/IconButton";
 import Section from "../../ui/Section";
 import { BulletPoint, Label, Paragraph, Subtitle } from "../../ui/TextUnits";
-import { getItemFromStorage, setItemInStorage } from "../../utils/helpers";
+import { getItemFromStorage } from "../../utils/helpers";
 
 export default function Terms() {
   const { t } = useTranslation();
   const [isAccepted, setIsAccepted] = useState(false);
-  const [isRead, setIsRead] = useState(false);
   const navigation = useNavigation();
-
-  function handleAccept(hasAccepted) {
-    setIsAccepted(!isAccepted);
-    setItemInStorage("termsAgreement", !isAccepted);
-
-    if (hasAccepted === true) {
-      navigation.goBack();
-    }
-  }
 
   useEffect(
     function () {
@@ -44,7 +31,6 @@ export default function Terms() {
         const userAgreement = await getItemFromStorage("termsAgreement");
 
         setIsAccepted(userAgreement);
-        setIsRead(userAgreement);
 
         if (!userAgreement)
           Alert.alert(
@@ -103,11 +89,6 @@ export default function Terms() {
     fontWeight: WEIGHT.bold,
     marginTop: SPACE.md,
     fontSize: FONT.heading,
-  };
-
-  const checkboxLabel = {
-    color: Colors.primaryTint90,
-    fontSize: FONT.body,
   };
 
   const acceptedText = {
@@ -209,47 +190,6 @@ export default function Terms() {
           </Paragraph>
         </Section>
 
-        <Section>
-          <Paragraph>
-{t("terms.ackP1")}
-          </Paragraph>
-
-          <Paragraph>
-{t("terms.ackP2")}
-          </Paragraph>
-        </Section>
-
-        <Pressable
-          onPress={() => setIsRead(!isRead)}
-          disabled={isAccepted}
-        >
-          <View style={styles.checkboxContainer}>
-            <CheckBox
-              value={isRead}
-              onValueChange={setIsRead}
-              tintColors={{
-                true: isAccepted ? Colors.grayTint70 : Colors.primaryTint70,
-                false: Colors.primaryTint90,
-              }}
-              disabled={isAccepted}
-            />
-            <Text style={checkboxLabel}>
-              {t("terms.checkboxLabel")}
-            </Text>
-          </View>
-        </Pressable>
-
-        {
-          <View style={styles.acceptButton}>
-            <Button
-              title={isAccepted ? t("terms.decline") : t("terms.accept")}
-              color={Colors.primaryTint40}
-              onPress={() => handleAccept(!isAccepted)}
-              disabled={!isRead && !isAccepted}
-            />
-          </View>
-        }
-
         {isAccepted && (
           <Text style={acceptedText}>{t("terms.accepted")}</Text>
         )}
@@ -270,15 +210,4 @@ const styles = StyleSheet.create({
     marginBottom: SPACE.huge,
   },
 
-  checkboxContainer: {
-    flexDirection: "row",
-    width: "90%",
-    alignItems: "center",
-    marginLeft: "-1.6%",
-    marginBottom: SPACE.lg,
-  },
-
-  acceptButton: {
-    marginBottom: SPACE.xl,
-  },
 });
