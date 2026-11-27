@@ -14,15 +14,32 @@ import { useTranslation } from "react-i18next";
 
 const AUTO_STOP_OPTIONS = [15, 30, 60, 180, 300, 600, 0];
 
-function autoStopLabel(t, seconds) {
+function russianPluralSuffix(count) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return "one";
+  if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) return "few";
+  return "many";
+}
+
+function autoStopLabel(t, seconds, language) {
   if (seconds === 0) return t("settings.timerBehavior.never");
-  if (seconds < 60) return t("settings.timerBehavior.seconds", { count: seconds });
+  const isRussian = String(language || "").startsWith("ru");
+  if (seconds < 60) {
+    const key = isRussian
+      ? `settings.timerBehavior.seconds_${russianPluralSuffix(seconds)}`
+      : "settings.timerBehavior.seconds";
+    return t(key, { count: seconds });
+  }
   const minutes = seconds / 60;
-  return t("settings.timerBehavior.minutes", { count: minutes });
+  const key = isRussian
+    ? `settings.timerBehavior.minutes_${russianPluralSuffix(minutes)}`
+    : "settings.timerBehavior.minutes";
+  return t(key, { count: minutes });
 }
 
 export default memo(function TimerBehavior() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showAutoStopOptions, setShowAutoStopOptions] = useState(false);
 
   const {
@@ -98,7 +115,7 @@ export default memo(function TimerBehavior() {
                     i === arr.length - 1 && styles.lastOption,
                   ]}
                 >
-                  <Text style={optionText}>{autoStopLabel(t, option)}</Text>
+                  <Text style={optionText}>{autoStopLabel(t, option, i18n.language)}</Text>
                 </View>
               </Pressable>
             ))}
