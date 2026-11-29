@@ -153,11 +153,25 @@ function parseAbsoluteTime(expression, language) {
     hour = 20 + NUMBER_WORDS[expression[1]];
     consumed = 2;
   }
+  if (isRussian && expression[0] === "двадцать" && expression[1] &&
+    ["один", "одна", "два", "две", "три", "1", "2", "3"].includes(expression[1])
+  ) {
+    hour = 20 + (wordsToNumber([expression[1]], language) || 0);
+    consumed = 2;
+  }
   if (hour === null) return { error: "invalid hour" };
 
+  const unitWords = isRussian
+    ? ["час", "часа", "часов", "минута", "минуты", "минут", "минуту"]
+    : ["hour", "hours", "minute", "minutes"];
+  let minuteTokens = expression.slice(consumed);
+  const unitIndex = minuteTokens.findIndex((token) =>
+    unitWords.some((unit) => token === unit || token.startsWith(unit)),
+  );
+  if (unitIndex !== -1) minuteTokens = minuteTokens.slice(0, unitIndex);
   const minute =
-    expression.length > consumed
-      ? wordsToNumber(expression.slice(consumed), language)
+    minuteTokens.length > 0
+      ? wordsToNumber(minuteTokens, language)
       : 0;
   if (minute === null || minute < 0 || minute > 59) {
     return { error: "invalid minute" };
