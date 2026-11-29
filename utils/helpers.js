@@ -234,8 +234,10 @@ export function russianPlural(name) {
   return ["ы", "и"].includes(last);
 }
 export function russianGender(name) {
-  const last = String(name ?? "")
+  const firstWord = String(name ?? "")
     .trim()
+    .split(/\s+/)[0];
+  const last = String(firstWord ?? "")
     .toLowerCase()
     .slice(-1);
   if (["а", "я", "ь"].includes(last)) return "f";
