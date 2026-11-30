@@ -93,3 +93,21 @@ diff --git a/node_modules/react-native-vosk/src/NativeVosk.ts b/node_modules/rea
    addListener: (eventType: string) => void;
    removeListeners: (count: number) => void;
  
+
+diff --git a/node_modules/react-native-vosk/android/src/main/java/com/vosk/VoskModule.kt b/node_modules/react-native-vosk/android/src/main/java/com/vosk/VoskModule.kt
+@@ -120,8 +120,13 @@
+               path,
+               "models",
+               { model: Model? ->
+-                this.model = model
+-                promise.resolve("Model successfully loaded")
++                if (model == null) {
++                  this.model = null
++                  promise.reject(IOException("Model is null after unpack"))
++                } else {
++                  this.model = model
++                  promise.resolve("Model successfully loaded")
++                }
+               }
+       ) { e: IOException ->
+         this.model = null

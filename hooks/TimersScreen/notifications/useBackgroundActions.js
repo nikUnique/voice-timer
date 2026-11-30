@@ -82,8 +82,13 @@ export function useBackgroundActions() {
 
         notifee.onBackgroundEvent(async ({ type, detail }) => {
           try {
-            const activity =
-              await NativeModules.NativeUtilsModule.getCurrentActivityName();
+            const nativeUtils = NativeModules.NativeUtilsModule;
+            if (!nativeUtils) {
+              console.warn("NativeUtilsModule unavailable in background event");
+              return;
+            }
+
+            const activity = await nativeUtils.getCurrentActivityName();
 
             currentActivityRef.current = activity;
 

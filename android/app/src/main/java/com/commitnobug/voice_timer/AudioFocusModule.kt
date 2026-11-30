@@ -73,30 +73,66 @@ class AudioFocusModule(private val reactContext: ReactApplicationContext) :
     }
 
     private fun hasConnectedBluetoothMic(callback: (Boolean) -> Unit) {
-        val bluetoothManager =
-            reactApplicationContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-        val adapter = bluetoothManager.adapter
+        try {
+            val bluetoothManager =
+                reactApplicationContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+            val adapter = bluetoothManager.adapter
 
-        if (adapter == null || !adapter.isEnabled) {
-            callback(false)
-            return
-        }
-
-        adapter.getProfileProxy(
-            reactApplicationContext,
-            object : BluetoothProfile.ServiceListener {
-                override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
-                    val connected = proxy.connectedDevices.isNotEmpty()
-                    adapter.closeProfileProxy(profile, proxy)
-                    callback(connected)
-                }
-
-                override fun onServiceDisconnected(profile: Int) {
+            if (adapter == null || !adapter.isEnabled) {
+                try {
                     callback(false)
+                } catch (e: Exception) {
+                    Log.e(TAG, "hasConnectedBluetoothMic callback failed", e)
                 }
-            },
-            BluetoothProfile.HEADSET
-        )
+                return
+            }
+
+            adapter.getProfileProxy(
+                reactApplicationContext,
+                object : BluetoothProfile.ServiceListener {
+                    override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                        try {
+                            val connected = proxy.connectedDevices.isNotEmpty()
+                            try {
+                                adapter.closeProfileProxy(profile, proxy)
+                            } catch (e: Exception) {
+                                Log.e(TAG, "closeProfileProxy failed", e)
+                            }
+                            try {
+                                callback(connected)
+                            } catch (e: Exception) {
+                                Log.e(TAG, "hasConnectedBluetoothMic callback failed", e)
+                            }
+                        } catch (e: Exception) {
+                            Log.e(TAG, "onServiceConnected failed", e)
+                            try {
+                                adapter.closeProfileProxy(profile, proxy)
+                            } catch (_: Exception) {
+                            }
+                            try {
+                                callback(false)
+                            } catch (_: Exception) {
+                            }
+                        }
+                    }
+
+                    override fun onServiceDisconnected(profile: Int) {
+                        try {
+                            callback(false)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "hasConnectedBluetoothMic callback failed", e)
+                        }
+                    }
+                },
+                BluetoothProfile.HEADSET
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "hasConnectedBluetoothMic failed", e)
+            try {
+                callback(false)
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun hasWiredMic(): Boolean {
@@ -138,7 +174,8 @@ class AudioFocusModule(private val reactContext: ReactApplicationContext) :
         }
 
         hasConnectedBluetoothMic { connected ->
-            if (!connected) {
+            try {
+                if (!connected) {
                 promise.reject("NO_DEVICE_CONNECTED", "No Bluetooth headset currently connected")
                 return@hasConnectedBluetoothMic
             }
@@ -191,16 +228,33 @@ class AudioFocusModule(private val reactContext: ReactApplicationContext) :
                 }
             }
             Handler(Looper.getMainLooper()).postDelayed(scoTimeoutRunnable!!, 15000)
+            } catch (e: Exception) {
+                Log.e(TAG, "startBluetoothMic callback failed", e)
+                pendingStartCallback = null
+                try {
+                    promise.reject("BT_MIC_ERROR", e.message ?: "unknown")
+                } catch (_: Exception) {
+                }
+            }
         }
     }
     @ReactMethod
     fun stopBluetoothMic() {
-        audioManager.stopBluetoothSco()
-        audioManager.mode = AudioManager.MODE_NORMAL
-        audioManager.isBluetoothScoOn = false
-        if (scoReceiverRegistered) {
-            reactApplicationContext.unregisterReceiver(scoStateReceiver)
-            scoReceiverRegistered = false
+        try {
+            audioManager.stopBluetoothSco()
+            audioManager.mode = AudioManager.MODE_NORMAL
+            audioManager.isBluetoothScoOn = false
+        } catch (e: Exception) {
+            Log.e(TAG, "stopBluetoothMic failed", e)
+        } finally {
+            if (scoReceiverRegistered) {
+                try {
+                    reactApplicationContext.unregisterReceiver(scoStateReceiver)
+                } catch (e: Exception) {
+                    Log.e(TAG, "unregisterReceiver failed", e)
+                }
+                scoReceiverRegistered = false
+            }
         }
     }
 
@@ -232,7 +286,15 @@ class AudioFocusModule(private val reactContext: ReactApplicationContext) :
         val delay = if (granted && hasWiredHeadsetConnected()) 500L else 0L
 
         Handler(Looper.getMainLooper()).postDelayed({
-            callback(granted)
+            try {
+                if (reactApplicationContext.hasActiveReactInstance()) {
+                    callback(granted)
+                } else {
+                    Log.w(TAG, "react instance not active, skipping audio focus callback")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "audio focus callback invocation failed", e)
+            }
         }, delay)
     }
 
@@ -275,7 +337,15 @@ class AudioFocusModule(private val reactContext: ReactApplicationContext) :
         val delay = if (granted && hasWiredHeadsetConnected()) 500L else 0L
 
         Handler(Looper.getMainLooper()).postDelayed({
-            callback(granted)
+            try {
+                if (reactApplicationContext.hasActiveReactInstance()) {
+                    callback(granted)
+                } else {
+                    Log.w(TAG, "react instance not active, skipping audio focus callback")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "audio focus callback invocation failed", e)
+            }
         }, delay)
     }
 
