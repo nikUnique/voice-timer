@@ -14,6 +14,7 @@ import {
   Pressable,
   Share,
   View,
+  Clipboard,
 } from "react-native";
 import { Colors } from "../../constants/colors";
 import { Text } from "../../ui/AppText";
@@ -213,7 +214,9 @@ export default function LogViewer({ onClose }) {
         <Text style={styles.title}>{t("navigation.logs")}</Text>
         <View style={styles.headerRight}>
           <View style={styles.countBadge}>
-            <Text style={styles.countText}>{t("logs.linesCount", { count: lines.length })}</Text>
+            <Text style={styles.countText}>
+              {t("logs.linesCount", { count: lines.length })}
+            </Text>
           </View>
           <Pressable onPress={onClose} style={styles.closeBtn}>
             <Text style={styles.closeText}>{t("common.close")}</Text>
@@ -291,6 +294,12 @@ export default function LogViewer({ onClose }) {
           onPress={() => Share.share({ message: lines.join("\n") })}
         >
           <Text style={styles.btnSecondaryText}>{t("logs.share")}</Text>
+        </Pressable>
+        <Pressable
+          style={styles.btnSecondary}
+          onPress={() => Clipboard.setString(lines.join("\n"))}
+        >
+          <Text style={styles.btnSecondaryText}>{t("logs.copy")}</Text>
         </Pressable>
         {source === "js" ? (
           <Pressable style={styles.btnSecondary} onPress={clearJsLogs}>
