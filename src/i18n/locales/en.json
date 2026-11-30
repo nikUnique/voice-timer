@@ -29,7 +29,7 @@
   },
   "navigation": {
     "timers": "Timer",
-    "createTimer": "Create new timer",
+    "createTimer": "Create timer",
     "commands": "Commands",
     "settings": "Settings",
     "about": "About",
@@ -321,7 +321,8 @@
     "auto": "Auto",
     "noLogs": "No logs matching the filter",
     "refresh": "Refresh",
-    "share": "Share"
+    "share": "Share",
+    "copy": "Copy"
   },
   "terms": {
     "title": "User Agreement",

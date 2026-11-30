@@ -167,8 +167,7 @@ function CreateTimer() {
         const sortedTimers = newTimerArray.slice();
 
         getRunningTimerCounts(timers, workingTimersRef.current).timers <
-          MAX_RUNNING_TIMERS &&
-          updateSharedObject({ name: newName });
+          MAX_RUNNING_TIMERS && updateSharedObject({ name: newName });
 
         setItemInStorage("timers", sortedTimers);
         setTimers(sortedTimers);
@@ -217,12 +216,12 @@ function CreateTimer() {
     textAlign: "center",
     textAlignVertical: "center",
     borderRadius: 1000,
-    marginBottom: SPACE.lg,
+    marginBottom: SPACE.md,
   };
 
   const inputValueSt = {
     color: Colors.primaryTint90,
-    fontSize: FONT.headline,
+    fontSize: FONT.title,
     alignSelf: "center",
   };
 
@@ -239,11 +238,17 @@ function CreateTimer() {
           <View style={styles.inputValueContainer}>
             <Text style={inputValueSt}>
               {String(improvedInputValue.slice(0, 2)).padStart(2, "0")}
-              <Text style={styles.unit}>{t("createTimer.units.hours")}</Text>{" "}
+              <Text style={styles.unit}>
+                {t("createTimer.units.hours")}
+              </Text>{" "}
               {String(improvedInputValue.slice(2, 4)).padStart(2, "0")}
-              <Text style={styles.unit}>{t("createTimer.units.minutes")}</Text>{" "}
+              <Text style={styles.unit}>
+                {t("createTimer.units.minutes")}
+              </Text>{" "}
               {String(improvedInputValue.slice(4, 6)).padStart(2, "0")}
-              <Text style={styles.unit}>{t("createTimer.units.seconds")}</Text>{" "}
+              <Text style={styles.unit}>
+                {t("createTimer.units.seconds")}
+              </Text>{" "}
             </Text>
           </View>
 
@@ -253,19 +258,19 @@ function CreateTimer() {
               textStyle={buttonStyle}
               backspaceIcon={
                 <Ionicons
-                  name="backspace"
+                  name='backspace'
                   color={Colors.primaryTint90}
-                  size={FONT.headline}
+                  size={FONT.title}
                   style={buttonStyle}
                 />
               }
             />
             <View style={styles.iconContainer}>
               <IconButton
-                icon="play"
+                icon='play'
                 color={Colors.primaryTint90}
                 onPress={onCreateTimer}
-                size={FONT.headline}
+                size={FONT.title}
                 style={icon}
               />
             </View>
@@ -295,7 +300,7 @@ const styles = StyleSheet.create({
   },
 
   unit: {
-    fontSize: FONT.heading,
+    fontSize: FONT.caption,
   },
 });
 

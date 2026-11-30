@@ -30,6 +30,7 @@ export default memo(function TimerInterfaceUI({
     fontSize: FONT.title,
     color: Colors.primaryTint90,
     textAlign: "center",
+    flexShrink: 1,
   };
 
   const ui = (
@@ -40,7 +41,9 @@ export default memo(function TimerInterfaceUI({
           style={styles.timerLabel}
         >
           <Text style={nameText}>{name}</Text>
-          {type === "alarm" && <Text style={styles.alarmMarker}>{t("timer.alarmMarker")}</Text>}
+          {type === "alarm" && (
+            <Text style={styles.alarmMarker}>{t("timer.alarmMarker")}</Text>
+          )}
 
           <IconButton
             icon="create"
@@ -127,6 +130,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: SPACE.md,
+    flexWrap: "wrap",
+    maxWidth: "100%",
   },
 
   alarmMarker: {
