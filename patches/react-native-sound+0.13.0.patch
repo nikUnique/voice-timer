@@ -1,0 +1,63 @@
+diff --git a/node_modules/react-native-sound/android/src/main/java/com/zmxv/RNSound/Sound.kt b/node_modules/react-native-sound/android/src/main/java/com/zmxv/RNSound/Sound.kt
+index 749ea14..6046d77
+--- a/node_modules/react-native-sound/android/src/main/java/com/zmxv/RNSound/Sound.kt
++++ b/node_modules/react-native-sound/android/src/main/java/com/zmxv/RNSound/Sound.kt
+@@ -52,22 +52,6 @@ open class Sound internal constructor(context:ReactApplicationContext):AudioMana
+ 
+     val module: Sound = this
+ 
+-    if (module.category != null) {
+-      var category: Int? = null
+-      when (module.category) {
+-        "Playback" -> category = AudioManager.STREAM_MUSIC
+-        "Ambient" -> category = AudioManager.STREAM_NOTIFICATION
+-        "System" -> category = AudioManager.STREAM_SYSTEM
+-        "Voice" -> category = AudioManager.STREAM_VOICE_CALL
+-        "Ring" -> category = AudioManager.STREAM_RING
+-        "Alarm" -> category = AudioManager.STREAM_ALARM
+-
+-      }
+-      if (category != null) {
+-        player.setAudioStreamType(category)
+-      }
+-    }
+-
+     player.setOnPreparedListener(object : OnPreparedListener {
+       var callbackWasCalled: Boolean = false
+ 
+@@ -124,6 +108,22 @@ open class Sound internal constructor(context:ReactApplicationContext):AudioMana
+     val res =
+       reactContext.resources.getIdentifier(fileName, "raw", reactContext.packageName)
+     val mediaPlayer = MediaPlayer()
++
++    // Set the audio stream type before setDataSource; on some Android versions
++    // (e.g. Android 7) setting it afterwards leaves the player in a bad state.
++    val categoryStreamType: Int? = when (this.category) {
++      "Playback" -> AudioManager.STREAM_MUSIC
++      "Ambient" -> AudioManager.STREAM_NOTIFICATION
++      "System" -> AudioManager.STREAM_SYSTEM
++      "Voice" -> AudioManager.STREAM_VOICE_CALL
++      "Ring" -> AudioManager.STREAM_RING
++      "Alarm" -> AudioManager.STREAM_ALARM
++      else -> null
++    }
++    if (categoryStreamType != null) {
++      mediaPlayer.setAudioStreamType(categoryStreamType)
++    }
++
+     if (res != 0) {
+       try {
+         val afd = reactContext.resources.openRawResourceFd(res)
+@@ -234,10 +234,11 @@ open class Sound internal constructor(context:ReactApplicationContext):AudioMana
+         if (key != null) {
+           setOnPlay(false, key)
+         }
++        Log.e("RNSound", "MediaPlayer error what=$what extra=$extra")
+         if (callbackWasCalled) return true
+         callbackWasCalled = true
+         try {
+-          callback?.invoke(true)
++          callback?.invoke(false)
+         } catch (e: Exception) {
+           //Catches the exception: java.lang.RuntimeException·Illegal callback invocation from native module
+         }

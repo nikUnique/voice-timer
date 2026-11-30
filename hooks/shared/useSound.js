@@ -92,17 +92,23 @@ function useSound() {
           )} shortRef=${Boolean(shortSoundRef.current)} alarmLoaded=${alarmSoundLoaded} shortLoaded=${shortSoundLoaded}`,
         );
 
-        if (
-          !soundRef.current ||
-          !shortSoundRef.current ||
-          !alarmSoundLoaded ||
-          !shortSoundLoaded
-        ) {
+        let needReload = false;
+        if (isLooping) {
+          if (!alarmSoundObjectRef.current || !alarmSoundLoaded || !soundRef.current) {
+            needReload = true;
+          }
+        } else {
+          if (!shortSoundRef.current || !shortSoundLoaded) {
+            needReload = true;
+          }
+        }
+
+        if (needReload) {
           console.log(`[sound] reloading ${fileName}`);
           await loadSound(fileName, isLooping);
         }
 
-        if (fileName.toLowerCase() === "joy.mp3") {
+        if (isLooping) {
           soundRef.current = alarmSoundObjectRef.current;
         }
 
@@ -116,15 +122,20 @@ function useSound() {
 
           soundRef.current?.play((success) => {
             if (success) {
-              soundRef.current.release();
-              // Null the ref so the next play() reliably reloads instead of
-              // reusing a released (dead native) player.
-              soundRef.current = null;
-              alarmSoundObjectRef.current = null;
+              // Native looping handles repetition; this only fires on completion
+              // of a non-looping play or an unexpected completion.
+              if (!soundIsPlayingRef.current) {
+                soundRef.current?.release();
+                soundRef.current = null;
+                alarmSoundObjectRef.current = null;
+              }
             } else {
               console.error(
                 "Playback of alarm sound failed to audio decoding errors 🔈",
               );
+              soundRef.current?.release();
+              soundRef.current = null;
+              alarmSoundObjectRef.current = null;
             }
           });
         }
@@ -144,7 +155,7 @@ function useSound() {
         console.error("An error occurred in playSound function 🎱", err);
       }
     },
-    [soundRef, shortSoundRef, stopSound, loadSound],
+    [soundRef, shortSoundRef, stopSound, loadSound, soundIsPlayingRef],
   );
 
   const playSpecial = useCallback(
@@ -243,7 +254,12 @@ function useSound() {
           clearTimeout(alertTimeoutRef.current);
           alertTimeoutRef.current = null;
           soundIsPlayingRef.current = false;
-          soundRef.current?.stop();
+          const player = soundRef.current;
+          player?.stop(() => {
+            player?.release();
+          });
+          soundRef.current = null;
+          alarmSoundObjectRef.current = null;
         } else {
           // Even without a live sound object, clear the timeout and reset the
           // guard so a stuck true can't silently block the next alarm.
