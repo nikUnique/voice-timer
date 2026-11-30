@@ -161,6 +161,20 @@ function parseAbsoluteTime(expression, language) {
   }
   if (hour === null) return { error: "invalid hour" };
 
+  const hourUnitWords = isRussian
+    ? ["час", "часа", "часов"]
+    : ["hour", "hours"];
+  if (
+    consumed < expression.length &&
+    hourUnitWords.some(
+      (unit) =>
+        expression[consumed] === unit ||
+        expression[consumed].startsWith(unit),
+    )
+  ) {
+    consumed++;
+  }
+
   const unitWords = isRussian
     ? ["час", "часа", "часов", "минута", "минуты", "минут", "минуту"]
     : ["hour", "hours", "minute", "minutes"];
@@ -235,8 +249,26 @@ function absoluteResult(hour, minute) {
 
 function formatAlarmTime(hour, minute, language = "en") {
   if (language === "ru") {
-    const displayMinute = String(minute).padStart(2, "0");
-    return `${hour}:${displayMinute}`;
+    const hourWord = (h) => {
+      const lastTwo = h % 100;
+      const last = h % 10;
+      if (lastTwo >= 11 && lastTwo <= 14) return "часов";
+      if (last === 1) return "час";
+      if (last >= 2 && last <= 4) return "часа";
+      return "часов";
+    };
+    const minuteWord = (m) => {
+      const lastTwo = m % 100;
+      const last = m % 10;
+      if (lastTwo >= 11 && lastTwo <= 14) return "минут";
+      if (last === 1) return "минута";
+      if (last >= 2 && last <= 4) return "минуты";
+      return "минут";
+    };
+    if (minute === 0) {
+      return `${hour} ${hourWord(hour)}`;
+    }
+    return `${hour} ${hourWord(hour)} ${minute} ${minuteWord(minute)}`;
   }
   const displayHour = hour % 12 || 12;
   const period = hour < 12 ? "AM" : "PM";
