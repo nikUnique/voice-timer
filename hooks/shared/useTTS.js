@@ -98,11 +98,13 @@ export function useTTS() {
 
   const errorTalking = useCallback(
     function errorTalking() {
+      currentSpeechRef.current = "";
+
       releaseAudioFocus();
       resumeRecognizer();
       console.error("An error occurred during speech utterance");
     },
-    [releaseAudioFocus, resumeRecognizer],
+    [releaseAudioFocus, resumeRecognizer, currentSpeechRef],
   );
 
   const speak = useCallback(
@@ -128,6 +130,14 @@ export function useTTS() {
             (await NativeModules.AudioFocusModule.isWiredHeadsetConnected())
           ) {
             await sleep(0.5);
+          }
+          // Request audio focus so external media is ducked/paused while TTS
+          // speaks. Without this, paths that call `speak` directly (not via
+          // `chimeThenSpeak`) can be overlapped by external playback.
+          try {
+            NativeModules.AudioFocusModule?.requestAudioFocus?.(() => {});
+          } catch (e) {
+            console.error("requestAudioFocus failed", e);
           }
           const utteranceId = await Tts.speak(text);
           return new Promise((resolve, reject) => {
@@ -231,6 +241,8 @@ export function useTTS() {
             clearTimeout(p.timer);
             p.resolve({ status: "cancelled" });
           }
+          currentSpeechRef.current = "";
+
           releaseAudioFocus();
           resumeRecognizer();
         }),
@@ -265,6 +277,7 @@ export function useTTS() {
       releaseAudioFocus,
       resumeRecognizer,
       startTalking,
+      currentSpeechRef,
     ],
   );
 }

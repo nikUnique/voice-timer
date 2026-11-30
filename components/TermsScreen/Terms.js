@@ -1,8 +1,5 @@
 /* eslint-disable react-native/no-raw-text */
-import { useNavigation } from "@react-navigation/native";
-import { useEffect } from "react";
 import {
-  Alert,
   ScrollView,
   StyleSheet,
   View,
@@ -16,30 +13,10 @@ import { FONT } from "../../constants/typography";
 import { WEIGHT } from "../../constants/weight";
 import Section from "../../ui/Section";
 import { BulletPoint, Label, Paragraph, Subtitle } from "../../ui/TextUnits";
-import { getItemFromStorage } from "../../utils/helpers";
+
 
 export default function Terms() {
   const { t } = useTranslation();
-  const navigation = useNavigation();
-
-  useEffect(
-    function () {
-      async function load() {
-        const userAgreement = await getItemFromStorage("termsAgreement");
-
-
-        if (!userAgreement)
-          Alert.alert(
-            t("terms.title"),
-            t("terms.pleaseRead"),
-            [{ text: t("common.ok") }],
-          );
-      }
-
-      load();
-    },
-    [navigation, t],
-  );
 
   const title = {
     marginBottom: SPACE.xxl,
