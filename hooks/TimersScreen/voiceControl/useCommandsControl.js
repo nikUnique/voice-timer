@@ -258,12 +258,20 @@ export function useCommandsControl({
   ]);
 
   const stop = useCallback(() => {
-    vosk.stop();
+    try {
+      vosk.stop();
+    } catch (e) {
+      console.error("vosk stop failed", e);
+    }
     console.log("Stopping recognition...");
     setIsRecognizing(false);
     isListeningRef.current = false;
     setIsListening(false);
-    NativeModules.AudioFocusModule.stopBluetoothMic();
+    try {
+      NativeModules.AudioFocusModule.stopBluetoothMic();
+    } catch (e) {
+      console.error("stopBluetoothMic failed", e);
+    }
   }, [isListeningRef, setIsListening, setIsRecognizing, vosk]);
 
   const addResultListener = useCallback(

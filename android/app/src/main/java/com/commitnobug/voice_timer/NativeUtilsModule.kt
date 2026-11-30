@@ -93,18 +93,18 @@ class NativeUtilsModule(private val reactContext: ReactApplicationContext) : Rea
         val activity = reactApplicationContext.currentActivity
 
         if (activity != null && activity is MainActivity) {
-            activity.run {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                // Android 8.1+
-                setShowWhenLocked(true)
-                setTurnScreenOn(true)
-            } else {
-                // Android 7 and below
-                window.addFlags(
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-                )
-            }
+            activity.runOnUiThread {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                    // Android 8.1+
+                    activity.setShowWhenLocked(true)
+                    activity.setTurnScreenOn(true)
+                } else {
+                    // Android 7 and below
+                    activity.window.addFlags(
+                        WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                    )
+                }
             }
         }
     }

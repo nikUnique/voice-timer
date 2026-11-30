@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AppState, PermissionsAndroid } from "react-native";
 import BackgroundService from "react-native-background-actions";
 import { options } from "../../../utils/config";
@@ -6,6 +6,8 @@ import { backgroundTask } from "../../../utils/helpers";
 import { updateSharedObject } from "../../../utils/sharedVariables";
 
 export function useForegroundService() {
+  const startedRef = useRef(false);
+
   useEffect(() => {
     let isMounted = true;
     let subscription;
@@ -22,8 +24,19 @@ export function useForegroundService() {
         : { ...options, foregroundServiceType: ["specialUse"] };
 
       const start = async () => {
+        if (startedRef.current) return;
+        if (BackgroundService.isRunning()) {
+          startedRef.current = true;
+          return;
+        }
         updateSharedObject({ isTaskRunning: true });
-        BackgroundService.start(backgroundTask, updatedOptions);
+        startedRef.current = true;
+        try {
+          await BackgroundService.start(backgroundTask, updatedOptions);
+        } catch (error) {
+          startedRef.current = false;
+          console.error("BackgroundService.start failed", error);
+        }
       };
 
       if (AppState.currentState === "active") {
@@ -47,6 +60,7 @@ export function useForegroundService() {
     return () => {
       isMounted = false;
       subscription?.remove();
+      startedRef.current = false;
     };
   }, []);
 }
