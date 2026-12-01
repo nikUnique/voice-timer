@@ -32,7 +32,14 @@ export function useForegroundService() {
         updateSharedObject({ isTaskRunning: true });
         startedRef.current = true;
         try {
+          console.log("[ForegroundService] About to start", {
+            appState: AppState.currentState,
+            alreadyRunning: BackgroundService.isRunning(),
+          });
+
           await BackgroundService.start(backgroundTask, updatedOptions);
+
+          console.log("[ForegroundService] Started successfully");
         } catch (error) {
           startedRef.current = false;
           console.error("BackgroundService.start failed", error);
