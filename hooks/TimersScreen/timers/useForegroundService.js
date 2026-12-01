@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { AppState, PermissionsAndroid } from "react-native";
 import BackgroundService from "react-native-background-actions";
 import { options } from "../../../utils/config";
-import { backgroundTask } from "../../../utils/helpers";
+import { backgroundTask, sleep } from "../../../utils/helpers";
 import { updateSharedObject } from "../../../utils/sharedVariables";
 
 export function useForegroundService() {
@@ -25,21 +25,30 @@ export function useForegroundService() {
 
       const start = async () => {
         if (startedRef.current) return;
+
         if (BackgroundService.isRunning()) {
           startedRef.current = true;
           return;
         }
-        updateSharedObject({ isTaskRunning: true });
+
         startedRef.current = true;
+
         try {
-          console.log("[ForegroundService] About to start", {
-            appState: AppState.currentState,
-            alreadyRunning: BackgroundService.isRunning(),
-          });
+          await sleep(0.5);
+
+          if (!isMounted) {
+            startedRef.current = false;
+            return;
+          }
+
+          if (AppState.currentState !== "active") {
+            startedRef.current = false;
+            return;
+          }
+
+          updateSharedObject({ isTaskRunning: true });
 
           await BackgroundService.start(backgroundTask, updatedOptions);
-
-          console.log("[ForegroundService] Started successfully");
         } catch (error) {
           startedRef.current = false;
           console.error("BackgroundService.start failed", error);
@@ -47,13 +56,9 @@ export function useForegroundService() {
       };
 
       if (AppState.currentState === "active") {
-        console.log("state is active 👍");
-
         start();
       } else {
         subscription = AppState.addEventListener("change", (state) => {
-          console.log("state is", state);
-
           if (state === "active") {
             start();
             subscription.remove();
