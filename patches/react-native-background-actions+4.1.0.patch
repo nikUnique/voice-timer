@@ -1,0 +1,24 @@
+--- a/node_modules/react-native-background-actions/android/src/main/java/com/asterinet/react/bgactions/RNBackgroundActionsTask.java
++++ b/node_modules/react-native-background-actions/android/src/main/java/com/asterinet/react/bgactions/RNBackgroundActionsTask.java
+@@ -10,6 +10,7 @@
+ import android.net.Uri;
+ import android.os.Build;
+ import android.os.Bundle;
++import android.util.Log;
+ 
+ import androidx.annotation.NonNull;
+ import androidx.annotation.Nullable;
+@@ -84,6 +85,13 @@
+ 
+     @Override
+     public int onStartCommand(Intent intent, int flags, int startId) {
++        Log.d(
++            "RNBackgroundActions",
++            "onStartCommand: startId=" + startId
++                + ", flags=" + flags
++                + ", redelivered=" + ((flags & START_FLAG_REDELIVERY) != 0)
++                + ", intentNull=" + (intent == null)
++        );
+         if (intent == null) {
+             stopSelf(startId);
+             return START_NOT_STICKY;

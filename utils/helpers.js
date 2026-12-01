@@ -348,6 +348,7 @@ export const formatRingingResetSpeech = function (timerNames, language = "en") {
 };
 
 export const backgroundTask = async () => {
+  console.log("[BackgroundTask] started");
   try {
     // eslint-disable-next-line no-constant-condition
     while (true) {
