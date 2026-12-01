@@ -16,8 +16,8 @@ export function useAlarmResetCommand() {
 
   const { chimeThenSpeak } = useCommandFeedback();
 
-  function handleResetAlarm() {
-     const { STOP_FINISHED } = commandsRef?.current ?? {};
+  async function handleResetAlarm() {
+    const { STOP_FINISHED } = commandsRef?.current ?? {};
     const identifier = secretIdentifierRef.current
       ?.split(" ")
       .slice(2, -1)
@@ -26,11 +26,13 @@ export function useAlarmResetCommand() {
 
     if (!hasPhrase(recognizedCommandRef.current, target)) return;
 
-    chimeThenSpeak(formatRingingResetSpeech(alertingTimerNamesRef.current, language));
+    await chimeThenSpeak(
+      formatRingingResetSpeech(alertingTimerNamesRef.current, language),
+    );
 
-     alertingTimerNamesRef.current?.forEach((alertingTimer) =>
-       resetTimerEmitter.emit(`${DEFAULT_STOP} ${alertingTimer}`),
-     );
+    alertingTimerNamesRef.current?.forEach((alertingTimer) =>
+      resetTimerEmitter.emit(`${DEFAULT_STOP} ${alertingTimer}`),
+    );
   }
 
   return { handleResetAlarm };

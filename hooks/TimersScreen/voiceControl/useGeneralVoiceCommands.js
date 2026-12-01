@@ -96,7 +96,7 @@ export function useGeneralVoiceCommands({
 
         await media.handlePlayMedia();
         media.handleAnswerCall();
-        alarmReset.handleResetAlarm();
+        await alarmReset.handleResetAlarm();
 
         if (isTimerSleepBlocking()) {
           if (isTimerSleepingRef.current) {
