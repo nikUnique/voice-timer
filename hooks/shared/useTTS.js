@@ -134,11 +134,7 @@ export function useTTS() {
           // Request audio focus so external media is ducked/paused while TTS
           // speaks. Without this, paths that call `speak` directly (not via
           // `chimeThenSpeak`) can be overlapped by external playback.
-          try {
-            NativeModules.AudioFocusModule?.requestAudioFocus?.(() => {});
-          } catch (e) {
-            console.error("requestAudioFocus failed", e);
-          }
+
           const utteranceId = await Tts.speak(text);
           return new Promise((resolve, reject) => {
             const timer = setTimeout(() => {

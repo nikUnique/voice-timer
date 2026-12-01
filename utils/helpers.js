@@ -236,10 +236,12 @@ export function russianPlural(name) {
 export function russianGender(name) {
   const firstWord = String(name ?? "")
     .trim()
-    .split(/\s+/)[0];
-  const last = String(firstWord ?? "")
-    .toLowerCase()
-    .slice(-1);
+    .split(/\s+/)[0]
+    .toLowerCase();
+  // Cardinal numbers ending in -надцать are treated as masculine nouns
+  // (e.g. "пятнадцать"), not feminine despite the soft sign.
+  if (/надцать$/.test(firstWord)) return "m";
+  const last = firstWord.slice(-1);
   if (["а", "я", "ь"].includes(last)) return "f";
   if (["о", "е", "ё"].includes(last)) return "n";
   return "m";
