@@ -286,3 +286,111 @@ index faf4e4f..b7e94e2 100644
      }
  
  // NOTE: ideally, we would like CMake to be installed automatically by the `externalNativeBuild`
+
+--- a/node_modules/...
++++ b/node_modules/...
+@@ -16,6 +16,7 @@
+ import android.os.PowerManager
+ import android.os.PowerManager.WakeLock
+ import com.facebook.react.bridge.ReactContext
++import com.facebook.react.ReactInstanceEventListener
+ import com.facebook.react.bridge.UiThreadUtil
+ import com.facebook.react.internal.featureflags.ReactNativeNewArchitectureFeatureFlags
+ import com.facebook.react.jstasks.HeadlessJsTaskConfig
+@@ -69,7 +70,7 @@
+     acquireWakeLockNow(this)
+ 
+     val context = reactContext
+-    if (context == null) {
++    if (context == null || !context.hasActiveReactInstance()) {
+       createReactContextAndScheduleTask(taskConfig)
+     } else {
+       invokeStartTask(context, taskConfig)
+@@ -136,29 +137,79 @@
+       }
+     }
+ 
++  private var isCreatingReactContext: Boolean = false
++  private var pendingTaskConfig: HeadlessJsTaskConfig? = null
++
+   private fun createReactContextAndScheduleTask(taskConfig: HeadlessJsTaskConfig) {
++    // Coalesce repeated scheduling attempts (e.g. service redelivery) while the
++    // React instance is still being initialized, so the task is dispatched only
++    // once for the eventual active context.
++    if (isCreatingReactContext) {
++      pendingTaskConfig = taskConfig
++      return
++    }
++    isCreatingReactContext = true
++    pendingTaskConfig = null
++
+     if (ReactNativeNewArchitectureFeatureFlags.enableBridgelessArchitecture()) {
+       val reactHost = checkNotNull(reactHost)
+-      reactHost.addReactInstanceEventListener(
++      val listener =
+           object : ReactInstanceEventListener {
+             override fun onReactContextInitialized(context: ReactContext) {
+-              invokeStartTask(context, taskConfig)
++              val configToRun = pendingTaskConfig ?: taskConfig
++              pendingTaskConfig = null
++              isCreatingReactContext = false
++              if (context.hasActiveReactInstance()) {
++                invokeStartTask(context, configToRun)
++              }
+               reactHost.removeReactInstanceEventListener(this)
+             }
+           }
+-      )
+-      reactHost.start()
++      reactHost.addReactInstanceEventListener(listener)
++      val currentContext = reactHost.currentReactContext
++      if (currentContext != null && currentContext.hasActiveReactInstance()) {
++        listener.onReactContextInitialized(currentContext)
++      } else {
++        val startTask = reactHost.start()
++        Thread {
++          try {
++            startTask.waitForCompletion()
++            if (startTask.isFaulted()) {
++              UiThreadUtil.runOnUiThread {
++                isCreatingReactContext = false
++                pendingTaskConfig = null
++                stopSelf()
++              }
++            }
++          } catch (e: Exception) {
++            UiThreadUtil.runOnUiThread {
++              isCreatingReactContext = false
++              pendingTaskConfig = null
++            }
++          }
++        }.start()
++      }
+     } else {
+       val reactInstanceManager = reactNativeHost.reactInstanceManager
+-      reactInstanceManager.addReactInstanceEventListener(
++      val listener =
+           object : ReactInstanceEventListener {
+             override fun onReactContextInitialized(context: ReactContext) {
+-              invokeStartTask(context, taskConfig)
++              val configToRun = pendingTaskConfig ?: taskConfig
++              pendingTaskConfig = null
++              isCreatingReactContext = false
++              if (context.hasActiveReactInstance()) {
++                invokeStartTask(context, configToRun)
++              }
+               reactInstanceManager.removeReactInstanceEventListener(this)
+             }
+           }
+-      )
+-      reactInstanceManager.createReactContextInBackground()
++      reactInstanceManager.addReactInstanceEventListener(listener)
++      val currentContext = reactInstanceManager.currentReactContext
++      if (currentContext != null && currentContext.hasActiveReactInstance()) {
++        listener.onReactContextInitialized(currentContext)
++      } else {
++        reactInstanceManager.createReactContextInBackground()
++      }
+     }
+   }
+ 
