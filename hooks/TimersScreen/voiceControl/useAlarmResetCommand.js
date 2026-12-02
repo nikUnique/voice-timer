@@ -26,7 +26,7 @@ export function useAlarmResetCommand() {
 
     if (!hasPhrase(recognizedCommandRef.current, target)) return;
 
-    await chimeThenSpeak(
+    chimeThenSpeak(
       formatRingingResetSpeech(alertingTimerNamesRef.current, language),
     );
 
