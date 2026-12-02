@@ -145,7 +145,12 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
 
         stop();
 
+        console.log("after stop ⏹️");
+
         await recordGrammar();
+
+        console.log("after recordGrammar");
+
         lastGrammarRef.current = dynamicGrammar;
       }
       loadThis();
