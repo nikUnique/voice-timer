@@ -59,8 +59,14 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
     resultEventRef,
   } = useRefsData();
 
-  const { voiceEnabled, language, languageSwitchHandlerRef, settingsLoaded } =
-    useSettingsData();
+  const {
+    voiceEnabled,
+    language,
+    languageSwitchHandlerRef,
+    settingsLoaded,
+    isLanguageInitializing,
+    isGrammarReady,
+  } = useSettingsData();
 
   const {
     fadeInAndOut,
@@ -122,12 +128,19 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
     function () {
       async function loadThis() {
         if (!voiceEnabled) {
+          console.log("Voice was disabled 📹");
+
           stop();
           lastGrammarRef.current = undefined;
           return;
         }
 
-        if (!isReady || AppState.currentState !== "active") {
+        if (
+          !isReady ||
+          isLanguageInitializing ||
+          !isGrammarReady ||
+          AppState.currentState !== "active"
+        ) {
           return;
         }
 
@@ -155,7 +168,16 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
       }
       loadThis();
     },
-    [isReady, recordGrammar, voiceEnabled, stop, isRecognizing, dynamicGrammar],
+    [
+      isReady,
+      recordGrammar,
+      voiceEnabled,
+      stop,
+      isRecognizing,
+      dynamicGrammar,
+      isLanguageInitializing,
+      isGrammarReady,
+    ],
   );
 
   useEffect(() => {
@@ -220,6 +242,8 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
         if (
           voiceEnabled &&
           isReady &&
+          !isLanguageInitializing &&
+          isGrammarReady &&
           AppState.currentState === "active" &&
           !isRecognizing &&
           !(await NativeModules.AudioFocusModule.isMicInUseByOtherApp())
@@ -231,7 +255,15 @@ export default memo(function VoiceCommandsControl({ setCommand }) {
 
       return () => sub.remove();
     },
-    [isReady, isRecognizing, recordGrammar, stop, voiceEnabled],
+    [
+      isReady,
+      isRecognizing,
+      recordGrammar,
+      stop,
+      voiceEnabled,
+      isLanguageInitializing,
+      isGrammarReady,
+    ],
   );
 
   return (

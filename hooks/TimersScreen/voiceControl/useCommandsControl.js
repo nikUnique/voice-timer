@@ -95,6 +95,11 @@ export function useCommandsControl({
   // Loading vosk modal
   const initializingRef = useRef(false);
 
+  // Synchronous in-flight guard for vosk.start. isRecognizing only flips true
+  // asynchronously in the .then below, so without this every effect pass in the
+  // "start pending" window (e.g. a language switch) would call vosk.start again.
+  const startingRef = useRef(false);
+
   // Centralized, serialized model initialization. Covers the full transition:
   // stop recognizer -> release recognizer/model -> load new model -> mark ready ->
   // update active language. The mutex serializes concurrent callers.
@@ -229,10 +234,17 @@ export function useCommandsControl({
         }
       }
 
+      if (startingRef.current) {
+        console.log("Recognition start already in progress");
+        return;
+      }
+      startingRef.current = true;
+
       vosk
         .start({ grammar: dynamicGrammar })
         .then(async () => {
           console.log("Starting recognition with grammar...");
+          startingRef.current = false;
           setIsRecognizing(true);
           setIsListening(true);
           isListeningRef.current = true;
@@ -240,9 +252,11 @@ export function useCommandsControl({
           // if permission denied, just skip BT mic entirely - proceed on phone mic
         })
         .catch((e) => {
+          startingRef.current = false;
           console.error(`An error occurred while initializing vosk`, e);
         });
     } catch (error) {
+      startingRef.current = false;
       console.error("An error occurred in the recordGrammar function", error);
     }
   }, [

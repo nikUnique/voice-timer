@@ -12,6 +12,7 @@ export default function useVoiceRecognizerContext({
   timers,
   contacts,
   secretIdentifierRef,
+  setGrammarLanguage,
 }) {
   const getCommands = useCallback(
     async function getCommands(lang) {
@@ -69,13 +70,14 @@ export default function useVoiceRecognizerContext({
         await getCommands(language);
         if (!cancelled) {
           setCommands(commandsRef.current ?? {});
+          setGrammarLanguage(language);
         }
       })();
       return function () {
         cancelled = true;
       };
     },
-    [language, getCommands, commandsRef],
+    [language, getCommands, commandsRef, setGrammarLanguage],
   );
 
   const allTimers = timers.map((timer) => timer.name);

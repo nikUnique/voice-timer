@@ -22,8 +22,6 @@ export default memo(function Language() {
   const { updateSettingsInStorage } = useSettingsFunctions();
 
   const {
-    setVoiceEnabled,
-
     language,
     isLanguageInitializing,
     requestLanguageSwitch,
@@ -62,7 +60,8 @@ export default memo(function Language() {
                 showLanguage && styles.unfoldedBtn,
               ]}
             >
-              {t("settings.language")}: {language === "ru" ? "Русский" : "English"}
+              {t("settings.language")}:{" "}
+              {language === "ru" ? "Русский" : "English"}
             </Text>
           </Pressable>
 
@@ -80,8 +79,6 @@ export default memo(function Language() {
                     requestLanguageSwitch(option.value);
                     setShowLanguage(false);
                     updateSettingsInStorage("language", option.value);
-                    setVoiceEnabled(false);
-                    setTimeout(() => setVoiceEnabled(true), 100);
                   }}
                 >
                   <View

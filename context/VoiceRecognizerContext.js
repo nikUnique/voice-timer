@@ -23,6 +23,7 @@ export default function VoiceRecognizerProvider({ children }) {
   );
   const [isLocked, setIsLocked] = useState(false);
   const [isLanguageInitializing, setIsLanguageInitializing] = useState(false);
+  const [grammarLanguage, setGrammarLanguage] = useState(null);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   const isListeningRef = useRef(false);
@@ -115,7 +116,10 @@ export default function VoiceRecognizerProvider({ children }) {
     timers,
     secretIdentifierRef,
     contacts,
+    setGrammarLanguage,
   });
+
+  const isGrammarReady = grammarLanguage === language;
 
   const value = useMemo(
     () => ({
@@ -264,6 +268,7 @@ export default function VoiceRecognizerProvider({ children }) {
       setLanguage,
       isLanguageInitializing,
       setIsLanguageInitializing,
+      isGrammarReady,
       languageSwitchHandlerRef,
       requestLanguageSwitch,
       settingsLoaded,
@@ -287,6 +292,7 @@ export default function VoiceRecognizerProvider({ children }) {
       isVolumeLocked,
       language,
       isLanguageInitializing,
+      isGrammarReady,
       requestLanguageSwitch,
       settingsLoaded,
     ],
