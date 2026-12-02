@@ -94,7 +94,11 @@ function useSound() {
 
         let needReload = false;
         if (isLooping) {
-          if (!alarmSoundObjectRef.current || !alarmSoundLoaded || !soundRef.current) {
+          if (
+            !alarmSoundObjectRef.current ||
+            !alarmSoundLoaded ||
+            !soundRef.current
+          ) {
             needReload = true;
           }
         } else {
@@ -254,12 +258,7 @@ function useSound() {
           clearTimeout(alertTimeoutRef.current);
           alertTimeoutRef.current = null;
           soundIsPlayingRef.current = false;
-          const player = soundRef.current;
-          player?.stop(() => {
-            player?.release();
-          });
-          soundRef.current = null;
-          alarmSoundObjectRef.current = null;
+          soundRef.current?.stop();
         } else {
           // Even without a live sound object, clear the timeout and reset the
           // guard so a stuck true can't silently block the next alarm.
