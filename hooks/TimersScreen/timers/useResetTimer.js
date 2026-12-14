@@ -183,7 +183,8 @@ export function useResetTimer({
         setAlertingTimerNames(alertingTimerNamesRef.current);
 
         workingTimersRef.current = workingTimersRef.current?.filter(
-          (timerName) => timerName !== name,
+          (timerName) =>
+            timerName.toLowerCase().trim() !== name.toLowerCase().trim(),
         );
         setItemInStorage("workingTimers", workingTimersRef.current);
 
@@ -262,6 +263,7 @@ export function useResetTimer({
           alertingTimerNamesRef.current.length === 0 &&
           AppState.currentState !== "active"
         ) {
+          console.log("after reset");
           await onUpdateNotification(
             timeLabelRef?.current || ongoingNotificationLabelRef?.current,
             getSharedObject().timersLabel,

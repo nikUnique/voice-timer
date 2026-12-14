@@ -116,6 +116,10 @@ export function useNotification() {
           return;
         }
 
+        if (!workingTimersRef.current?.length) {
+          return;
+        }
+
         if (
           workingTimersRef.current.length &&
           workingTimersRef.current.length -
