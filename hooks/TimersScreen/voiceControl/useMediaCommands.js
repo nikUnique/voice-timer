@@ -1,10 +1,37 @@
 import { NativeModules } from "react-native";
 import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
-import { hasPhrase } from "../../../utils/helpers";
+import { SKIP_DOUBLE_UTTERANCE_WINDOW_MS } from "../../../utils/config";
+import { hasPhrase, normalize } from "../../../utils/helpers";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 import { useSound } from "../../shared/useSound";
 import * as enSpeech from "../../../utils/en_speech";
 import * as ruSpeech from "../../../utils/ru_speech";
+
+// Skip commands change the track in another app, so a single utterance is
+// not enough: the same skip must be said twice in a row (either stated
+// twice in one utterance, or repeated as the next skip utterance within
+// the window) before anything happens. A lone utterance only arms the
+// command. This mirrors the module-level pending call confirmation.
+let pendingSkip = null;
+
+function countPhraseOccurrences(text, phrase) {
+  const normalizedText = normalize(text);
+  const normalizedPhrase = normalize(phrase);
+
+  if (!normalizedText || !normalizedPhrase) return 0;
+
+  const paddedText = ` ${normalizedText} `;
+  const paddedPhrase = ` ${normalizedPhrase} `;
+  let count = 0;
+  let index = paddedText.indexOf(paddedPhrase);
+
+  while (index !== -1) {
+    count += 1;
+    index = paddedText.indexOf(paddedPhrase, index + 1);
+  }
+
+  return count;
+}
 
 export function useMediaCommands({ pauseMedia, resumeMedia }) {
   const { recognizedCommandRef, isMediaPlayingRef, commandsRef } =
@@ -47,16 +74,60 @@ export function useMediaCommands({ pauseMedia, resumeMedia }) {
 
   function handleSkip() {
     const { SKIP_NEXT, SKIP_BACK } = commandsRef?.current ?? {};
-    if (!isMediaPlayingRef.current || !isSkipCommandsEnabledRef.current) return;
-
-    if (hasPhrase(recognizedCommandRef.current, SKIP_NEXT)) {
-      NativeModules.NativeUtilsModule.skipNext();
-      chimeThenSpeak(speech.nextShort());
+    if (!isMediaPlayingRef.current || !isSkipCommandsEnabledRef.current) {
+      pendingSkip = null;
+      return;
     }
 
-    if (hasPhrase(recognizedCommandRef.current, SKIP_BACK)) {
-      NativeModules.NativeUtilsModule.skipPrevious();
-      chimeThenSpeak(speech.previousShort());
+    const command = recognizedCommandRef.current;
+    const now = Date.now();
+    const isPendingFresh =
+      pendingSkip !== null &&
+      now - pendingSkip.at <= SKIP_DOUBLE_UTTERANCE_WINDOW_MS;
+    const pendingKind = isPendingFresh ? pendingSkip.kind : null;
+
+    const skips = [
+      {
+        kind: "next",
+        phrase: SKIP_NEXT,
+        run: function () {
+          NativeModules.NativeUtilsModule.skipNext();
+          chimeThenSpeak(speech.nextShort());
+        },
+      },
+      {
+        kind: "back",
+        phrase: SKIP_BACK,
+        run: function () {
+          NativeModules.NativeUtilsModule.skipPrevious();
+          chimeThenSpeak(speech.previousShort());
+        },
+      },
+    ];
+
+    let sawSkipPhrase = false;
+
+    for (const skip of skips) {
+      if (!hasPhrase(command, skip.phrase)) continue;
+      sawSkipPhrase = true;
+
+      const statedTwice = countPhraseOccurrences(command, skip.phrase) >= 2;
+      const repeatedPending = pendingKind === skip.kind;
+
+      if (statedTwice || repeatedPending) {
+        pendingSkip = null;
+        skip.run();
+      } else {
+        // First utterance only: arm this direction, execute nothing.
+        pendingSkip = { kind: skip.kind, at: now };
+      }
+    }
+
+    // A fresh utterance of the other direction replaces the armed one
+    // (handled above by overwriting pendingSkip); an unrelated utterance
+    // leaves the armed state to expire on its own within the window.
+    if (!sawSkipPhrase && !isPendingFresh) {
+      pendingSkip = null;
     }
   }
 

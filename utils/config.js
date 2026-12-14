@@ -12,6 +12,9 @@ export const BACKGROUND_DELAY = 10800;
 export const TTS_TIMEOUT = 10000;
 export const CONTACT_LIMIT = 20;
 export const CALL_TIMEOUT = 7000;
+// Window in which a skip command must be repeated to count as the
+// deliberate double utterance that triggers the track change.
+export const SKIP_DOUBLE_UTTERANCE_WINDOW_MS = 5000;
 export const PHONE_TIMEOUT = 12000;
 export const MINUTE_CALL_TIMEOUT = 60000;
 export const BOOT_MIN_MS = 700;

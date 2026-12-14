@@ -289,6 +289,11 @@ export default function useVoiceRecognizerContext({
         ANSWER_CALL,
         SKIP_NEXT,
         SKIP_BACK,
+        // Skip only fires on a doubled utterance (see useMediaCommands),
+        // so the recognizer also needs the phrase stated twice in a row
+        // as a single grammar entry.
+        `${SKIP_NEXT} ${SKIP_NEXT}`,
+        `${SKIP_BACK} ${SKIP_BACK}`,
         YES,
         NO,
       ]
