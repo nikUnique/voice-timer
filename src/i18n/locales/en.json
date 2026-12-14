@@ -171,8 +171,8 @@
       "sleep": "Puts the timer app to sleep. Most spoken commands are ignored until you say \"{{wake}}\". These still work while asleep: \"{{wake}}\", \"{{stopMedia}}\", \"{{playMedia}}\", skip commands if enabled in Settings and media is playing, \"{{stopFinished}}\", and \"{{stop}} [timer name] only if the timer is ringing, not just paused\".",
       "volumeUp": "Raises media volume by 10%, up to the maximum.",
       "volumeDown": "Lowers media volume by 10%, down to zero.",
-      "skipNext": "Only works while media is playing. Sends the next-track command to the active media app, which decides the exact action. Off by default and can trigger by accident if misheard — enable it in Settings and use at your own risk.",
-      "skipBack": "Only works while media is playing. Sends the previous-track command to the active media app, which decides the exact action. Off by default and can trigger by accident if misheard — enable it in Settings and use at your own risk.",
+      "skipNext": "Only works while media is playing. Say the command twice in a row to trigger it. Sends the next-track command to the active media app, which decides the exact action. Off by default and can trigger by accident if misheard — enable it in Settings and use at your own risk.",
+      "skipBack": "Only works while media is playing. Say the command twice in a row to trigger it. Sends the previous-track command to the active media app, which decides the exact action. Off by default and can trigger by accident if misheard — enable it in Settings and use at your own risk.",
       "call": "Asks you to confirm by voice, then calls the contact. No confirmation within {{seconds}} seconds cancels it.",
       "shortCall": "Uses the same voice confirmation as \"Call [contact name]\", then places the call and ends it automatically after {{seconds}} seconds, whether it was picked up or not.",
       "minuteCall": "Uses the same voice confirmation as \"Call [contact name]\", then places the call and ends it automatically after {{seconds}} seconds, whether it was picked up or not."
