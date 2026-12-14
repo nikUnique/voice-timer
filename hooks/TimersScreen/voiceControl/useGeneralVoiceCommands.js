@@ -119,7 +119,7 @@ export function useGeneralVoiceCommands({
         await volume.handleVolumeUp();
         await volume.handleVolumeDown();
         report.handleTimeReport();
-        report.handleStatusReport();
+        await report.handleStatusReport();
 
         recognizedCommandRef.current = null;
       }
