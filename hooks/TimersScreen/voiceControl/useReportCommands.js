@@ -5,6 +5,7 @@ import {
   hasPhrase,
 } from "../../../utils/helpers";
 import { getSharedObject } from "../../../utils/sharedVariables";
+import { updatePausedTimerNames } from "../../../utils/storageHelpers";
 import { useCommandFeedback } from "../../shared/useCommandFeedback";
 
 export function useReportCommands() {
@@ -19,9 +20,10 @@ export function useReportCommands() {
     chimeThenSpeak(getTimePhrase(new Date(), language));
   }
 
-  function handleStatusReport() {
+  async function handleStatusReport() {
     const { STATUS_REPORT } = commandsRef?.current ?? {};
     if (!hasPhrase(recognizedCommandRef.current, STATUS_REPORT)) return;
+    await updatePausedTimerNames();
     chimeThenSpeak(
       formatStatusSpeech(
         getSharedObject()?.runningTimerNames,
