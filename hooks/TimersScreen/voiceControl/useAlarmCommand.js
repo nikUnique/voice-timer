@@ -294,7 +294,7 @@ export function useAlarmCommand({ lastCommandRef }) {
     const cmd = (recognizedCommandRef.current || "").toLowerCase();
     const isRussian = language === "ru";
     const setWord = isRussian ? "установи" : "set";
-    const alarmWord = isRussian ? "будильник" : "alarm";
+    const genericWord = isRussian ? "таймер" : "timer";
     const commandWords = cmd
       .replace(isRussian ? /[^а-яё0-9 ]/giu : /[^a-z0-9 ]/g, " ")
       .replace(/\s+/g, " ")
@@ -322,7 +322,7 @@ export function useAlarmCommand({ lastCommandRef }) {
       )
       .sort((a, b) => b.words.length - a.words.length)[0]?.timer;
 
-    const isGenericAlarmCommand = commandWords.includes(alarmWord);
+    const isGenericAlarmCommand = commandWords.includes(genericWord);
     if (!matchingAlarm && !isGenericAlarmCommand) return false;
 
     let target = matchingAlarm;
@@ -354,7 +354,7 @@ export function useAlarmCommand({ lastCommandRef }) {
 
     const timingWords = matchingAlarm
       ? commandWords.slice(1 + matchingAlarm.name.split(" ").length)
-      : commandWords.slice(commandWords.indexOf(alarmWord) + 1);
+      : commandWords.slice(commandWords.indexOf(genericWord) + 1);
     const parsed = parseAlarmCommand(timingWords.join(" "), language);
     if (parsed.error) {
       chimeThenSpeak(speech.couldNotUnderstandAlarmTime());
