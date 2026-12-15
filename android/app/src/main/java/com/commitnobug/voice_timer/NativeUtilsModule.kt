@@ -22,8 +22,15 @@ import android.telephony.TelephonyManager;
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.app.NotificationManager
+import android.content.ComponentName
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
 
 private val TAG = "Call"
+
+// Default rewind amount when the caller passes nothing usable.
+private const val DEFAULT_REWIND_MS = 15000L
 
 class NativeUtilsModule(private val reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
 
@@ -86,6 +93,22 @@ class NativeUtilsModule(private val reactContext: ReactApplicationContext) : Rea
         }
 
         reactApplicationContext.startActivity(intent)
+    }
+
+    @ReactMethod
+    fun isNotificationChannelHidden(channelId: String, promise: Promise) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            // Notification channels do not exist before Android 8.
+            promise.resolve(false)
+            return
+        }
+
+        val manager =
+            reactApplicationContext.getSystemService(NotificationManager::class.java)
+        val channel = manager?.getNotificationChannel(channelId)
+        promise.resolve(
+            channel != null && channel.importance == NotificationManager.IMPORTANCE_NONE,
+        )
     }
 
     @ReactMethod
@@ -258,5 +281,82 @@ class NativeUtilsModule(private val reactContext: ReactApplicationContext) : Rea
     @ReactMethod
     fun skipPrevious() {
         sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+    }
+
+    @ReactMethod
+    fun rewindKey() {
+        sendMediaKey(KeyEvent.KEYCODE_MEDIA_REWIND)
+    }
+
+    // Seeks the currently playing media session back by the given
+    // number of seconds, independent of how the active player
+    // interprets the media rewind key.
+    // Resolves false when session access is unavailable (notification
+    // access not granted) or no playing seekable session exists, so
+    // the caller can fall back to the rewind media key.
+    @ReactMethod
+    fun rewindSeekBack(seconds: Double, promise: Promise) {
+        try {
+            val manager = reactApplicationContext
+                .getSystemService(MediaSessionManager::class.java)
+            if (manager == null) {
+                promise.resolve(false)
+                return
+            }
+
+            val component = ComponentName(
+                reactApplicationContext,
+                MediaNotificationListener::class.java,
+            )
+            val sessions = manager.getActiveSessions(component)
+            val controller = sessions.firstOrNull { candidate ->
+                val state = candidate.playbackState
+                state != null &&
+                    state.state == PlaybackState.STATE_PLAYING &&
+                    state.actions and PlaybackState.ACTION_SEEK_TO != 0L
+            }
+
+            if (controller == null) {
+                promise.resolve(false)
+                return
+            }
+
+            val state = controller.playbackState
+            if (state == null) {
+                promise.resolve(false)
+                return
+            }
+
+            var position = state.position
+            if (state.playbackSpeed > 0) {
+                val elapsed = SystemClock.elapsedRealtime() - state.lastPositionUpdateTime
+                position += (elapsed * state.playbackSpeed).toLong()
+            }
+
+            val rewindMs = (seconds * 1000).toLong().takeIf { it > 0 } ?: DEFAULT_REWIND_MS
+            val target = maxOf(0L, position - rewindMs)
+            controller.transportControls.seekTo(target)
+            promise.resolve(true)
+        } catch (e: Exception) {
+            Log.w(TAG, "rewindSeekBack unavailable", e)
+            promise.resolve(false)
+        }
+    }
+
+    @ReactMethod
+    fun isMediaSessionAccessGranted(promise: Promise) {
+        val enabled = Settings.Secure.getString(
+            reactApplicationContext.contentResolver,
+            "enabled_notification_listeners",
+        ) ?: ""
+        promise.resolve(enabled.contains(reactApplicationContext.packageName))
+    }
+
+    @ReactMethod
+    fun openNotificationListenerSettings() {
+        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        reactApplicationContext.startActivity(intent)
     }
 }

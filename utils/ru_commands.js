@@ -23,3 +23,4 @@ export const YES = "да";
 export const NO = "нет";
 export const SKIP_NEXT = "следующий";
 export const SKIP_BACK = "предыдущий";
+export const REWIND = "отмотай";

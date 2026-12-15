@@ -21,6 +21,7 @@ export default function useSettingsFunctions() {
     isHeadsetBroken,
     isVolumeLocked,
     isSkipCommandsEnabledRef,
+    rewindSecondsRef,
     bluetoothHeadsetMicEnabledRef,
   } = useSettingsData();
 
@@ -63,6 +64,7 @@ export default function useSettingsFunctions() {
         voiceFeedbackSpeed: voiceFeedbackSpeedRef.current,
         permitAnswerCalls: permitAnswerCallsRef.current,
         isSkipCommandsEnabled: isSkipCommandsEnabledRef.current,
+        rewindSeconds: rewindSecondsRef.current,
         bluetoothHeadsetMicEnabled: bluetoothHeadsetMicEnabledRef.current,
         [key]: value,
       };
@@ -74,6 +76,7 @@ export default function useSettingsFunctions() {
       voiceFeedbackSpeedRef,
       permitAnswerCallsRef,
       isSkipCommandsEnabledRef,
+      rewindSecondsRef,
       bluetoothHeadsetMicEnabledRef,
     ],
   );

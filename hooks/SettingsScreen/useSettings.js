@@ -25,6 +25,7 @@ export function useSettings() {
     setIsHeadsetBroken,
     setIsVolumeLocked,
     isSkipCommandsEnabledRef,
+    rewindSecondsRef,
     bluetoothHeadsetMicEnabledRef,
     setLanguage,
     setSettingsLoaded,
@@ -90,6 +91,7 @@ export function useSettings() {
           permitAnswerCallsRef.current = retrievedSettings.permitAnswerCalls;
           isSkipCommandsEnabledRef.current =
             retrievedSettings.isSkipCommandsEnabled;
+          rewindSecondsRef.current = +retrievedSettings.rewindSeconds || 15;
           bluetoothHeadsetMicEnabledRef.current =
             retrievedSettings.bluetoothHeadsetMicEnabled ?? false;
           setIsHeadsetBroken(retrievedSettings.isHeadsetBroken);
@@ -121,6 +123,7 @@ export function useSettings() {
     },
     [
       isSkipCommandsEnabledRef,
+      rewindSecondsRef,
       bluetoothHeadsetMicEnabledRef,
       permitAnswerCallsRef,
       requestMicrophone,

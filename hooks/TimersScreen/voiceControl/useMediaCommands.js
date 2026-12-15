@@ -40,6 +40,7 @@ export function useMediaCommands({ pauseMedia, resumeMedia }) {
   const {
     isHeadsetBroken,
     isSkipCommandsEnabledRef,
+    rewindSecondsRef,
     permitAnswerCallsRef,
     successSound,
     language,
@@ -73,7 +74,7 @@ export function useMediaCommands({ pauseMedia, resumeMedia }) {
   }
 
   function handleSkip() {
-    const { SKIP_NEXT, SKIP_BACK } = commandsRef?.current ?? {};
+    const { SKIP_NEXT, SKIP_BACK, REWIND } = commandsRef?.current ?? {};
     if (!isMediaPlayingRef.current || !isSkipCommandsEnabledRef.current) {
       pendingSkip = null;
       return;
@@ -101,6 +102,22 @@ export function useMediaCommands({ pauseMedia, resumeMedia }) {
         run: function () {
           NativeModules.NativeUtilsModule.skipPrevious();
           chimeThenSpeak(speech.previousShort());
+        },
+      },
+      {
+        kind: "rewind",
+        phrase: REWIND,
+        run: async function () {
+          // Fixed seek via the active media session when notification
+          // access is granted; otherwise the player interprets the key.
+          const seeked =
+            await NativeModules.NativeUtilsModule.rewindSeekBack(
+              rewindSecondsRef.current,
+            ).catch(() => false);
+          if (!seeked) {
+            NativeModules.NativeUtilsModule.rewindKey();
+          }
+          chimeThenSpeak(speech.rewindShort());
         },
       },
     ];
