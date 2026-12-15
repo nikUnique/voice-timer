@@ -25,7 +25,7 @@
     "create": "Create new timer",
     "name": "Timer name",
     "defaultDuration": "Default duration",
-    "alarmMarker": "ALARM"
+    "alarmMarker": "TIMER"
   },
   "navigation": {
     "timers": "Timer",
@@ -66,11 +66,19 @@
     },
     "skipCommands": {
       "enable": "Enable skip commands",
-      "description": "When disabled, \"skip next\" and \"skip back\" voice commands will be ignored."
+      "description": "When disabled, \"skip next\", \"skip back\" and \"rewind\" voice commands will be ignored.",
+      "rewindAccessLabel": "Media session access for exact rewind",
+      "rewindAccessDescription": "Lets the app seek back by the chosen amount in any player. Without it, rewind falls back to each player's own rewind amount.",
+      "rewindAccessGranted": "Granted",
+      "rewindAccessDenied": "Not granted",
+      "rewindBy": "Rewind by {{count}} seconds",
+      "rewindAmountDescription": "How far the \"rewind\" command seeks back when you say it twice in a row. Skipping or rewinding by accident loses your place in the track, which may be hard to get back, so these commands only trigger after a doubled utterance. With media session access granted below, the seek is exact in any player; otherwise the player uses its own rewind amount."
     },
     "notifications": {
       "title": "Notification Settings",
       "hideBackgroundService": "Hide Background Service Notification",
+      "hidden": "Hidden",
+      "visible": "Visible",
       "whyRemove": "Why remove the notification? Because it is not useful at all, but it appears when the app is in the background and without the user's permission it cannot be removed. So, in the beginning after installing the app there will be 2 notifications by default."
     },
     "sound": {
@@ -162,7 +170,7 @@
       "repeat": "Restarts the timer named in your last individual timer command — any command that used a specific timer counts. E.g. if you last said '{{start}} twenty minutes' or '{{stop}} twenty minutes', where 'twenty minutes' is one of your timers, saying '{{repeat}}' restarts the 'twenty-minutes' timer. Takes effect only if you used at least one timer specific command.",
       "stopFinished": "Stops all timers that have run out of time.",
       "time": "Speaks the current time aloud.",
-      "alarm": "Sets one of three special alarm timers. Examples: 'set alarm at seven pm', 'set alarm for seven thirty pm', 'set alarm at 19 30', 'set alarm for noon', 'set alarm in twenty minutes', and 'set alarm in one hour and thirty minutes'. Clock times accept 'at' or 'for', an hour with optional minutes, and optional AM/PM; noon and midnight are supported. Countdowns accept hours and/or minutes. Say 'set alarm' for the next available slot, or include a named alarm to change that alarm while it is off.",
+      "alarm": "Sets one of three special timers. Examples: 'set timer at seven pm', 'set timer for seven thirty pm', 'set timer at 19 30', 'set timer for noon', 'set timer in twenty minutes', and 'set timer in one hour and thirty minutes'. Clock times accept 'at' or 'for', an hour with optional minutes, and optional AM/PM; noon and midnight are supported. Countdowns accept hours and/or minutes. Say 'set timer' for the next available slot, or include a named timer to change that timer while it is off.",
       "playMedia": "Resumes external media playback, so it only works while media is paused.",
       "stopMedia": "Pauses external media, so it only works while media is playing. This command and skip commands if enabled in Settings are the only ones that keep working once media is playing, so pause the media before using anything else.",
       "statusReport": "Reads out how many timers are running, paused, or ringing, and their names. If none are active, it says so.",
@@ -171,8 +179,9 @@
       "sleep": "Puts the timer app to sleep. Most spoken commands are ignored until you say \"{{wake}}\". These still work while asleep: \"{{wake}}\", \"{{stopMedia}}\", \"{{playMedia}}\", skip commands if enabled in Settings and media is playing, \"{{stopFinished}}\", and \"{{stop}} [timer name] only if the timer is ringing, not just paused\".",
       "volumeUp": "Raises media volume by 10%, up to the maximum.",
       "volumeDown": "Lowers media volume by 10%, down to zero.",
-      "skipNext": "Only works while media is playing. Say the command twice in a row to trigger it. Sends the next-track command to the active media app, which decides the exact action. Off by default and can trigger by accident if misheard — enable it in Settings and use at your own risk.",
-      "skipBack": "Only works while media is playing. Say the command twice in a row to trigger it. Sends the previous-track command to the active media app, which decides the exact action. Off by default and can trigger by accident if misheard — enable it in Settings and use at your own risk.",
+      "skipNext": "Only works while media is playing. Say the command twice in a row to trigger it. This guards against accidental triggering after a misrecognition, which now has to happen twice in a row to take effect. Sends the next-track command to the active media app, which decides the exact action. Off by default; requiring the command twice makes accidental triggering much less likely, but enable it in Settings at your own risk.",
+      "skipBack": "Only works while media is playing. Say the command twice in a row to trigger it. This guards against accidental triggering after a misrecognition, which now has to happen twice in a row to take effect. Sends the previous-track command to the active media app, which decides the exact action. Off by default; requiring the command twice makes accidental triggering much less likely, but enable it in Settings at your own risk.",
+      "rewind": "Only works while media is playing. Say the command twice in a row to trigger it. This guards against accidental triggering after a misrecognition, which now has to happen twice in a row to take effect. Seeks back by the amount chosen in Settings (15 seconds by default) when media session access is granted; without it, the active media app interprets its own rewind key amount. Off by default; requiring the command twice makes accidental triggering much less likely, but enable it in Settings at your own risk.",
       "call": "Asks you to confirm by voice, then calls the contact. No confirmation within {{seconds}} seconds cancels it.",
       "shortCall": "Uses the same voice confirmation as \"Call [contact name]\", then places the call and ends it automatically after {{seconds}} seconds, whether it was picked up or not.",
       "minuteCall": "Uses the same voice confirmation as \"Call [contact name]\", then places the call and ends it automatically after {{seconds}} seconds, whether it was picked up or not."
@@ -180,14 +189,14 @@
     "placeholders": {
       "timerName": "[timer name]",
       "timerNameGenitive": "[timer name]",
-      "alarmName": "[alarm name]",
+      "alarmName": "[timer name]",
       "timeOrDuration": "[at/for time | in duration]",
       "contactName": "[contact name]",
       "exampleContactName": "John"
     },
     "set": "Set",
     "exampleTimerName": "Focus",
-    "examples": { "alarm": "Set Alarm for seven thirty pm" },
+    "examples": { "alarm": "Set Timer for seven thirty pm" },
     "exampleContactName": "John",
     "badges": {
       "play": "PLAY",
@@ -201,7 +210,7 @@
       "repeat": "REPEAT",
       "bulk": "BULK",
       "time": "TIME",
-      "alarm": "ALARM",
+      "alarm": "TIMER",
       "media": "MEDIA",
       "status": "STATUS",
       "wake": "WAKE",
@@ -209,7 +218,8 @@
       "volPlus": "VOL+",
       "volMinus": "VOL-",
       "next": "NEXT",
-      "prev": "PREV"
+      "prev": "PREV",
+      "rewind": "REWIND"
     }
   },
   "notifications": {

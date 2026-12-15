@@ -101,6 +101,7 @@ export default function VoiceRecognizerProvider({ children }) {
   const [isHeadsetBroken, setIsHeadsetBroken] = useState(false);
   const [isVolumeLocked, setIsVolumeLocked] = useState(false);
   const isSkipCommandsEnabledRef = useRef(false);
+  const rewindSecondsRef = useRef(15);
   const bluetoothHeadsetMicEnabledRef = useRef(false);
   const dimScreenRef = useRef(null);
   const voiceFeedbackSpeedRef = useRef(0.8);
@@ -263,6 +264,7 @@ export default function VoiceRecognizerProvider({ children }) {
       isVolumeLocked,
       setIsVolumeLocked,
       isSkipCommandsEnabledRef,
+      rewindSecondsRef,
       bluetoothHeadsetMicEnabledRef,
       language,
       setLanguage,

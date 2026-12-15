@@ -35,12 +35,13 @@ const WORKS_WHILE_ASLEEP = new Set([
   "MEDIA",
   "NEXT",
   "PREV",
+  "REWIND",
   "PLAY",
   "BULK",
   "WAKE",
   "STOP",
 ]);
-const WORKS_WHILE_MEDIA_PLAYING = new Set(["MEDIA", "NEXT", "PREV"]);
+const WORKS_WHILE_MEDIA_PLAYING = new Set(["MEDIA", "NEXT", "PREV", "REWIND"]);
 // Only "PLAY" carries a tailored message: it does nothing while media is
 // already playing.
 
@@ -193,6 +194,7 @@ export function useCommandsList() {
     VOLUME_DOWN = "",
     SKIP_NEXT = "",
     SKIP_BACK = "",
+    REWIND = "",
     CALL = "",
     SHORT_CALL = "",
     MINUTE_CALL = "",
@@ -354,6 +356,14 @@ export function useCommandsList() {
           settingNote: skipNote,
         },
         {
+          command: `${capitalize(REWIND)} ${REWIND}`,
+          example: `${capitalize(REWIND)} ${REWIND}`,
+          description: t("commands.descriptions.rewind"),
+          icon: "play-back-outline",
+          badge: t("commands.badges.rewind"),
+          settingNote: skipNote,
+        },
+        {
           command: `${capitalize(CALL)} ${t("commands.placeholders.contactName")}`,
           example: `${capitalize(CALL)} ${t("commands.exampleContactName")}`,
           description: t("commands.descriptions.call", {
@@ -406,6 +416,7 @@ export function useCommandsList() {
       SKIP_NEXT,
       skipNote,
       SKIP_BACK,
+      REWIND,
       CALL,
       callNote,
       SHORT_CALL,

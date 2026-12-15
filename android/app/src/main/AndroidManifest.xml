@@ -63,6 +63,20 @@
             android:name="me.carda.awesome_notifications.notifications.services.NotificationService"
             android:permission="android.permission.BLUETOOTH_ADMIN"/>
 
+        <!-- Lets MediaSessionManager expose other apps' media sessions
+             for fixed-amount seek (rewind). Enabled by the user in
+             system Notification access settings; nothing is read from
+             notifications themselves. -->
+        <service
+            android:name="com.commitnobug.voice_timer.MediaNotificationListener"
+            android:label="Voice Timer"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+        </service>
+
         <meta-data android:name="expo.modules.updates.ENABLED" android:value="false"/>
         <meta-data android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH" android:value="ALWAYS"/>
         <meta-data android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS" android:value="0"/>

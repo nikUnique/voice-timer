@@ -11,7 +11,7 @@ and no cloud account.
 ## Features
 
 - **Voice-first control** — start, pause, resume, stop, and check your timers by
-  speaking. You can also set up to three named alarm timers by voice. Creating
+  speaking. You can also set up to three named timers by voice. Creating
   and deleting regular timers is done on-screen.
 - **Offline recognition** — Vosk runs on-device; no internet required, so it
   works anywhere.
@@ -43,13 +43,13 @@ Commands are matched to timers by whole-word name, so `stop four` and
 |             | `status [name]`              | Report one timer's state                           |
 |             | `status report`              | Report all timers                                  |
 |             | `stop finished`              | Reset every ringing timer                          |
-| **Alarm**   | `set alarm for seven thirty pm` | Create an alarm in the next available slot         |
-|             | `set wake up in twenty minutes` | Set a named alarm timer                            |
+| **Timer**   | `set timer for seven thirty pm` | Create a timer in the next available slot         |
+|             | `set wake up in twenty minutes` | Set a named timer                            |
 | **Sleep**   | `timer sleep`                | Stop listening (most commands blocked)             |
 |             | `timer wake up`              | Resume listening                                   |
 | **Media**   | `pause all media`            | Pause all media playback                           |
 |             | `play all media`             | Resume paused media                                |
-|             | `skip next` / `skip back`    | Change track (off by default — enable in Settings) |
+|             | `skip next` / `skip back` / `rewind` | Change track / seek back, say twice (off by default — enable in Settings) |
 | **Calls**   | `call [contact]`             | Start a call, with voice confirmation              |
 |             | `short call` / `minute call` | Same, but auto-hangs-up after a set time           |
 |             | `answer call`                | Answer an incoming call                            |
@@ -60,11 +60,11 @@ Anything blocked by the current state — media playing, the app asleep, or a
 per-command toggle in Settings — is greyed out with a reason on the **Commands**
 screen, which updates live while you use the app.
 
-Alarm timers appear in the timer list with an **ALARM** marker. The defaults are
-`Alarm one`, `Alarm two`, and `Alarm three`; you can rename them and address them
-by their current names. A `set` command can configure an alarm only while it is
-off. It starts the alarm timer, which can then be stopped using the usual timer
-controls. Alarm slots are separate from the five regular active timer slots.
+These timers appear in the timer list with a **TIMER** marker. The defaults are
+`Timer one`, `Timer two`, and `Timer three`; you can rename them and address them
+by their current names. A `set` command can configure one only while it is
+off. It starts the timer, which can then be stopped using the usual timer
+controls. These slots are separate from the five regular active timer slots.
 Clock times support `at` or `for` (with optional `am`/`pm`); durations support
 `in` with hours and minutes.
 

@@ -16,10 +16,10 @@ export const alarmOnStopBeforeChange = (name) => {
   return `${name} ${verb}. Остановите его перед изменением времени.`;
 };
 export const allAlarmsSet = () =>
-  "Все три будильника настроены. Скажите установи, имя будильника и новое время, чтобы изменить выключенный.";
+  "Все три таймера настроены. Скажите установи, имя таймера и новое время, чтобы изменить выключенный.";
 export const couldNotUnderstandAlarmTime = () =>
-  "Не удалось понять время будильника.";
-export const alarmTimePassed = () => "Это время будильника уже прошло.";
+  "Не удалось понять время.";
+export const alarmTimePassed = () => "Это время уже прошло.";
 export const alarmSetFor = (name, time) => {
   const g = russianGender(name);
   const verb =
@@ -32,10 +32,11 @@ export const alarmSetIn = (name, dur) => {
     g === "f" ? "установлена" : g === "n" ? "установлено" : "установлен";
   return `${name} ${verb} через ${dur}.`;
 };
-export const failedToSetAlarm = () => "Не удалось установить будильник.";
+export const failedToSetAlarm = () => "Не удалось установить таймер.";
 export const neverMind = () => "Ладно, не дождался ответа.";
 export const nextShort = () => "Следующий";
 export const previousShort = () => "Предыдущий";
+export const rewindShort = () => "Отмотано";
 export const neverMindShort = () => "Ладно, не дождался ответа.";
 export const callConfirm = (wants, name, action) => {
   const dative = toDativeVariants(name)[0] || name;

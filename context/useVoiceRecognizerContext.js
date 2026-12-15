@@ -56,6 +56,7 @@ export default function useVoiceRecognizerContext({
     ANSWER_CALL,
     SKIP_NEXT,
     SKIP_BACK,
+    REWIND,
     CALL,
     SHORT_CALL,
     MINUTE_CALL,
@@ -91,7 +92,7 @@ export default function useVoiceRecognizerContext({
     if (language === "ru") {
       return [
         "установи",
-        "будильник",
+        "таймер",
         "в",
         "на",
         "через",
@@ -143,8 +144,8 @@ export default function useVoiceRecognizerContext({
     }
     return [
       "set",
-      "an",
-      "alarm",
+      "a",
+      "timer",
       "at",
       "for",
       "in",
@@ -268,14 +269,14 @@ export default function useVoiceRecognizerContext({
         STOP_FINISHED,
         ...timeGrammar,
         ...(language === "ru"
-          ? ["установи будильник", "установи", "будильник"]
+          ? ["установи таймер", "установи", "таймер"]
           : [
-              "set alarm at",
-              "set alarm for",
-              "set alarm in",
-              "set an alarm at",
-              "set an alarm for",
-              "set an alarm in",
+              "set timer at",
+              "set timer for",
+              "set timer in",
+              "set a timer at",
+              "set a timer for",
+              "set a timer in",
             ]),
         DISCO,
         TIME,
@@ -289,11 +290,13 @@ export default function useVoiceRecognizerContext({
         ANSWER_CALL,
         SKIP_NEXT,
         SKIP_BACK,
+        REWIND,
         // Skip only fires on a doubled utterance (see useMediaCommands),
         // so the recognizer also needs the phrase stated twice in a row
         // as a single grammar entry.
         `${SKIP_NEXT} ${SKIP_NEXT}`,
         `${SKIP_BACK} ${SKIP_BACK}`,
+        `${REWIND} ${REWIND}`,
         YES,
         NO,
       ]
@@ -323,6 +326,7 @@ export default function useVoiceRecognizerContext({
       ANSWER_CALL,
       SKIP_NEXT,
       SKIP_BACK,
+      REWIND,
       YES,
       NO,
       START,
