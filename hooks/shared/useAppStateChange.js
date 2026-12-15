@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+  import { useEffect, useRef } from "react";
 import { AppState } from "react-native";
 
 export const useAppStateChange = (onChange) => {
