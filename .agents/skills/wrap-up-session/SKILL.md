@@ -81,7 +81,7 @@ xdotool getwindowfocus getwindowname
 Defocus first with `Ctrl+`` (View: Toggle Terminal). Toggling the panel moves
 focus into the editor, which is what makes `ctrl+alt+k` land at all — while the
 terminal itself holds focus it is silently ignored. Do **not** defocus with
-`ctrl+shift+e`: that switches the sidebar to the Explorer, and the Cline tab
+`ctrl+shift+e`: that switches the sidebar to the Explorer, and the agent tab
 should stay active.
 
 ```bash
@@ -156,7 +156,7 @@ git --no-pager log --oneline -3
 
 Report honestly: uncommitted files are theirs, not a mess to tidy. **Never run
 `git stash` or `git add` to make the status look clean** — see
-`.clinerules/git.md`.
+`.agents/rules/git.md`.
 
 ## Close-out summary
 

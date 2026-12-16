@@ -76,8 +76,8 @@ in the `Stack.Navigator` before adding an entry, and match the `options` block
 ## Native code is part of this project
 
 This app is not pure JS. Vosk, `AudioFocusModule`, `Logcat`, and the Bluetooth
-mic all have native implementations under `android/app/src/`. `.clineignore`
-deliberately keeps `android/app/src/` and `ios/` readable — do not treat native
+mic all have native implementations under `android/app/src/`. Agent ignore
+files deliberately keep `android/app/src/` and `ios/` readable — do not treat native
 edits as out of scope. Prefer the existing native modules over JS workarounds;
 if a task seems to require reimplementing one, raise it before proceeding.
 
@@ -103,5 +103,5 @@ npx eslint <files> > /tmp/lint.txt 2>&1; echo "EXIT=$?"; cat /tmp/lint.txt
 
 Match the existing style: imperative subject line, blank line, then explanatory
 body paragraphs. Use a `fix(scope):` prefix for bug fixes, a bare imperative for
-features and refactors. **Never run `git stash`** — see `.clinerules/git.md`.
+features and refactors. **Never run `git stash`** — see `.agents/rules/git.md`.
 Commit only when explicitly asked.

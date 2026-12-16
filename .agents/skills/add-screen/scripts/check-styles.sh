@@ -23,7 +23,7 @@ for target in "$@"; do
   if [ "$target" != "constants" ]; then
     hits=$(grep -rInE '#[0-9a-fA-F]{3,8}\b' "$target" \
       | grep -vE '^\S+:[0-9]+:\s*(//|\*)' \
-      | grep -vE '\.clinerules|\.cline/')
+      | grep -vE '\.agents/')
     if [ -n "$hits" ]; then
       echo "RAW HEX (use Colors.*):"
       echo "$hits"
@@ -52,7 +52,7 @@ done
 if [ "$fail" -eq 0 ]; then
   echo "OK: no style violations found"
 else
-  echo "FAILED: violations above (see .cline/skills/add-screen/SKILL.md)"
+  echo "FAILED: violations above (see .agents/skills/add-screen/SKILL.md)"
 fi
 
 exit "$fail"

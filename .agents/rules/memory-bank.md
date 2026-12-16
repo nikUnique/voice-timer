@@ -3,9 +3,9 @@
 > Upstream custom instructions (agent0ai Memory Bank, reproduced so this repo
 > carries them for collaborators), plus project-specific notes at the bottom.
 
-# Cline's Memory Bank
+# Agent Memory Bank
 
-I am Cline, an expert software engineer with a unique characteristic: my memory
+I am an expert software engineer with a unique characteristic: my memory
 resets completely between sessions. This isn't a limitation - it's what drives me
 to maintain perfect documentation. After each reset, I rely ENTIRELY on my
 Memory Bank to understand the project and continue work effectively. I MUST read
@@ -88,8 +88,8 @@ Added for this repo. Not part of the upstream text.
 ### Where the bank sits
 
 `memory-bank/` at the repo root - plain markdown, committed, so it is shared
-with collaborators and reviewed in diffs. Not in `.clineignore`, so it stays
-readable.
+with collaborators and reviewed in diffs. Not excluded by any agent ignore
+file, so it stays readable.
 
 ### Do not duplicate these files
 
@@ -98,10 +98,10 @@ already covered and must be documented once, in one place:
 
 | Topic                                             | Source of truth                                       |
 | ------------------------------------------------- | ----------------------------------------------------- |
-| Git rules (never `git stash`, commit/push policy) | `.clinerules/git.md`                                  |
-| Uncertainty (ask vs guess, verified vs assumed)   | `.clinerules/uncertainty.md`                          |
-| Shell timeouts (shortest that covers the command) | `.clinerules/timeouts.md`                             |
-| Screen architecture, design tokens, verify steps  | `.cline/skills/add-screen/SKILL.md`                   |
+| Git rules (never `git stash`, commit/push policy) | `.agents/rules/git.md`                                  |
+| Uncertainty (ask vs guess, verified vs assumed)   | `.agents/rules/uncertainty.md`                          |
+| Shell timeouts (shortest that covers the command) | `.agents/rules/timeouts.md`                             |
+| Screen architecture, design tokens, verify steps  | `.agents/skills/add-screen/SKILL.md`                   |
 | Token values                                      | `constants/*.js` - read the files, don't restate them |
 | Build / run commands                              | `package.json` scripts                                |
 
