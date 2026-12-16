@@ -345,6 +345,7 @@
     "linesCount": "{{count}} строк",
     "native": "Нативные",
     "js": "JS",
+    "crash": "Сбои",
     "autoOn": "Авто ●",
     "auto": "Авто",
     "noLogs": "Нет логов по фильтру",

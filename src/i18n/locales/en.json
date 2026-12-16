@@ -327,6 +327,7 @@
     "linesCount": "{{count}} lines",
     "native": "Native",
     "js": "JS",
+    "crash": "Crash",
     "autoOn": "Auto ●",
     "auto": "Auto",
     "noLogs": "No logs matching the filter",
