@@ -146,10 +146,13 @@ function useSound() {
 
         if (!isLooping && shortSoundRef.current) {
           shortSoundRef.current?.setVolume(volume);
-          shortSoundRef.current?.play((success) => {
+          const shortSound = shortSoundRef.current;
+          shortSound?.play((success) => {
             if (success) {
-              shortSoundRef.current.release();
-              shortSoundRef.current = null;
+              shortSound.release();
+              if (shortSoundRef.current === shortSound) {
+                shortSoundRef.current = null;
+              }
             } else {
               console.error("Playback failed to audio decoding errors 🔈");
             }
@@ -181,10 +184,13 @@ function useSound() {
         });
       });
 
-      soundRef.current?.play((success) => {
+      const specialSound = soundRef.current;
+      specialSound?.play((success) => {
         if (success) {
-          soundRef.current.release();
-          soundRef.current = null;
+          specialSound.release();
+          if (soundRef.current === specialSound) {
+            soundRef.current = null;
+          }
         } else {
           console.error(
             "Playback of disco sound failed to audio decoding errors 🔈",
