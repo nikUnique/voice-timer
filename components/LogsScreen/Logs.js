@@ -143,7 +143,7 @@ function Chip({ label, active, onPress, color, leading }) {
 
 export default function LogViewer({ onClose }) {
   const { t } = useTranslation();
-  const [source, setSource] = useState("native"); // "native" | "js"
+  const [source, setSource] = useState("native"); // "native" | "js" | "crash"
   const [minLevel, setMinLevel] = useState("V");
   const [auto, setAuto] = useState(false);
   const [nativeText, setNativeText] = useState("");
@@ -152,25 +152,27 @@ export default function LogViewer({ onClose }) {
   const stickToBottomRef = useRef(true);
 
   const refresh = useCallback(async () => {
-    if (Platform.OS !== "android") return;
+    if (Platform.OS !== "android" || source === "js") return;
     try {
       setNativeText(
-        await NativeModules.Logcat.getLogs(
-          5000,
-          minLevel === "V" ? "V" : minLevel,
-        ),
+        source === "crash"
+          ? await NativeModules.Logcat.getCrashLogs(2000)
+          : await NativeModules.Logcat.getLogs(
+              5000,
+              minLevel === "V" ? "V" : minLevel,
+            ),
       );
     } catch (e) {
       setNativeText(`${t("logs.failedToReadLogcat")}: ${e.message}`);
     }
-  }, [minLevel, t]);
+  }, [minLevel, source, t]);
 
   useEffect(() => {
     Promise.resolve().then(refresh);
   }, [refresh]);
 
   useEffect(() => {
-    if (!auto || source !== "native") return;
+    if (!auto || source === "js") return;
     const id = setInterval(refresh, 2000);
     return () => clearInterval(id);
   }, [auto, source, refresh]);
@@ -180,7 +182,7 @@ export default function LogViewer({ onClose }) {
       source === "native" ? nativeText.split("\n").filter(Boolean) : js;
     const min = LEVELS.indexOf(minLevel);
     return raw.filter((l) => {
-      if (source === "native" && NOISE_TAGS.includes(tagOf(l))) return false;
+      if (source !== "js" && NOISE_TAGS.includes(tagOf(l))) return false;
       const lv = levelOf(l);
       return lv === null || LEVELS.indexOf(lv) >= min;
     });
@@ -235,6 +237,11 @@ export default function LogViewer({ onClose }) {
             label={t("logs.js")}
             active={source === "js"}
             onPress={() => setSource("js")}
+          />
+          <Chip
+            label={t("logs.crash")}
+            active={source === "crash"}
+            onPress={() => setSource("crash")}
           />
         </View>
         <View style={styles.spacer} />
