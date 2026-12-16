@@ -32,7 +32,7 @@ disables `react-native/no-color-literals` and `no-inline-styles`, and sets
 `prettier/prettier` to `off`. Nothing stops raw values from being added — it has
 to be caught by review or by the bundled skill script.
 
-Full guidance lives in `.cline/skills/add-screen/SKILL.md`. Do not restate it
+Full guidance lives in `.agents/skills/add-screen/SKILL.md`. Do not restate it
 here.
 
 ## State and shared data
@@ -95,7 +95,7 @@ here, and reading only one of them has produced two wrong commits:
 
 They gate on media state in ways that can look contradictory, so neither alone
 is the whole pipeline. Read both before claiming what a command does or does
-not do — see `.clinerules/uncertainty.md`.
+not do — see `.agents/rules/uncertainty.md`.
 
 Settings-gated commands read their ref at dispatch time rather than closing
 over a render-time value: `isSkipCommandsEnabledRef` in `useMediaCommands`,

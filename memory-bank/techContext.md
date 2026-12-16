@@ -66,15 +66,15 @@ testing.
   Editor tabs close with `ctrl+shift+w`, terminals with `ctrl+alt+k`. Defocus
   first with `ctrl+grave` (backtick), then terminals, then tabs — and keep
   timeouts short (`timeout 5`). See
-  `.cline/skills/wrap-up-session/SKILL.md`.
+  `.agents/skills/wrap-up-session/SKILL.md`.
 
 ## Constraints
 
-- **Never `git stash`** — see `.clinerules/git.md`.
+- **Never `git stash`** — see `.agents/rules/git.md`.
 - **Use the shortest timeout that covers the command** — see
-  `.clinerules/timeouts.md`. Default `timeout 5`; whole-project lint takes ~10s
+  `.agents/rules/timeouts.md`. Default `timeout 5`; whole-project lint takes ~10s
   and needs `timeout 15`. Nothing here needs 30, 60 or 90.
-- **When unsure, stop and ask** — see `.clinerules/uncertainty.md`. Separate
+- **When unsure, stop and ask** — see `.agents/rules/uncertainty.md`. Separate
   what is verified from what is assumed when reporting.
 - Generated trees are enormous: `android/app/build` 4.2G, `android/app/.cxx`
   1.0G, `node_modules` 2.2G. They are in `.clineignore`; don't search them.

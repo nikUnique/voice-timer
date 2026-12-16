@@ -50,7 +50,7 @@ now stays pinned through a burst of commands and fades 5s after the last one.
 - The media/sleep availability matrix went back and forth three times:
   `59d385c` restored skip, `9060045` removed it again after reading only one
   hook, and `4d7392d` restored it once both hooks were traced. The lesson
-  recorded in `.clinerules/uncertainty.md` — the screen must mirror the
+  recorded in `.agents/rules/uncertainty.md` — the screen must mirror the
   runtime, and the runtime is two hooks, not one.
 - The voice-calling switch was decorative until `5400206`: the Commands screen
   claimed call and phone were off while both handlers ignored the setting.

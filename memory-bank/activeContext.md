@@ -23,8 +23,8 @@ verification pending.
 | `5400206` | Enforce the "Make and answer calls with voice" switch  |
 | `4d7392d` | Restore skip to the available sets; rewrite the legend |
 | `f3816c1` | `Text` → `ui/AppText` across 21 files                  |
-| `760a6df` | `.clinerules/timeouts.md`                              |
-| `2500178` | `.clinerules/uncertainty.md`                           |
+| `760a6df` | `.agents/rules/timeouts.md`                              |
+| `2500178` | `.agents/rules/uncertainty.md`                           |
 * (uncommitted) | Navigation bar set to black (no teal flicker on reload) — `MainActivity.kt`, `styles.xml`, `app.json`
 
 `git log` is the authoritative history. This table is a pointer, not a
@@ -97,7 +97,7 @@ These cost time; do not retry them.
   Dry-run first, always.
 - **`timeout 30` as a blanket ceiling.** Chosen without measuring; the helper
   scripts it guarded take 0.14s. The user objected, which produced
-  `.clinerules/timeouts.md`. Measure, do not pad.
+  `.agents/rules/timeouts.md`. Measure, do not pad.
 
 ## Decisions worth remembering
 
@@ -108,7 +108,7 @@ These cost time; do not retry them.
   they are native. The app's core value (Vosk, audio focus, Bluetooth mic) lives
   there, so hiding them would cripple the most common kinds of work.
 - **`memory-bank/` is deliberately not a restatement of the conventions.**
-  `.clinerules/git.md` and the `add-screen` skill are the single sources for
+  `.agents/rules/git.md` and the `add-screen` skill are the single sources for
   those; this bank links to them. Duplicated conventions go stale.
 - **`check-styles.sh` cannot see a single-line `react-native` import.** Its
   `Text` pattern only matches a bare line or a brace list, so an import line
@@ -136,4 +136,4 @@ These cost time; do not retry them.
   `git commit -F <file>` instead.
 - A runner may report "completion could not be observed" for a command that
   did finish. Check the real exit state and output rather than raising a
-  timeout — see `.clinerules/timeouts.md`.
+  timeout — see `.agents/rules/timeouts.md`.
