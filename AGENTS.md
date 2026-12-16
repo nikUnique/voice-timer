@@ -14,6 +14,7 @@ Read the relevant rule file before acting in its area:
 | `.agents/rules/uncertainty.md`| making claims about behavior, or working from partial code reading (ask vs guess, verified vs assumed) |
 | `.agents/rules/react.md`      | touching hooks or effects (never lie about dependencies) |
 | `.agents/rules/style.md`      | writing any text output (no mdashes)                    |
+| `.agents/rules/teaching.md`   | teaching or walking the user through code step by step   |
 | `.agents/rules/memory-bank.md`| memory-bank work, session continuity, or project history questions |
 
 Edit rules only in `.agents/rules/`, never by copying them here — this
