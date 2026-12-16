@@ -12,6 +12,21 @@ import {
   updateSharedObject,
 } from "../../../utils/sharedVariables";
 
+function uniqueNames(names) {
+  const seen = new Set();
+  const result = [];
+
+  for (const name of names || []) {
+    if (!name) continue;
+    const key = name.toLowerCase().trim();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(name);
+  }
+
+  return result;
+}
+
 export function useLoadTimerState({
   setIsActive,
   setIsPaused,
@@ -189,6 +204,24 @@ export function useLoadTimerState({
         ) {
           setIsActive(true);
           setIsPaused(true);
+
+          // Register the restored paused timer in the shared list the
+          // same way pauseTimer does; without this the status report
+          // (which reads the shared lists) misses restored paused
+          // timers whenever the in-memory list was reset.
+          const pausedTimerNames = uniqueNames([
+            ...getSharedObject().pausedTimerNames,
+            currentName,
+          ]);
+          updateSharedObject({
+            pausedTimerNames,
+            runningTimerNames: getSharedObject().runningTimerNames.filter(
+              (timerName) =>
+                timerName.toLowerCase().trim() !==
+                currentName.toLowerCase().trim(),
+            ),
+          });
+          setItemInStorage("pausedTimerNames", pausedTimerNames);
         }
 
         if (parsedTimerState?.name === currentName) {
