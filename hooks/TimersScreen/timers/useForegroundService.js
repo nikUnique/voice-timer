@@ -1,12 +1,14 @@
 import { useEffect, useRef } from "react";
-import { AppState, PermissionsAndroid } from "react-native";
+import { AppState, NativeModules, PermissionsAndroid } from "react-native";
 import BackgroundService from "react-native-background-actions";
 import { options } from "../../../utils/config";
 import { backgroundTask, sleep } from "../../../utils/helpers";
 import { updateSharedObject } from "../../../utils/sharedVariables";
+import { useSettingsData } from "../../../context/VoiceRecognizerContext";
 
 export function useForegroundService() {
   const startedRef = useRef(false);
+  const { isSkipCommandsEnabledRef } = useSettingsData();
 
   useEffect(() => {
     let isMounted = true;
@@ -82,4 +84,43 @@ export function useForegroundService() {
       startedRef.current = false;
     };
   }, []);
+
+  // Keep the media-session listener component enabled only while the app
+  // window is open (foreground or minimized), skip commands are on, and
+  // notification access is granted. Disabling it when the app window closes
+  // stops the background process drain; we intentionally do NOT disable on
+  // AppState "background" since listening keeps working while minimized.
+  useEffect(() => {
+    let isMounted = true;
+
+    async function reconcile() {
+      const skipEnabled = isSkipCommandsEnabledRef.current;
+      if (!skipEnabled) {
+        if (isMounted) {
+          NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(false).catch(
+            () => {},
+          );
+        }
+        return;
+      }
+      const granted =
+        await NativeModules.NativeUtilsModule.isMediaSessionAccessGranted().catch(
+          () => false,
+        );
+      if (isMounted) {
+        NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(
+          Boolean(granted),
+        ).catch(() => {});
+      }
+    }
+
+    reconcile();
+
+    return () => {
+      isMounted = false;
+      NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(false).catch(
+        () => {},
+      );
+    };
+  }, [isSkipCommandsEnabledRef]);
 }
