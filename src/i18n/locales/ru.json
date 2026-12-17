@@ -27,7 +27,7 @@
     "create": "Создать новый таймер",
     "name": "Имя таймера",
     "defaultDuration": "Длительность по умолчанию",
-    "alarmMarker": "ТАЙМЕР"
+    "alarmMarker": "Собственный"
   },
   "navigation": {
     "timers": "Таймер",
