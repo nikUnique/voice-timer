@@ -25,7 +25,7 @@
     "create": "Create new timer",
     "name": "Timer name",
     "defaultDuration": "Default duration",
-    "alarmMarker": "TIMER"
+    "alarmMarker": "Custom"
   },
   "navigation": {
     "timers": "Timer",
