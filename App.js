@@ -77,6 +77,8 @@ function AppWithContext() {
   const { setContacts } = useContactsData();
   const insets = useSafeAreaInsets();
 
+  useForegroundService();
+
   const dismissBoot = useCallback(function dismissBoot() {
     if (bootDismissedRef.current) return;
     bootDismissedRef.current = true;
@@ -376,8 +378,6 @@ function AppWithContext() {
 }
 
 export default memo(function App() {
-  useForegroundService();
-
   return (
     <>
       <VoiceRecognizerProvider>
