@@ -24,6 +24,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.app.NotificationManager
 import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 
@@ -358,5 +359,25 @@ class NativeUtilsModule(private val reactContext: ReactApplicationContext) : Rea
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         reactApplicationContext.startActivity(intent)
+    }
+
+    @ReactMethod
+    fun setMediaSessionListenerEnabled(enabled: Boolean, promise: Promise) {
+        val component = ComponentName(
+            reactApplicationContext,
+            MediaNotificationListener::class.java,
+        )
+        try {
+            reactApplicationContext.packageManager.setComponentEnabledSetting(
+                component,
+                if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP,
+            )
+            promise.resolve(true)
+        } catch (e: Exception) {
+            Log.w(TAG, "setMediaSessionListenerEnabled failed", e)
+            promise.resolve(false)
+        }
     }
 }
