@@ -44,6 +44,22 @@ export default memo(function SkipCommands({ last = false }) {
   const [mediaSessionAccessGranted, setMediaSessionAccessGranted] =
     useState(false);
 
+  const reconcileListener = useCallback(async (enabled) => {
+    if (!enabled || !isSkipCommandsEnabledRef.current) {
+      NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(false).catch(
+        () => {},
+      );
+      return;
+    }
+    const granted =
+      await NativeModules.NativeUtilsModule.isMediaSessionAccessGranted().catch(
+        () => false,
+      );
+    NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(
+      Boolean(granted),
+    ).catch(() => {});
+  }, [isSkipCommandsEnabledRef]);
+
   useEffect(() => {
     let isMounted = true;
 
@@ -66,22 +82,6 @@ export default memo(function SkipCommands({ last = false }) {
       subscription.remove();
     };
   }, [reconcileListener]);
-
-  const reconcileListener = useCallback(async (enabled) => {
-    if (!enabled || !isSkipCommandsEnabledRef.current) {
-      NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(false).catch(
-        () => {},
-      );
-      return;
-    }
-    const granted =
-      await NativeModules.NativeUtilsModule.isMediaSessionAccessGranted().catch(
-        () => false,
-      );
-    NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(
-      Boolean(granted),
-    ).catch(() => {});
-  }, [isSkipCommandsEnabledRef]);
 
   const accessText = {
     color: Colors.primaryTint90,
