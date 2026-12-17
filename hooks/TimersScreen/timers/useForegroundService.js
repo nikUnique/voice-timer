@@ -12,6 +12,10 @@ export function useForegroundService() {
     let isMounted = true;
     let subscription;
 
+    NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(true).catch(
+      () => {},
+    );
+
     async function load() {
       const localMicroGranted = await PermissionsAndroid.check(
         PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
