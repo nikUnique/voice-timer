@@ -65,7 +65,7 @@
       "description": "Blocks physical media-volume changes (e.g. from a misfiring headset or accidental button presses). Phone volume buttons won't change media volume while this is on. You can still change media volume using the \"{{volumeUp}}\" and \"{{volumeDown}}\" commands."
     },
     "skipCommands": {
-      "enable": "Enable skip commands",
+      "enable": "Enable skip and rewind commands",
       "description": "When disabled, \"skip next\", \"skip back\" and \"rewind\" voice commands will be ignored.",
       "rewindAccessLabel": "Media session access for exact rewind",
       "rewindAccessDescription": "Lets the app seek back by the chosen amount in any player. Without it, rewind falls back to each player's own rewind amount.",

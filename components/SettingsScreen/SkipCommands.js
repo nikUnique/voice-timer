@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import {
   AppState,
   NativeModules,
@@ -44,22 +44,6 @@ export default memo(function SkipCommands({ last = false }) {
   const [mediaSessionAccessGranted, setMediaSessionAccessGranted] =
     useState(false);
 
-  const reconcileListener = useCallback(async (enabled) => {
-    if (!enabled || !isSkipCommandsEnabledRef.current) {
-      NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(false).catch(
-        () => {},
-      );
-      return;
-    }
-    const granted =
-      await NativeModules.NativeUtilsModule.isMediaSessionAccessGranted().catch(
-        () => false,
-      );
-    NativeModules.NativeUtilsModule.setMediaSessionListenerEnabled(
-      Boolean(granted),
-    ).catch(() => {});
-  }, [isSkipCommandsEnabledRef]);
-
   useEffect(() => {
     let isMounted = true;
 
@@ -70,7 +54,6 @@ export default memo(function SkipCommands({ last = false }) {
         );
       if (isMounted) {
         setMediaSessionAccessGranted(Boolean(granted));
-        reconcileListener(granted);
       }
     }
 
@@ -81,7 +64,7 @@ export default memo(function SkipCommands({ last = false }) {
       isMounted = false;
       subscription.remove();
     };
-  }, [reconcileListener]);
+  }, []);
 
   const accessText = {
     color: Colors.primaryTint90,
@@ -127,7 +110,6 @@ export default memo(function SkipCommands({ last = false }) {
             setIsSkipCommandsEnabled(value);
             isSkipCommandsEnabledRef.current = value;
             updateSettingsInStorage("isSkipCommandsEnabled", value);
-            reconcileListener(value);
           }}
           thumbColor={Colors.primaryTint90}
           trackColor={{
