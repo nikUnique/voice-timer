@@ -140,9 +140,10 @@ export function useMediaCommands({ pauseMedia, resumeMedia }) {
       }
     }
 
-    // A fresh utterance of the other direction replaces the armed one
-    // (handled above by overwriting pendingSkip); an unrelated utterance
-    // leaves the armed state to expire on its own within the window.
+    // Opportunistic cleanup only: expiry itself is enforced above via
+    // isPendingFresh/pendingKind, so a stale armed direction can never
+    // trigger. Here we just drop an already-expired pendingSkip when an
+    // unrelated utterance arrives; a still-fresh one is left untouched.
     if (!sawSkipPhrase && !isPendingFresh) {
       pendingSkip = null;
     }
