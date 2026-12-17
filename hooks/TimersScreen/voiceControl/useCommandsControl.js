@@ -240,21 +240,23 @@ export function useCommandsControl({
       }
       startingRef.current = true;
 
-      vosk
-        .start({ grammar: dynamicGrammar })
-        .then(async () => {
-          console.log("Starting recognition with grammar...");
-          startingRef.current = false;
-          setIsRecognizing(true);
-          setIsListening(true);
-          isListeningRef.current = true;
+      await voskModelMutex.runExclusive(async () => {
+        await vosk
+          .start({ grammar: dynamicGrammar })
+          .then(async () => {
+            console.log("Starting recognition with grammar...");
+            startingRef.current = false;
+            setIsRecognizing(true);
+            setIsListening(true);
+            isListeningRef.current = true;
 
-          // if permission denied, just skip BT mic entirely - proceed on phone mic
-        })
-        .catch((e) => {
-          startingRef.current = false;
-          console.error(`An error occurred while initializing vosk`, e);
-        });
+            // if permission denied, just skip BT mic entirely - proceed on phone mic
+          })
+          .catch((e) => {
+            startingRef.current = false;
+            console.error(`An error occurred while initializing vosk`, e);
+          });
+      });
     } catch (error) {
       startingRef.current = false;
       console.error("An error occurred in the recordGrammar function", error);
