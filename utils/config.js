@@ -6,9 +6,9 @@ export const MAX_ALARM_TIMERS = 3;
 export const MAX_RUNNING_ALARMS = 3;
 export const DEFAULT_ALARM_NAMES = ["Custom one", "Custom two", "Custom three"];
 export const DEFAULT_ALARM_NAMES_RU = [
-  "Собственный один",
-  "Собственный два",
-  "Собственный три",
+  "Особенный один",
+  "Особенный два",
+  "Особенный три",
 ];
 export const DIM_PERCENTAGE = 0;
 export const DIM_TIMEOUT = 60;
