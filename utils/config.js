@@ -4,12 +4,8 @@ export const MAX_HISTORY = 300;
 export const MAX_RUNNING_TIMERS = 5;
 export const MAX_ALARM_TIMERS = 3;
 export const MAX_RUNNING_ALARMS = 3;
-export const DEFAULT_ALARM_NAMES = ["Custom one", "Custom two", "Custom three"];
-export const DEFAULT_ALARM_NAMES_RU = [
-  "Особенный один",
-  "Особенный два",
-  "Особенный три",
-];
+export const DEFAULT_ALARM_NAMES = ["First", "Second", "Third"];
+export const DEFAULT_ALARM_NAMES_RU = ["Первый", "Второй", "Третий"];
 export const DIM_PERCENTAGE = 0;
 export const DIM_TIMEOUT = 60;
 export const BACKGROUND_DELAY = 10800;
