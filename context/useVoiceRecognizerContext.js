@@ -5,6 +5,7 @@ import {
   toGenitiveVariants,
   toAccusativeVariants,
 } from "../utils/ru_declension";
+import { DEFAULT_ALARM_NAMES, DEFAULT_ALARM_NAMES_RU } from "../utils/config";
 
 export default function useVoiceRecognizerContext({
   commandsRef,
@@ -97,11 +98,11 @@ export default function useVoiceRecognizerContext({
         "на",
         "через",
         "и",
-         "полночь",
-         "полдень",
-         "до",
-         "после",
-         "полудня",
+        "полночь",
+        "полдень",
+        "до",
+        "после",
+        "полудня",
         "час",
         "часа",
         "часов",
@@ -186,16 +187,25 @@ export default function useVoiceRecognizerContext({
     ];
   }, [language]);
 
+  const grammarTimers = useMemo(() => {
+    const existing = new Set(
+      timers.map((timer) => String(timer.name ?? "").toLowerCase()),
+    );
+    const defaults = (
+      language === "ru" ? DEFAULT_ALARM_NAMES_RU : DEFAULT_ALARM_NAMES
+    )
+      .filter((name) => !existing.has(name.toLowerCase()))
+      .map((name) => ({ name, type: "alarm" }));
+    return [...timers, ...defaults];
+  }, [timers, language]);
+
   const dynamicGrammarFirst = useMemo(
     () =>
       [
-        ...timers.flatMap((timer) => {
+        ...grammarTimers.flatMap((timer) => {
           const caseVariantsForNominativeAccusative =
             language === "ru"
-              ? [
-                  timer.name,
-                  ...toAccusativeVariants(timer.name),
-                ]
+              ? [timer.name, ...toAccusativeVariants(timer.name)]
               : [timer.name];
           const caseVariantsForGenitive =
             language === "ru"
@@ -217,8 +227,8 @@ export default function useVoiceRecognizerContext({
           ];
           return [
             ...[START, RESUME, STOP, STATUS].flatMap((action) =>
-              nominativeAccusative.map(
-                (variant) => `${action} ${variant}`.toLowerCase(),
+              nominativeAccusative.map((variant) =>
+                `${action} ${variant}`.toLowerCase(),
               ),
             ),
             ...[PAUSE].flatMap((action) =>
@@ -226,30 +236,25 @@ export default function useVoiceRecognizerContext({
             ),
           ];
         }),
-        ...timers
-          .filter(isAlarmTimer)
-          .flatMap((timer) => {
-            const variants =
-              language === "ru"
-                ? [
-                    timer.name,
-                    ...toAccusativeVariants(timer.name),
-                  ]
-                : [timer.name];
-            const uniqueVariants = [
-              ...new Set(
-                variants
-                  .map((value) => String(value).trim().toLowerCase())
-                  .filter(Boolean),
-              ),
-            ];
-            return uniqueVariants.flatMap((variant) => [
-              `${language === "ru" ? "установи" : "set"} ${variant}`.toLowerCase(),
-              `${language === "ru" ? "установи" : "set"} ${variant} ${language === "ru" ? "в" : "at"}`.toLowerCase(),
-              `${language === "ru" ? "установи" : "set"} ${variant} ${language === "ru" ? "на" : "for"}`.toLowerCase(),
-              `${language === "ru" ? "установи" : "set"} ${variant} ${language === "ru" ? "через" : "in"}`.toLowerCase(),
-            ]);
-          }),
+        ...grammarTimers.filter(isAlarmTimer).flatMap((timer) => {
+          const variants =
+            language === "ru"
+              ? [timer.name, ...toAccusativeVariants(timer.name)]
+              : [timer.name];
+          const uniqueVariants = [
+            ...new Set(
+              variants
+                .map((value) => String(value).trim().toLowerCase())
+                .filter(Boolean),
+            ),
+          ];
+          return uniqueVariants.flatMap((variant) => [
+            `${language === "ru" ? "установи" : "set"} ${variant}`.toLowerCase(),
+            `${language === "ru" ? "установи" : "set"} ${variant} ${language === "ru" ? "в" : "at"}`.toLowerCase(),
+            `${language === "ru" ? "установи" : "set"} ${variant} ${language === "ru" ? "на" : "for"}`.toLowerCase(),
+            `${language === "ru" ? "установи" : "set"} ${variant} ${language === "ru" ? "через" : "in"}`.toLowerCase(),
+          ]);
+        }),
         ...contacts.flatMap((contact) => {
           const variants = [
             contact.name,
@@ -278,6 +283,7 @@ export default function useVoiceRecognizerContext({
               "set a timer for",
               "set a timer in",
             ]),
+
         DISCO,
         TIME,
         PLAY_MEDIA,
@@ -308,7 +314,7 @@ export default function useVoiceRecognizerContext({
         // eslint-disable-next-line react-hooks/refs
         .map((item) => `${item} ${secretIdentifierRef.current}`.trim()),
     [
-      timers,
+      grammarTimers,
       contacts,
       timeGrammar,
       language,
