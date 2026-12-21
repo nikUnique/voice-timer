@@ -20,7 +20,7 @@ import {
   useContactsData,
   useSettingsData,
 } from "../../context/VoiceRecognizerContext";
-import { normalize, setItemInStorage } from "../../utils/helpers";
+import { cleanName, normalize, setItemInStorage } from "../../utils/helpers";
 import { callNumber } from "../../utils/nativeHelpers";
 import { CONTACT_LIMIT } from "../../utils/config";
 
@@ -88,7 +88,8 @@ export default function Contacts() {
   }
 
   function handleSave() {
-    const normalizedName = normalize(name);
+    const cleanedName = cleanName(name);
+    const normalizedName = normalize(cleanedName);
     const words = normalizedName.split(" ").filter(Boolean);
 
     if (words.length < 1 || words.length > 2) {
@@ -119,8 +120,8 @@ export default function Contacts() {
 
     setError("");
     const newContact = editing
-      ? { ...editing, name: normalizedName, phoneNumber }
-      : { id: Date.now().toString(), name: normalizedName, phoneNumber };
+      ? { ...editing, name: cleanedName, phoneNumber }
+      : { id: Date.now().toString(), name: cleanedName, phoneNumber };
 
     const next = editing
       ? contacts.map((contact) =>

@@ -212,18 +212,21 @@ export function cleanStop() {
   console.log("BackgroundService stopped, audio focus released 🌜");
 }
 
-export const normalize = (str) => {
+export const cleanName = (str) => {
   const value = String(str ?? "");
-  const isRussian = /\p{Script=Cyrillic}/u.test(value);
-
-  const result = value
+  return value
     .normalize("NFC")
-    .toLocaleLowerCase(isRussian ? "ru-RU" : "en-US")
     .replace(/[^\p{L}\p{N}\s]/gu, "")
     .replace(/\s+/g, " ")
     .trim();
+};
 
-  return isRussian ? result.replace(/ё/g, "е") : result;
+export const normalize = (str) => {
+  const value = String(str ?? "");
+  const isRussian = /\p{Script=Cyrillic}/u.test(value);
+  return cleanName(value).toLocaleLowerCase(
+    isRussian ? "ru-RU" : "en-US",
+  );
 };
 
 export function russianPlural(name) {

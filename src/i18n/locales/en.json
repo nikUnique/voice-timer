@@ -66,13 +66,13 @@
     },
     "skipCommands": {
       "enable": "Enable skip and rewind commands",
-      "description": "When disabled, \"skip next\", \"skip back\" and \"rewind\" voice commands will be ignored.",
+      "description": "When disabled, \"skip forward\", \"skip backward\" and \"seek back\" voice commands will be ignored.",
       "rewindAccessLabel": "Media session access for exact rewind",
       "rewindAccessDescription": "Lets the app seek back by the chosen amount in any player. The rewind time only works if media session access is granted; without it, rewind falls back to each player's own rewind amount.",
       "rewindAccessGranted": "Granted",
       "rewindAccessDenied": "Not granted",
-      "rewindBy": "Rewind by {{count}} seconds",
-      "rewindAmountDescription": "How far the \"rewind\" command seeks back when you say it twice in a row. Skipping or rewinding by accident loses your place in the track, which may be hard to get back, so these commands only trigger after a doubled utterance. With media session access granted below, the chosen rewind time is exact in any player. Without it, rewind falls back to each player's own rewind amount."
+      "rewindBy": "Seek back by {{count}} seconds",
+      "rewindAmountDescription": "How far the \"seek back\" command seeks back when you say it twice in a row. Skipping or rewinding by accident loses your place in the track, which may be hard to get back, so these commands only trigger after a doubled utterance. With media session access granted below, the chosen rewind time is exact in any player. Without it, rewind falls back to each player's own rewind amount."
     },
     "notifications": {
       "title": "Notification Settings",

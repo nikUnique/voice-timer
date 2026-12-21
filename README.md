@@ -49,7 +49,7 @@ Commands are matched to timers by whole-word name, so `stop four` and
 |             | `timer wake up`              | Resume listening                                   |
 | **Media**   | `pause all media`            | Pause all media playback                           |
 |             | `play all media`             | Resume paused media                                |
-|             | `skip next` / `skip back` / `rewind` | Change track / seek back, say twice (off by default - enable in Settings) |
+|             | `skip forward` / `skip backward` / `seek back` | Change track / seek back, say twice (off by default - enable in Settings) |
 | **Calls**   | `call [contact]`             | Start a call, with voice confirmation              |
 |             | `short call` / `minute call` | Same, but auto-hangs-up after a set time           |
 |             | `answer call`                | Answer an incoming call                            |
