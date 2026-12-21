@@ -156,8 +156,9 @@ The variable must be exported in the environment used to launch Gradle so that C
 
 - **Lint & format:** `npx eslint <files>` and `npx prettier --check <files>`.
 - **No test suite** - verification is lint plus on-device manual testing.
-- A **Logs** screen exists for on-device debugging; it's disabled in navigation
-  by default, since it's a development tool rather than a user feature.
+- A **Logs** screen exists for on-device debugging; it is shown only when
+  `EXPO_PUBLIC_LOGGING_ENABLED` is "true" in `.env.local`, which is not in the
+  repo.
 - Design notes and project history live in [`memory-bank/`](./memory-bank).
 
 ## License
