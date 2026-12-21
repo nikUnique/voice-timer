@@ -66,7 +66,7 @@
     },
     "skipCommands": {
       "enable": "Enable skip and rewind commands",
-      "description": "When disabled, \"skip forward\", \"skip backward\" and \"seek back\" voice commands will be ignored.",
+      "description": "When disabled, \"play forward\", \"play backward\" and \"seek back\" voice commands will be ignored.",
       "rewindAccessLabel": "Media session access for exact rewind",
       "rewindAccessDescription": "Lets the app seek back by the chosen amount in any player. The rewind time only works if media session access is granted; without it, rewind falls back to each player's own rewind amount.",
       "rewindAccessGranted": "Granted",
