@@ -90,7 +90,7 @@ export default function ContextMenu({ onToggleModal, modalIsVisible }) {
             >
               <Text style={menuItem}>{t("navigation.contacts")}</Text>
             </Pressable>
-            <Pressable
+            {/* <Pressable
               onPress={() => {
                 !getSharedObject().alertingTimerNames.length &&
                   navigation.navigate("LogsScreen");
@@ -98,7 +98,7 @@ export default function ContextMenu({ onToggleModal, modalIsVisible }) {
               }}
             >
               <Text style={menuItem}>{t("navigation.logs")}</Text>
-            </Pressable>
+            </Pressable> */}
           </View>
         </Pressable>
       )}
