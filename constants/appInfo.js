@@ -2,4 +2,4 @@
 // Keep this in sync with app.json (`expo.version`) and
 // android/app/build.gradle (`versionName`).
 // Version scheme: semver, 0.x = initial development.
-export const APP_VERSION = "0.3.0";
+export const APP_VERSION = "0.4.0";
