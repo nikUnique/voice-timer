@@ -6,7 +6,9 @@ import App from "./App";
 // It also ensures that whether you load the app in Expo Go or in a native build,
 // the environment is set up appropriately
 
-if (!__DEV__) {
+const loggingEnabled = process.env.EXPO_PUBLIC_LOGGING_ENABLED === "true";
+
+if (!loggingEnabled) {
   console.log = function () {};
   console.warn = function () {};
   console.error = function () {};

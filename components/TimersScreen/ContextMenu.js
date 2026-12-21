@@ -19,6 +19,8 @@ export default function ContextMenu({ onToggleModal, modalIsVisible }) {
     fontSize: FONT.body,
     color: Colors.primaryTint90,
   };
+
+  const loggingEnabled = process.env.EXPO_PUBLIC_LOGGING_ENABLED === "true";
   return (
     <>
       {modalIsVisible && (
@@ -90,15 +92,17 @@ export default function ContextMenu({ onToggleModal, modalIsVisible }) {
             >
               <Text style={menuItem}>{t("navigation.contacts")}</Text>
             </Pressable>
-            {/* <Pressable
-              onPress={() => {
-                !getSharedObject().alertingTimerNames.length &&
-                  navigation.navigate("LogsScreen");
-                onToggleModal();
-              }}
-            >
-              <Text style={menuItem}>{t("navigation.logs")}</Text>
-            </Pressable> */}
+            {loggingEnabled && (
+              <Pressable
+                onPress={() => {
+                  !getSharedObject().alertingTimerNames.length &&
+                    navigation.navigate("LogsScreen");
+                  onToggleModal();
+                }}
+              >
+                <Text style={menuItem}>{t("navigation.logs")}</Text>
+              </Pressable>
+            )}
           </View>
         </Pressable>
       )}
