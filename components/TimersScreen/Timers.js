@@ -20,6 +20,7 @@ import {
   backgroundTask,
   getItemFromStorage,
   removeItemFromStorage,
+  hasPhrase,
 } from "../../utils/helpers";
 import {
   getSharedObject,
@@ -74,9 +75,7 @@ export default function Timers({ navigation }) {
         try {
           const command = dynamicGrammar
             .filter((item) => typeof item !== "object")
-            .find((item) =>
-              recognizedCommand?.toLowerCase().includes(item?.toLowerCase()),
-            );
+            .find((item) => hasPhrase(recognizedCommand, item));
 
           if (!command) {
             return;
