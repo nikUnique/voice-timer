@@ -13,17 +13,20 @@ import { RADIUS } from "../../constants/radius";
 import { FONT } from "../../constants/typography";
 import { WEIGHT } from "../../constants/weight";
 
-function formatDuration(seconds) {
+function formatDuration(seconds, t) {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
   const s = seconds % 60;
 
+  const minUnit = t ? t("createTimer.units.minutes") : "m";
+  const secUnit = t ? t("createTimer.units.seconds") : "s";
+
   if (h > 0) {
     return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
-  if (m === 0) return `${s}s`;
-  if (s === 0) return `${m}m`;
-  return `${m}m ${s}s`;
+  if (m === 0) return `${s}${secUnit}`;
+  if (s === 0) return `${m}${minUnit}`;
+  return `${m}${minUnit} ${s}${secUnit}`;
 }
 
 function formatTime(date, lang) {
@@ -177,12 +180,13 @@ export default memo(function HistoryItem({ item }) {
 
       <View style={styles.info}>
         <Text style={[styles.label, isCompleted && styles.labelDone]}>
-          {item.label + ` (${formatDuration(item.time)})`}
+          {item.label + ` (${formatDuration(item.time, t)})`}
         </Text>
         <Text style={styles.time}>
           {formatTimeWithDate(
             safeStartTime,
-            formatDay(safeStartTime, i18n?.language) !== (i18n?.language === "ru" ? "Сегодня" : "Today"),
+            formatDay(safeStartTime, i18n?.language) !==
+              (i18n?.language === "ru" ? "Сегодня" : "Today"),
             i18n?.language,
           )}{" "}
           —{" "}
@@ -190,13 +194,13 @@ export default memo(function HistoryItem({ item }) {
             ? formatTimeWithDate(endTime, crossDay, i18n?.language)
             : isPaused
               ? formatTimeWithDate(pausedAt, crossDay, i18n?.language)
-               : t("history.now")}
+              : t("history.now")}
         </Text>
       </View>
 
       <View style={styles.right}>
         <Text style={[styles.duration, isCompleted && styles.durationDone]}>
-          {formatDuration(displayDuration)}
+          {formatDuration(displayDuration, t)}
         </Text>
 
         {isRunning || isPaused ? (
@@ -217,7 +221,9 @@ export default memo(function HistoryItem({ item }) {
           </View>
         ) : isReset ? (
           <View style={[styles.badge, styles.resetBadge]}>
-            <Text style={[styles.badgeText, styles.resetText]}>{t("history.reset")}</Text>
+            <Text style={[styles.badgeText, styles.resetText]}>
+              {t("history.reset")}
+            </Text>
           </View>
         ) : null}
       </View>
