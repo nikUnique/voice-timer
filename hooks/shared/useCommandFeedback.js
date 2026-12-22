@@ -5,6 +5,7 @@ import { SUCCESS_CHIME_GAP } from "../../utils/config";
 import { sleep } from "../../utils/helpers";
 import { useSound } from "./useSound";
 import { useSpeak } from "./useSpeak";
+import { useKeepScreenConfirm } from "./useKeepScreenConfirm";
 
 // One rhythm for every voice command: the success chime plays first as the
 // instant "I heard you" ack, a short gap lets it land, then the spoken detail
@@ -15,14 +16,16 @@ export function useCommandFeedback() {
   const { successSound } = useSettingsData();
   const { playSoundGeneral } = useSound();
   const { speak } = useSpeak();
+  const { confirm } = useKeepScreenConfirm();
 
   const chimeThenSpeak = useCallback(
     async function (text) {
       await playSoundGeneral({ fileName: successSound, shouldStop: false });
       await sleep(SUCCESS_CHIME_GAP);
       await speak(text, { skipWiredDelay: true });
+      await confirm();
     },
-    [playSoundGeneral, successSound, speak],
+    [playSoundGeneral, successSound, speak, confirm],
   );
 
   return { chimeThenSpeak };

@@ -1,5 +1,3 @@
-import * as Brightness from "expo-brightness";
-import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import BackgroundService from "react-native-background-actions";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -8,19 +6,17 @@ import { AppState, StyleSheet, View } from "react-native";
 import {
   useRecognizerData,
   useRefsData,
-  useSettingsData,
   useSoundData,
 } from "../../context/VoiceRecognizerContext";
 import { useTTS } from "../../hooks/shared/useTTS";
 import { useOngoingNotification } from "../../hooks/TimersScreen/notifications/useOngoingNotification";
 import { useTimers } from "../../hooks/TimersScreen/timers/useTimers";
-import { DIM_PERCENTAGE, DIM_TIMEOUT, options } from "../../utils/config";
+import { options } from "../../utils/config";
 import { emitter } from "../../utils/EventEmitter";
 import {
   backgroundTask,
   getItemFromStorage,
   removeItemFromStorage,
-  hasPhrase,
 } from "../../utils/helpers";
 import {
   getSharedObject,
@@ -32,31 +28,17 @@ import { useAppStateChange } from "../../hooks/shared/useAppStateChange";
 import { updatePausedTimerNames } from "../../utils/storageHelpers";
 
 export default function Timers({ navigation }) {
-  const [isAwake] = useState(false);
   const [setIsTaskStopped] = useState(false);
   const [isTimerSleeping, setIsTimerSleeping] = useState(false);
 
-  const activeTimeRef = useRef(null);
-  const { dimScreenRef, keepScreenDim } = useSettingsData();
   const lastCommandRef = useRef(null);
 
-  const {
-    dynamicGrammar,
-    allTimers,
-    allActions,
-    alertingTimerNamesRef,
-    recognizedCommand,
-    recognizedTime,
-    isValidCommandRef,
-    alertingTimerNames,
-  } = useRecognizerData();
-
-  const { keepScreenOnCommand, keepScreenOnMinutes } = useSettingsData();
+  const { allTimers, allActions, alertingTimerNamesRef, alertingTimerNames } =
+    useRecognizerData();
 
   const { soundRef, soundIsPlayingRef } = useSoundData();
 
-  const { setAlertingTimerNames, workingTimersRef, timers, isMediaPlayingRef } =
-    useRefsData();
+  const { setAlertingTimerNames, workingTimersRef } = useRefsData();
 
   useOngoingNotification();
   useTTS();
@@ -64,99 +46,9 @@ export default function Timers({ navigation }) {
   const { playSoundWrapper, stopSoundWrapper } = useTimers();
 
   useAppStateChange(updatePausedTimerNames);
-  const forceKeepAwake = useCallback(async function (tag) {
-    await deactivateKeepAwake(tag);
-    await activateKeepAwakeAsync(tag);
-  }, []);
-
-  useEffect(
-    function () {
-      async function confirmCommand() {
-        try {
-          const command = dynamicGrammar
-            .filter((item) => typeof item !== "object")
-            .find((item) => hasPhrase(recognizedCommand, item));
-
-          if (!command) {
-            return;
-          }
-
-          isValidCommandRef.current = recognizedCommand;
-
-          if (activeTimeRef.current) {
-            if (!keepScreenDim) await Brightness.restoreSystemBrightnessAsync();
-            clearTimeout(activeTimeRef.current);
-            clearTimeout(dimScreenRef.current);
-          }
-
-          if (!keepScreenOnCommand) {
-            return;
-          }
-
-          await forceKeepAwake("sleep");
-          activeTimeRef.current = setTimeout(
-            async function () {
-              try {
-                console.log("Deactivation, time to sleep? ❓");
-
-                await deactivateKeepAwake("sleep");
-              } catch (error) {
-                console.error(
-                  `An error occurred in the active screen function`,
-                  error,
-                );
-              }
-            },
-            keepScreenOnMinutes * 60 * 1000,
-          );
-
-          dimScreenRef.current = setTimeout(async function () {
-            try {
-              await Brightness.setBrightnessAsync(DIM_PERCENTAGE);
-            } catch (error) {
-              console.error(
-                `An error occurred in the dimScreenRef timeout`,
-                error,
-              );
-            }
-          }, DIM_TIMEOUT * 1000);
-        } catch (err) {
-          console.error("Error occurred", err);
-          throw new Error(err);
-        }
-      }
-      confirmCommand();
-    },
-    [
-      recognizedCommand,
-      recognizedTime,
-      lastCommandRef,
-      isValidCommandRef,
-      dynamicGrammar,
-      isAwake,
-      timers,
-      keepScreenOnCommand,
-      keepScreenOnMinutes,
-      dimScreenRef,
-      isMediaPlayingRef,
-      keepScreenDim,
-      forceKeepAwake,
-    ],
-  );
-
   const handleTimerSleepChange = useCallback(function (isSleeping) {
     setIsTimerSleeping(isSleeping);
   }, []);
-
-  useEffect(
-    function () {
-      return () => {
-        clearTimeout(activeTimeRef.current);
-        clearTimeout(dimScreenRef.current);
-      };
-    },
-    [dimScreenRef],
-  );
 
   const prepareAlertingTimerNames = useCallback(
     async function () {
