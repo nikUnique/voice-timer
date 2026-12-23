@@ -2,7 +2,10 @@ import notifee from "@notifee/react-native";
 import { useCallback } from "react";
 import { AppState, NativeModules } from "react-native";
 
-import { useRefsData, useSettingsData } from "../../../context/VoiceRecognizerContext";
+import {
+  useRefsData,
+  useSettingsData,
+} from "../../../context/VoiceRecognizerContext";
 import i18n from "../../../src/i18n";
 import {
   getSharedObject,
@@ -55,11 +58,17 @@ export function useUpdateNotification({
           await NativeModules.NativeUtilsModule.isPhoneLocked();
 
         if (isTimeUp) {
-          let newBody = i18n.t("notifications.completeWithName", { lng: language, name });
+          let newBody = i18n.t("notifications.completeWithName", {
+            lng: language,
+            name,
+          });
 
           if (getSharedObject().alertingTimerNames.length > 1) {
             const alertingCount = getSharedObject().alertingTimerNames.length;
-            newBody = i18n.t("notifications.multipleComplete", { lng: language, count: alertingCount });
+            newBody = i18n.t("notifications.multipleComplete", {
+              lng: language,
+              count: alertingCount,
+            });
           }
 
           if (isPhoneLocked) {
@@ -114,15 +123,27 @@ export function useUpdateNotification({
         const rawTimeLeft = leastTimeTimerRef.current?.timeLeft;
         const seconds = Number.isFinite(+rawTimeLeft) ? +rawTimeLeft : 0;
 
-        let basicLabel = language === "ru"
-          ? `${seconds >= 3600 ? Math.floor(seconds / 3600) + "ч" : ""} ${seconds >= 60 ? Math.floor(seconds / 60) % 60 + "м" : ""}`.trim()
-          : `${seconds >= 3600 ? Math.floor(seconds / 3600) + "h" : ""} ${seconds >= 60 ? Math.floor(seconds / 60) % 60 + "m" : ""}`.trim();
+        let basicLabel =
+          language === "ru"
+            ? `${seconds >= 3600 ? Math.floor(seconds / 3600) + "ч" : ""} ${seconds >= 60 ? (Math.floor(seconds / 60) % 60) + "м" : ""}`.trim()
+            : `${seconds >= 3600 ? Math.floor(seconds / 3600) + "h" : ""} ${seconds >= 60 ? (Math.floor(seconds / 60) % 60) + "m" : ""}`.trim();
 
-          const activeCount = workingTimersRef.current?.length - alertingTimerNamesRef.current?.length;
-          const timerWord = language === "ru"
-            ? activeCount % 10 === 1 && activeCount % 100 !== 11 ? "таймер" : "таймеров"
-            : activeCount === 1 ? "timer" : "timers";
-          timersLabel = `${activeCount} ${timerWord}`;
+        const activeCount =
+          workingTimersRef.current?.length -
+          alertingTimerNamesRef.current?.length;
+        const timerWord =
+          language === "ru"
+            ? activeCount % 10 === 1 && activeCount % 100 !== 11
+              ? "таймер"
+              : activeCount % 10 >= 2 &&
+                  activeCount % 10 <= 4 &&
+                  !(activeCount % 100 >= 12 && activeCount % 100 <= 14)
+                ? "таймера"
+                : "таймеров"
+            : activeCount === 1
+              ? "timer"
+              : "timers";
+        timersLabel = `${activeCount} ${timerWord}`;
 
         updateSharedObject({ timersLabel });
 
@@ -131,9 +152,10 @@ export function useUpdateNotification({
             alertingTimerNamesRef.current?.length ===
           1
         ) {
-          timersLabel = language === "ru"
-            ? `Таймер: ${leastTimeTimerRef.current?.timerName}`
-            : leastTimeTimerRef.current?.timerName;
+          timersLabel =
+            language === "ru"
+              ? `Таймер: ${leastTimeTimerRef.current?.timerName}`
+              : leastTimeTimerRef.current?.timerName;
           updateSharedObject({ timersLabel });
         }
 
@@ -141,7 +163,10 @@ export function useUpdateNotification({
           leastTimeTimerRef.current?.timeLeft > 60 &&
           leastTimeTimerRef.current?.timerName
         ) {
-          timeLabelRef.current = language === "ru" ? `Осталось ${basicLabel}` : `${basicLabel} remains`;
+          timeLabelRef.current =
+            language === "ru"
+              ? `Осталось ${basicLabel}`
+              : `${basicLabel} remains`;
         }
 
         const isLessThenMinuteRemains =
@@ -151,7 +176,9 @@ export function useUpdateNotification({
           leastTimeTimerRef.current?.timerName;
 
         if (isLessThenMinuteRemains) {
-          timeLabelRef.current = i18n.t("notifications.lessThanMinute", { lng: language });
+          timeLabelRef.current = i18n.t("notifications.lessThanMinute", {
+            lng: language,
+          });
         }
 
         const activeTimersNumber =
@@ -165,25 +192,28 @@ export function useUpdateNotification({
         }`;
 
         if (leastTimeTimerRef.current?.isPaused === true) {
-          timeLabelRef.current = language === "ru"
-            ? `На паузе, осталось ${leastTimeTimerRef.current?.timeLeft >= 60 ? basicLabel : "меньше минуты"}`
-            : `Paused with ${leastTimeTimerRef.current?.timeLeft >= 60 ? basicLabel : "less then a minute"} remaining`;
+          timeLabelRef.current =
+            language === "ru"
+              ? `На паузе, осталось ${leastTimeTimerRef.current?.timeLeft >= 60 ? basicLabel : "меньше минуты"}`
+              : `Paused with ${leastTimeTimerRef.current?.timeLeft >= 60 ? basicLabel : "less then a minute"} remaining`;
         }
 
         if (
           leastTimeTimerRef.current?.timeLeft <= 0 &&
           alertingTimerNamesRef.current.length === 1
         ) {
-          timeLabelRef.current = language === "ru" ? "Время вышло" : `Time's up`;
+          timeLabelRef.current =
+            language === "ru" ? "Время вышло" : `Time's up`;
         }
 
         if (
           leastTimeTimerRef.current?.timeLeft <= 0 &&
           alertingTimerNamesRef.current.length > 1
         ) {
-          timeLabelRef.current = language === "ru"
-            ? `Время вышло (${leastTimeTimerRef.current?.timerName})`
-            : `Time's up (${leastTimeTimerRef.current?.timerName})`;
+          timeLabelRef.current =
+            language === "ru"
+              ? `Время вышло (${leastTimeTimerRef.current?.timerName})`
+              : `Time's up (${leastTimeTimerRef.current?.timerName})`;
         }
 
         if (
